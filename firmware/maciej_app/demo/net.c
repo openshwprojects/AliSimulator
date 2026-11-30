@@ -486,7 +486,7 @@ static const char *netload(int c)
         else if (len < 64 || len > NETLOAD_MAX)
             why = "the length is not that of an image (64 bytes .. 7 MB)";
     }
-    if (!why && nl_read(c, image, len, now_ms() + 10000 + len / 100, &why)) {      /* (100 bytes a ms) */
+    if (!why && nl_read(c, image, len, now_ms() + 15000 + len / 20, &why)) {       /* (>= 20 KB/s over WiFi) */
         u32 got = crc32(image, len);
         if (got != crc)
             why = "the CRC-32 does not match (the transfer spoilt it?)";

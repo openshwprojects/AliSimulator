@@ -37,7 +37,7 @@ DLL_PATH = os.environ.get("ALISIM_CPP_DLL") or os.path.join(ROOT, "cpp", "build"
  F_TIMER_CHECK_AT, F_COUNT_RAW_WRITE, F_HOST_ACCESS_COST, F_BLOCKS_ON, F_BLOCK_RUNS, F_BLOCK_BUILDS,
  F_NEXT_EVENT, F_LIMIT, F_SPIN_SKIPPED, F_SPIN_SKIP, F_POLL_SKIPPED, F_POLL_SKIPS,
  F_FF_SKIPPED, F_IC_LINES_HI, F_GPIO_DI_BUSY, F_GE_STATUS, F_GE_OPS, F_GE_RENDER, F_GE_PRIMS,
- F_GE_RESUME, F_DEMOD_LOCKED, F_DEMOD_READS, F_GE_IC_LINE, F_GE_M3602_CMDS) = range(1, 73)
+ F_GE_RESUME, F_DEMOD_LOCKED, F_DEMOD_READS, F_GE_IC_LINE, F_GE_M3602_CMDS, F_COUNT_EQ_MATCH, F_EXT_IP) = range(1, 75)
 
 # run() / emu_start() stop reasons (alicore.h StopReason)
 STOP_NONE, STOP_COUNT, STOP_UNTIL, STOP_REQUEST, STOP_ERROR, STOP_BREAKPOINT, STOP_NULL, STOP_TIMEOUT = range(8)
@@ -155,11 +155,11 @@ def lib():
         "ali_uart_arm": (None, [vp, u64, i32]), "ali_enter_interrupt": (u32, [vp, u32]),
         "ali_timer_update": (None, [vp]), "ali_timer_wait": (ctypes.c_int64, [vp]), "ali_poke": (None, [vp]),
         "ali_cp0_read": (u32, [vp, i32, i32]), "ali_cp0_write": (None, [vp, i32, i32, u32]),
-        "ali_get": (u64, [vp, i32]), "ali_set": (None, [vp, i32, u64]),
+        "ali_get": (u64, [vp, i32]), "ali_set": (None, [vp, i32, u64]), "ali_field_ptr": (vp, [vp, i32]),
         "ali_spi_config": (None, [vp, i32, vp, vp, u32, u32]),
         "ali_spi_get": (u64, [vp, i32]), "ali_spi_set": (None, [vp, i32, u64]),
         "ali_set_gpio_cb": (None, [vp, vp, vp]),
-        "ali_uart_tx_callback": (None, [vp, vp, vp]),
+        "ali_uart_tx_callback": (None, [vp, vp, vp]), "ali_byte_log": (None, [vp, u32, vp, vp]),
         "ali_gpio_log": (None, [vp, i32, ctypes.POINTER(vp), ctypes.POINTER(vp)]),
         "ali_gpio_watch": (None, [vp, i32, ctypes.POINTER(u32), ctypes.POINTER(u32), i32]),
         "ali_gpio_di_config": (None, [vp, ctypes.POINTER(u32), ctypes.POINTER(u32), i32]),
@@ -394,6 +394,17 @@ class CppUc:
         self._lib.ali_hook_del(self._h, handle)
         self._hooks.pop(handle, None)
 
+    HOOK_IDLE = 1 << 28
+
+    def add_idle_head(self, address):
+        """Mark an idle loop's head (the core's HOOK_IDLE): when the instruction
+        there runs with interrupts enabled, the time moves on to the next event.
+        For an RTOS idle thread the core's own idle skip does not recognise.
+        Returns a handle for hook_del."""
+        hid = ctypes.c_uint64()
+        self._check(self._lib.ali_hook_add(self._h, self.HOOK_IDLE, None, None, address, address, ctypes.byref(hid)))
+        return hid.value
+
     # ---- execution ----
     def emu_start(self, begin, until, timeout=0, count=0):
         err = self._lib.ali_emu_start(self._h, begin, until, timeout, count)
@@ -422,6 +433,15 @@ class CppUc:
         ctx.restore(self)
 
     # ---- the core's own state ----
+    def field(self, field):
+        """A plain 64-bit field of the core (ali_field_ptr: F_ICOUNT, F_EXECUTED,
+        F_IC_LINES, F_IC_LINES_HI) as a ctypes view: .value reads it as get(field)
+        does, without a call into the core."""
+        addr = self._lib.ali_field_ptr(self._h, field)
+        if not addr:
+            raise ValueError(f"field {field} is not a plain 64-bit field of the core")
+        return ctypes.c_uint64.from_address(addr)
+
     def get(self, field):
         return self._get(self._h, field)
 

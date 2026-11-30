@@ -133,6 +133,23 @@ class _SimUc(cpp_core.CppUc):
             sim._external_stop = True       # a pause from another thread (GUI): run() returns
         super().emu_stop()
 
+    # A host access to the physical device window reaches the device handlers as
+    # a guest access does: the core's per-offset flags are pushed first (they
+    # are otherwise pushed lazily, before a run).
+    def _device_access(self, address):
+        sim = self._sim
+        p = sim.platform
+        if p.dev_phys <= address < p.dev_phys + p.dev_size and '_core' in sim.__dict__ and sim.mu is self:
+            sim._cpp_sync()
+
+    def mem_read(self, address, size):
+        self._device_access(address)
+        return super().mem_read(address, size)
+
+    def mem_write(self, address, data):
+        self._device_access(address)
+        super().mem_write(address, data)
+
 
 class CppAliMipsSimulator(AliMipsSimulator):
     engine = "cpp"
@@ -165,6 +182,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
     ge_ops = _cpu_prop(cpp_core.F_GE_OPS, "GE commands executed")
     _ge_status = _cpu_prop(cpp_core.F_GE_STATUS, "GE interrupt status")
     ge_render = _cpu_prop(cpp_core.F_GE_RENDER, "execute GE commands", True)
+    count_eq_match = _cpu_prop(cpp_core.F_COUNT_EQ_MATCH, "a Count write equal to Compare matches at once", True)
+    _ext_ip = _cpu_prop(cpp_core.F_EXT_IP, "Cause IP bits a host-side interrupt controller asserts")
     # the SPI flash controller's state lives in the core (its native model and the
     # Python one, _hook_spi_*, share it)
     _spi_ins = _spi_prop(S_INS, "SF_INS")
@@ -192,7 +211,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
         """Whether the core's own SPI controller serves the firmware: not while the
         Python model is needed -- SPI logging, a family's byte-stream mode of the
         window (the M3821's, while active), a parallel flash, an observer on its registers."""
-        return (not self._spi_dump_enabled and not self._spi_dump_flash_reads
+        return (self.platform.ali_spi and not self._spi_dump_enabled and not self._spi_dump_flash_reads
                 and (self._spi_stream is None or not self._spi_stream.active)
                 and self.flash_device is None and getattr(self, "spi_native", True)
                 and not any(lo <= off <= hi for _w, lo, hi, _cb in self._mmio_observers for off in SPI_REGS))
@@ -221,6 +240,10 @@ class CppAliMipsSimulator(AliMipsSimulator):
     def __init__(self, *args, **kwargs):
         shared = kwargs.get("share_memory_with")
         self._core = _SimUc(self)
+        # the core's counters as views: read in every slice and many device callbacks
+        self._icount_v, self._executed_v = self._core.field(F_ICOUNT), self._core.field(F_EXECUTED)
+        self._ic_lo_v, self._ic_hi_v = self._core.field(F_IC_LINES), self._core.field(F_IC_LINES_HI)
+        self._native_gpio = os.environ.get("ALISIM_CPP_GPIO_I2C", "1") != "0"     # (_cpp_gpio_sync)
         self._mmio_version = 0
         self._dev_pushed = {}           # offset -> flags pushed to the core
         self._dev_sig = None
@@ -314,13 +337,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
         self.rom_buffer = self._buffer('rom_buffer', self.rom_size)
         self._rom_view = memoryview(self.rom_buffer).cast('B')
         self._spi_status_injected = False
-        slot = min(self.rom_size, 0x400000)
-        flash_phys = (0x1F000000,) if self._upper_ram_mapped else (0x0F000000, 0x1F000000)
-        for offset in range(0, 0x01000000, slot):
-            for phys in flash_phys:
-                for seg in (0x00000000, 0x80000000, 0xA0000000):
-                    self._map_flash_mirror(seg + phys + offset, slot)
-        self._map_flash_linear_tail()
+        self._map_platform_flash()
         self.ram_buffer = self._buffer('ram_buffer', self.ram_size)
         ram_ptr = ctypes.addressof(self.ram_buffer)
         low_ram = min(self.ram_size, 0x0F000000)
@@ -334,22 +351,15 @@ class CppAliMipsSimulator(AliMipsSimulator):
         self.force_erl = False
         self._site_words = set()
         self._site_word_array = None
-        MMIO_SIZE = 0x01000000
-        self.mmio_buffer = self._buffer('mmio_buffer', MMIO_SIZE)
+        self.mmio_buffer = self._buffer('mmio_buffer', self.MMIO_SIZE)
         self._mmio_view = memoryview(self.mmio_buffer).cast('B')
         self._mmio_words = self._mmio_view.cast('I') if sys.byteorder == 'little' else None
         self._mmio_halfwords = self._mmio_view.cast('H') if sys.byteorder == 'little' else None
-        mmio_ptr = ctypes.addressof(self.mmio_buffer)
         self._mmio_rd = {}
         self._mmio_wr = {}
-        for base in (0x98000000, 0xB8000000):
-            core.mem_map_ptr(base, MMIO_SIZE, UC_PROT_ALL, mmio_ptr)
-        # the physical window: the core's own device window, the handlers through _cpp_dev
         L = cpp_core.lib()
         self._dev_cb = cpp_core._DEV_CB(self._cpp_dev)
-        L.ali_set_device_window(core.handle, 0x18000000, mmio_ptr, MMIO_SIZE,
-                                ctypes.cast(self._dev_cb, ctypes.c_void_p), None)
-        core._map_changed()
+        self._map_device_window()
         self._evt_cb = cpp_core._MACHINE_EVENT(self._cpp_event)
         L.ali_set_event_cb(core.handle, ctypes.cast(self._evt_cb, ctypes.c_void_p), None)
         self._gpio_cb = cpp_core._GPIO_CB(self._cpp_gpio)
@@ -360,42 +370,10 @@ class CppAliMipsSimulator(AliMipsSimulator):
         self._gpio_pairs = (ctypes.c_uint32 * (2 * 4096)).from_address(pairs.value)
         self._utx_cb = cpp_core._UART_TX_CB(self._cpp_uart_tx)
         L.ali_uart_tx_callback(core.handle, ctypes.cast(self._utx_cb, ctypes.c_void_p), None)
-        if self._shared is None:
-            core.mem_write(0xB8018305, b'\x60')
         core.hook_add(UC_HOOK_MEM_UNMAPPED | UC_HOOK_MEM_FETCH_PROT | UC_HOOK_MEM_READ_PROT, self._hook_mem_invalid)
         core.hook_add(UC_HOOK_MEM_WRITE_PROT, self._hook_flash_write_prot)
-        self._mmio_on('w', self._hook_uart_write, 0x18300, 0x18305)
-        self._mmio_on('r', self._hook_uart_read, 0x18300, 0x18312)
-        for gpio_off in self._GPIO_DO_OFFSETS:
-            self._mmio_on('w', self._hook_gpio_write, gpio_off, gpio_off + 7)
-        for di_off in self._GPIO_DI_TO_DO:
-            self._mmio_on('r', self._hook_gpio_di_read, di_off, di_off + 3)
-        for reg in self._SELF_COMPLETING:
-            self._mmio_on('r', self._hook_selfcomplete_read, reg & ~3, reg)
-        for reg in self._VE_STATUS_REGS:
-            self._mmio_on('r', self._hook_ve_status_read, reg, reg + 3)
-        self._mmio_on('w', self._hook_chip_id_store, 0x0000, 0x0003)
-        self._mmio_on('w', self._hook_ge_write, 0xA004, 0xA00B)
-        self._mmio_on('r', self._hook_ge_read, 0xA008, 0xA00B)
-        self._mmio_on('r', self._hook_ic_status_read, self.ic_base, self.ic_base + 7)
-        self._mmio_on('r', self._hook_mac_reset_read, 0x2C000, 0x2C000)
-        self._mmio_on('r', self._hook_mac_mdio_read, 0x2C07C, 0x2C07F)
-        self._mmio_on('r', self._hook_irc_read, 0x18101, 0x18101)
-        self._mmio_on('r', self._hook_irc_read, 0x18107, 0x18108)
-        self._mmio_on('w', self._hook_irc_write, 0x18107, 0x18107)
-        for base in (0x00098, 0x2E098):
-            self._mmio_on('w', self._hook_spi_write, base, base + 3)
-            self._mmio_on('r', self._hook_spi_read, base, base + 3)
-            if self._shared is None:
-                self._mmio_view[base:base + 4] = b'\x03\x0d\x00\x00'
-        import i2c_scb
-        import smc_m36
-        self.i2c_devices = self._shared.i2c_devices if self._shared else {}
-        self.i2c_ack_all = False
-        self._demod_address = None
-        self.i2c_masters = [i2c_scb.I2cMaster(self, base, f"SCB{i}") for i, base in enumerate(self.I2C_SCB_BASES)]
-        self.smc = smc_m36.SmartCard(self)
-        self._flash_windows = [0x1F000000] if self._upper_ram_mapped else [0x0F000000, 0x1F000000]
+        self.platform.install(self)
+        self._flash_windows = self.platform.flash_windows(self)
         self.flash_device = None
         self._flash_read_hooks = []
         self._flash_hooks_pending = False
@@ -424,6 +402,49 @@ class CppAliMipsSimulator(AliMipsSimulator):
 
     def _setup_kuseg_tlb(self):
         return True
+
+    def _attach_device_window(self):
+        """The core's own device window at the platform's physical address; the
+        offsets with handlers call them through _cpp_dev."""
+        p = self.platform
+        cpp_core.lib().ali_set_device_window(self._core.handle, p.dev_phys, ctypes.addressof(self.mmio_buffer),
+                                             p.dev_size, ctypes.cast(self._dev_cb, ctypes.c_void_p), None)
+        self._core._map_changed()
+        self._dev_pushed = {}           # (a new window: no flags pushed yet)
+        self._dev_sig = None
+        self._dev_rules_pushed = None
+        self.native_byte_log(None, None)     # (the platform's devices ask again)
+
+    def native_byte_log(self, offset, sink):
+        """Have the core take the byte stores to device register `offset` itself
+        -- a write FIFO whose bytes only feed a Python model, like the MStar ISP's
+        WDATA -- and hand them to sink(bytes) in bulk, in order, before its next
+        call into Python (each still costs host_access_cost, as the per-byte
+        handler it replaces; that handler stays registered: it makes the offset
+        writable).  sink None turns it off.  True when the core does it."""
+        if sink is not None and self._shared is not None:
+            return False                # (a shared window: the per-byte handler)
+        self._blog_sink = sink
+        self._blog_cb = None if sink is None else cpp_core._UART_TX_CB(self._cpp_byte_log)
+        cpp_core.lib().ali_byte_log(self._core.handle, 0 if offset is None else offset,
+                                    None if sink is None else ctypes.cast(self._blog_cb, ctypes.c_void_p), None)
+        return sink is not None
+
+    def _cpp_byte_log(self, user, data, count):
+        try:
+            self._blog_sink(ctypes.string_at(data, count))
+        except BaseException as e:
+            self.mu._catch(e)
+
+    def _detach_device_window(self):
+        p = self.platform
+        self._core.mem_unmap(p.dev_phys, p.dev_size)        # (the region set_device_window added)
+
+    def _install_spi_controller(self, base):
+        self._mmio_on('w', self._hook_spi_write, base, base + 3)
+        self._mmio_on('r', self._hook_spi_read, base, base + 3)
+        if self._shared is None:
+            self._mmio_view[base:base + 4] = b'\x03\x0d\x00\x00'
 
     def _write_native_status(self, uc, val):
         self._core.set(F_STATUS, val)
@@ -454,7 +475,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
     def _cpp_dev_flags(self):
         """The device window offsets whose accesses go to Python, and how."""
         L, h = cpp_core.lib(), self._core.handle
-        native_spi = bool(L.ali_spi_get(h, S_ON))
+        spi_key = self.__dict__.get('_spi_key')         # (what _cpp_spi_sync last configured: the core's S_ON)
+        native_spi = bool(spi_key[0]) if spi_key is not None else bool(L.ali_spi_get(h, S_ON))
         ge_obj = getattr(self, 'ge', None)
         native_ge = ge_obj is None or (ge_obj.fast_paths and ge_obj.trace is None)
         uart_idle = len(self._uart_rx_queue) == 0 and not self._dev_replays
@@ -559,9 +581,9 @@ class CppAliMipsSimulator(AliMipsSimulator):
                 rflags[off] = rflags.get(off, 0) | DR_READ
                 if ve_status:
                     rules.append((off, 0, 0xFF, 0, 0, RULE_EXACT_OFF | RULE_VE_STATUS))
-            elif fn == uart_read and uart_idle and (off & 0x1F) != 0:
+            elif fn == uart_read and uart_idle and self._uart_reg(off):
                 rflags[off] = rflags.get(off, 0) | DR_READ | DR_UART_IDLE
-                reg_off = off & 0x1F
+                reg_off = self._uart_reg(off)
                 if reg_off == 5:
                     rules.append((off, 0, 0x00, 0x60, 0, RULE_EXACT_OFF))
                 elif reg_off == 2:
@@ -671,7 +693,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
             fn = handlers[0]
             if fn == chip_id_store:
                 rflags[off] = rflags.get(off, 0) | DR_WRITE | DR_WRITE_IGNORE
-            elif fn == uart_write and (off & 0xF) != 0:
+            elif fn == uart_write and (self._uart_reg(off) or 0) & 0xF != 0:
                 rflags[off] = rflags.get(off, 0) | DR_WRITE
             elif fn == uart_write and uart_tx:
                 # (opt-in: the transmit holding register's bytes go to _cpp_uart_tx in bulk)
@@ -863,16 +885,16 @@ class CppAliMipsSimulator(AliMipsSimulator):
             if ndev == 1:
                 on_write = devices[0].on_gpio_write
                 for i in range(0, 2 * count, 2):
-                    on_write(0xB8000000 | data[i], 4, data[i + 1])
+                    on_write(self._dev_view | data[i], 4, data[i + 1])
                 self._cpp_gpio_busy_sync()
                 return
         elif not devices:
             for i in range(0, 2 * count, 2):
-                cb(0xB8000000 | data[i], 4, data[i + 1])
+                cb(self._dev_view | data[i], 4, data[i + 1])
             self._cpp_gpio_busy_sync()
             return
         for i in range(0, 2 * count, 2):
-            address, levels = 0xB8000000 | data[i], data[i + 1]
+            address, levels = self._dev_view | data[i], data[i + 1]
             if cb:
                 cb(address, 4, levels)
             for device in devices:
@@ -971,9 +993,9 @@ class CppAliMipsSimulator(AliMipsSimulator):
     def _ic_lines(self):
         if '_core' not in self.__dict__:
             return self.__dict__.get('_ic_lines_v', 0)
-        hi = self._core.get(F_IC_LINES_HI)
+        hi = self._ic_hi_v.value
         self.__dict__['_ic_lines_hi_pushed'] = hi
-        return (hi << 64) | self._core.get(F_IC_LINES)
+        return (hi << 64) | self._ic_lo_v.value
 
     @_ic_lines.setter
     def _ic_lines(self, value):
@@ -1041,7 +1063,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
 
     def _vtime(self):
         """Emulation time in seconds: the core's instruction count at cpp_ips."""
-        return self._core.get(F_ICOUNT) / self.cpp_ips
+        return self._icount_v.value / self.cpp_ips
 
     def _setup_clock(self):
         pass
@@ -1297,13 +1319,14 @@ class CppAliMipsSimulator(AliMipsSimulator):
         """The board's bit-banged I2C bus (gpio_i2c.GpioI2cBus) and TM1650 display/key
         decoder (tm1650_decoder.TM1650Decoder) run in the core (Core::gi2c_* / tm1650_*):
         it follows every GPIO store there and calls the bus's native_slave() / native_tx()
-        per transaction, not _gpio_events per edge (ALISIM_CPP_GPIO_I2C=0: in Python).
+        per transaction, not _gpio_events per edge (ALISIM_CPP_GPIO_I2C=0 when the simulator
+        is made: in Python).
         The GPIO log then carries only the stores that change a pin the other
         decoders watch, when every one of them says which (gpio_watch())."""
         devices = getattr(self, 'gpio_devices', None) or []
         callback = getattr(self, 'gpio_callback', None)
         cb_owner = getattr(callback, '__self__', None) if callback else None
-        use_native_gpio = os.environ.get("ALISIM_CPP_GPIO_I2C", "1") != "0"
+        use_native_gpio = self._native_gpio
         sync_key = (
             use_native_gpio,
             id(callback),
@@ -1755,9 +1778,10 @@ class CppAliMipsSimulator(AliMipsSimulator):
         if idle_val != self._idle_skip_pushed:
             self._idle_skip_pushed = idle_val
             core.set(F_IDLE_SKIP, idle_val)
-        e0 = core.get(F_EXECUTED)
+        executed = self._executed_v
+        e0 = executed.value
         r = core.run(limit)
-        return r, core.get(F_EXECUTED) - e0
+        return r, executed.value - e0
 
     def run(self, max_instructions=None, max_vtime=None):
         """As AliMipsSimulator.run: until max_instructions (instruction_count) or
@@ -1813,7 +1837,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                     continue
                 budget = self._budget()
                 self._stop_reason = None
-                icount = core.get(F_ICOUNT)
+                icount = self._icount_v.value
                 if full:
                     # exact mode: instruction_count is the core's executed count
                     n = budget if budget is not None else self.batch_size
@@ -1846,7 +1870,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                             r, _executed = self._core_run(icount + n, self.idle_skip)
                         finally:
                             self._cpp_slice_end = None
-                        dt = (core.get(F_ICOUNT) - icount) / self.cpp_ips
+                        dt = (self._icount_v.value - icount) / self.cpp_ips
                         counted = int(self._insn_rate * dt)
                         if budget is not None:
                             counted = min(counted, budget)

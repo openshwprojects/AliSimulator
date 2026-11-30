@@ -4,6 +4,7 @@ import hashlib
 import lzma
 import struct
 
+import platforms
 from uc_const import UC_MIPS_REG_PC
 
 REMAP_CTRL = 0x220                  # 0xB8000220: SEE control + bit 24 upper-DDR remap
@@ -88,31 +89,67 @@ def chunk_chain(image, limit=40):
     return out
 
 
-_maincode_cache = {}
+_maincode_cache = {}        # image key -> (maincode unpacked, its LZMA stream (lc, lp, pb, dict size, bytes) or None)
 
 
 def maincode(image):
     """The image's maincode chunk unpacked (its LZMA-alone payload after the
     0x80-byte chunk header), b"" when there is none or it does not unpack.
-    Recent results are kept: several families may ask about one image."""
+    Recent results are kept: several families may ask about one image, and the
+    bootloader unpacks the same chunk again (unpacked_maincode)."""
     key = _image_key(image)
     cached = _maincode_cache.get(key)
     if cached is not None:
-        return cached
-    data = b""
+        return cached[0]
+    data, stream = b"", None
     for offset, name, _version in chunk_chain(image):
         cid, length = struct.unpack_from(">II", image, offset)
         if name.lower().startswith("maincode") or (cid >> 16) == 0x01FE:
-            try:
-                data = lzma.LZMADecompressor(format=lzma.FORMAT_ALONE).decompress(
-                    bytes(image[offset + 0x80:offset + 0x80 + length]))
-            except lzma.LZMAError:
-                data = b""
+            data, stream = _unpack_alone(bytes(image[offset + 0x80:offset + 0x80 + length]))
             break
     if len(_maincode_cache) >= 16:
         _maincode_cache.pop(next(iter(_maincode_cache)))
-    _maincode_cache[key] = data
+    _maincode_cache[key] = (data, stream)
     return data
+
+
+def _unpack_alone(payload):
+    """An LZMA-alone payload unpacked (b"" when it does not), and its raw stream:
+    (lc, lp, pb, dictionary size, the bytes after the 13-byte header) when the
+    header gives the size and a raw LZMA1 decoder -- the bootloader's own kind
+    (simulator._hook_lzma) -- stopped there, before any end of the stream.  Its
+    output then depends on the stream's bytes alone (unpacked_maincode)."""
+    try:
+        props, dict_size, size = struct.unpack_from("<BIQ", payload)
+        if props < 9 * 5 * 5 and size < (1 << 32):
+            lc, lp, pb = props % 9, props // 9 % 5, props // 45
+            dict_size = max(1 << 12, dict_size)
+            dec = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[{
+                "id": lzma.FILTER_LZMA1, "lc": lc, "lp": lp, "pb": pb, "dict_size": dict_size}])
+            data = dec.decompress(payload[13:], max_length=size)
+            if len(data) == size and not dec.eof:
+                return data, (lc, lp, pb, dict_size, payload[13:])
+    except (lzma.LZMAError, struct.error, ValueError):
+        pass
+    try:
+        return lzma.LZMADecompressor(format=lzma.FORMAT_ALONE).decompress(payload), None
+    except lzma.LZMAError:
+        return b"", None
+
+
+def unpacked_maincode(lc, lp, pb, dict_size, raw_in, out_size):
+    """What a raw LZMA1 decoder (these properties, a dictionary of dict_size)
+    makes of raw_in up to out_size bytes, when raw_in begins with the stream of
+    a maincode chunk maincode() unpacked and out_size is its size: that chunk,
+    which the bootloader unpacks again -- the decoder stops at the size, as
+    maincode()'s did, so what follows the stream does not matter.  None when
+    raw_in is no such stream."""
+    for data, stream in _maincode_cache.values():
+        if stream is not None and len(data) == out_size and stream[:3] == (lc, lp, pb) and stream[3] <= dict_size:
+            s = stream[4]
+            if len(raw_in) >= len(s) and memoryview(raw_in)[:len(s)] == s:
+                return data
+    return None
 
 
 class DemodulatorLock:
@@ -187,6 +224,7 @@ class ReadyBits:
 class ChipFamily:
     """What a family adds to the common simulator: override what differs."""
     name = "ALi"
+    platform = platforms.ALI    # the vendor's memory map and base devices (platforms.py)
     chip_id = 0x0000            # the chip ID word at 0xB8000000 the firmware's chip-ID function
     chip_variant = 0x0000       # reads: the 16-bit ID in the upper half, variant bits in the lower
     dmx = None                  # the family's demultiplexer model (dmx_m36.Demux), for sim.attach_mux
@@ -222,6 +260,11 @@ class ChipFamily:
     def default_chip_id(self):
         """The 16-bit chip ID before any sidecar override (chip_id by default)."""
         return type(self).chip_id
+
+    def label(self):
+        """The family and the chip ID word it shows (the GUIs' title and status)."""
+        chip_id = int.from_bytes(self.sim._mmio_view[2:4], "little")
+        return f"{self.name} (0x{chip_id:04X})"
 
     def write_chip_id(self):
         """The chip ID word at 0xB8000000: the 16-bit ID in its upper half --

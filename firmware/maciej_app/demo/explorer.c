@@ -40,6 +40,7 @@
 #include "n64.h"
 #include "a8.h"
 #include "zip.h"
+#include "browser.h"
 
 #define CELL        12                  /* the font's cells (gfx_cell): 12 x 16 */
 #define TITLE_H     44
@@ -1523,6 +1524,15 @@ static void open_row(int i)
         go(name);
     } else if (e->kind == DISK_DIR) {
         go(e->name);
+    } else if (browser_is_html_file(e->name)) {
+        char path[256], name[DISK_ENTRY_NAME];
+        scopy(name, e->name, sizeof(name));
+        int cn = slen(cwd_shown);
+        usnprintf(path, sizeof(path), "%s%s%s", cwd_shown, cn && cwd_shown[cn - 1] == '/' ? "" : "/", name);
+        on = 0;
+        (void)browser_open(path, 0, "");
+        explorer_show();
+        scopy(want_sel, name, sizeof(want_sel));
     } else if ((!pico8_is_p8_png_name(e->name) && view_is_picture(e->name)) ||
                (video = av_is_video(e->name)) != 0 ||
                (play = player_for(e->name, 1)) != 0) {  /* (asked once: for a game in an archive player_for

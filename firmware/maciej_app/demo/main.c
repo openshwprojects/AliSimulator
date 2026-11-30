@@ -19,6 +19,7 @@
 #include "rf.h"
 #include "snd.h"
 #include "av.h"
+#include "browser.h"
 
 /* ------------------------------------------------------------------ */
 /* small string helpers (no libc)                                      */
@@ -570,6 +571,7 @@ static void cmd_pico8(int argc, char **argv);
 static void cmd_jaguar(int argc, char **argv);
 static void cmd_pcfx(int argc, char **argv);
 static void cmd_n64(int argc, char **argv);
+static void cmd_browser_cli(int argc, char **argv);
 static void cmd_view(int argc, char **argv);
 static void cmd_rf(int argc, char **argv);
 static void cmd_history(int argc, char **argv);
@@ -1034,6 +1036,11 @@ static const struct command commands[] = {
     {"wget", "[-O n:path] [--no-check-certificate] <url>", "an http:// or https:// URL (TLS 1.2; the "
      "certificate checked against Mozilla's roots and the NTP clock; redirections followed): its status line and "
      "body on the console, or with -O saved to a file (Ctrl-C stops it)", cmd_wget},
+    {"browser", "[-f frames] [-s] [-k script] [--proxy host:port|off] [--reader] [url]",
+     "interactive web browser on the TV (HTTPS TLS 1.2 + gateway fallback, HTML5, CSS3 flexbox/tables, Polish/Latin "
+     "fonts, inline images, 2D canvas, ES6 JavaScript + DOM events + fetch; USB mouse, keyboard and IR remote; "
+     "about:home, about:demo, about:bookmarks)", cmd_browser_cli},
+    {"www", "[options] [url]", "alias for browser", cmd_browser_cli},
     {"ntp", "[server]", "set the clock from an NTP server (pool.ntp.org; done once after DHCP too)", cmd_ntp},
     {"date", "", "the time of day: UTC and Polish (CET / CEST), once NTP set it", cmd_date},
     {"netstat", "", "TCP: the ports listened on, the connections; the telnet console's client, the FTP server's",
@@ -2296,6 +2303,26 @@ static void cmd_pico8(int argc, char **argv)    { cmd_opt_basic(argc, argv, pico
 static void cmd_jaguar(int argc, char **argv)   { cmd_opt_basic(argc, argv, jaguar_play); }
 static void cmd_pcfx(int argc, char **argv)     { cmd_opt_basic(argc, argv, pcfx_play); }
 static void cmd_n64(int argc, char **argv)      { cmd_opt_basic(argc, argv, n64_play); }
+
+static void cmd_browser_cli(int argc, char **argv)
+{
+    int stay = 0;
+    for (int i = 1; i < argc; i++) {
+        if (str_eq(argv[i], "-h") || str_eq(argv[i], "--help")) {
+            cmd_browser(argc, argv);
+            return;
+        }
+        if (str_eq(argv[i], "-s"))
+            stay = 1;
+    }
+    int console = gfx_view_console(), explorer = explorer_shown();
+    if (explorer)
+        explorer_hide();
+    demo_shown = 0;
+    cmd_browser(argc, argv);
+    if (!stay)
+        picture_back(console, explorer);
+}
 
 static void cmd_s32x(int argc, char **argv)
 {

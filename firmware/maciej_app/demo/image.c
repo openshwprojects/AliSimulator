@@ -77,6 +77,9 @@ static void *take(struct arena *a, u32 n)
 #define MAX_SCANS 200                   /* a progressive JPEG's scans (real ones have 10 or so) */
 
 int (*image_poll)(void);
+u8 image_row_stride;
+u8 image_bg_rgb[3];
+u8 *image_alpha_row;                    /* optional caller row buffer (width <= 4096) receiving per-pixel alpha */
 
 static int stop_asked(void)
 {
@@ -210,6 +213,7 @@ static const char *bmp_decode(const u8 *d, u32 size, struct arena *a, image_row_
 /* =================================================================== inflate */
 struct huff {
     u16 count[16], symbol[288];
+    u16 fast[512];                      /* 9-bit LSB lookup: (len << 11) | symbol, 0 if len > 9 */
 };
 
 struct inflate {
@@ -222,6 +226,14 @@ struct inflate {
     void *ctx;
     int stop;                           /* the consumer has all it wants, or failed; 2: image_poll asked */
 };
+
+static inline void refill24(struct inflate *z)
+{
+    while (z->nbits <= 24 && z->in < z->end) {
+        z->bits |= (u32)*z->in++ << z->nbits;
+        z->nbits += 8;
+    }
+}
 
 static int need(struct inflate *z, int n)
 {
@@ -236,7 +248,7 @@ static int need(struct inflate *z, int n)
 
 static int zbits(struct inflate *z, int n)
 {
-    if (!need(z, n))
+    if (z->nbits < n && !need(z, n))
         return -1;
     int v = (int)(z->bits & ((1u << n) - 1));
     z->bits >>= n;
@@ -248,6 +260,7 @@ static void build(struct huff *h, const u8 *lengths, int n)
 {
     u16 offs[16];
     zero(h->count, sizeof(h->count));
+    zero(h->fast, sizeof(h->fast));
     for (int i = 0; i < n; i++)
         h->count[lengths[i]]++;
     h->count[0] = 0;
@@ -257,10 +270,43 @@ static void build(struct huff *h, const u8 *lengths, int n)
     for (int i = 0; i < n; i++)
         if (lengths[i])
             h->symbol[offs[lengths[i]]++] = (u16)i;
+
+    /* Populate 9-bit LSB-first lookup table for 1..9 bit canonical codes */
+    int first = 0, index = 0;
+    for (int len = 1; len <= 9; len++) {
+        int cnt = h->count[len];
+        int lim = 1 << len;
+        for (int k = 0; k < cnt; k++) {
+            int code = first + k;
+            if (code >= lim)
+                break;
+            u32 rev = 0, tmp = (u32)code;
+            for (int b = 0; b < len; b++) {
+                rev = (rev << 1) | (tmp & 1u);
+                tmp >>= 1;
+            }
+            u16 entry = (u16)(((u32)len << 11) | (h->symbol[index + k] & 0x7FFu));
+            for (u32 fill = rev; fill < 512u; fill += (u32)lim)
+                h->fast[fill] = entry;
+        }
+        index += cnt;
+        first = (first + cnt) << 1;
+    }
 }
 
-static int zdecode(struct inflate *z, const struct huff *h)
+static inline int zdecode(struct inflate *z, const struct huff *h)
 {
+    if (z->nbits < 15)
+        refill24(z);
+    u16 f = h->fast[z->bits & 511u];
+    if (f) {
+        int l = f >> 11;
+        if (l <= z->nbits) {
+            z->bits >>= l;
+            z->nbits -= l;
+            return f & 0x7FF;
+        }
+    }
     int code = 0, first = 0, index = 0;
     for (int len = 1; len < 16; len++) {
         if (!z->nbits && !need(z, 1))
@@ -313,23 +359,61 @@ static const char *codes(struct inflate *z, const struct huff *lit, const struct
         if (s < 0)
             FAIL("its compressed data ends early or is damaged");
         if (s < 256) {
-            emit(z, (u8)s);
+            u32 wp = z->wpos & 0x7FFFu;
+            if (wp < 0x7FFFu) {
+                z->window[wp] = (u8)s;
+                z->wpos++;
+            } else {
+                emit(z, (u8)s);
+            }
         } else if (s == 256) {
             return 0;
         } else {
             s -= 257;
             if (s >= 29)
                 FAIL("its compressed data is damaged");
-            int e = zbits(z, len_extra[s]);
+            int e = len_extra[s] ? zbits(z, len_extra[s]) : 0;
             int d = zdecode(z, dist);
             if (e < 0 || d < 0 || d >= 30)
                 FAIL("its compressed data is damaged");
-            int de = zbits(z, dist_extra[d]);
+            int de = dist_extra[d] ? zbits(z, dist_extra[d]) : 0;
             if (de < 0)
                 FAIL("its compressed data ends early");
             u32 len = len_base[s] + (u32)e, back = dist_base[d] + (u32)de;
             if (back > z->wpos)
                 FAIL("its compressed data is damaged");
+            u32 dst_off = z->wpos & 0x7FFFu;
+            u32 src_off = (z->wpos - back) & 0x7FFFu;
+            if (dst_off + len < 0x8000u && src_off + len <= 0x8000u) {
+                u8 *dst = z->window + dst_off;
+                const u8 *src = z->window + src_off;
+                if (back == 1) {
+                    u8 v = src[0];
+                    for (u32 i = 0; i < len; i++)
+                        dst[i] = v;
+                } else if (back == 4) {
+                    u8 b0 = src[0], b1 = src[1], b2 = src[2], b3 = src[3];
+                    u32 i = 0;
+                    for (; i + 4 <= len; i += 4) {
+                        dst[i] = b0; dst[i + 1] = b1; dst[i + 2] = b2; dst[i + 3] = b3;
+                    }
+                    if (i < len) dst[i] = b0;
+                    if (i + 1 < len) dst[i + 1] = b1;
+                    if (i + 2 < len) dst[i + 2] = b2;
+                } else if (src_off + len <= dst_off || dst_off + len <= src_off) {
+                    for (u32 i = 0; i < len; i++)
+                        dst[i] = src[i];
+                } else {
+                    for (u32 i = 0; i < len; i++) {
+                        dst[i] = src[i];
+                        __asm__ volatile("" ::: "memory");
+                    }
+                }
+                z->wpos += len;
+                if (((dst_off ^ (dst_off + len)) & 0x4000u) && !z->stop && stop_asked())
+                    z->stop = 2;
+                continue;
+            }
             while (len--)
                 emit(z, z->window[(z->wpos - back) & 0x7FFF]);
         }
@@ -434,6 +518,26 @@ struct to_buffer {
                                            a small file can hold hundreds of megabytes) */
 };
 
+static void copy_bytes_fast(u8 * restrict dst, const u8 * restrict src, u32 k)
+{
+    u32 i = 0;
+    if (k >= 16 && (((unsigned long)dst | (unsigned long)src) & 3u) == 0) {
+        const u32 *s32 = (const u32 *)src;
+        u32 *d32 = (u32 *)dst;
+        u32 words = k >> 2;
+        for (u32 w = 0; w < words; w++)
+            d32[w] = s32[w];
+        i = words << 2;
+    } else {
+        for (; i + 4 <= k; i += 4) {
+            u8 b0 = src[i], b1 = src[i + 1], b2 = src[i + 2], b3 = src[i + 3];
+            dst[i] = b0; dst[i + 1] = b1; dst[i + 2] = b2; dst[i + 3] = b3;
+        }
+    }
+    for (; i < k; i++)
+        dst[i] = src[i];
+}
+
 static void to_buffer(void *ctx, const u8 *p, u32 n)
 {
     struct to_buffer *b = ctx;
@@ -442,15 +546,23 @@ static void to_buffer(void *ctx, const u8 *p, u32 n)
         *b->stop = 1;
         n = b->cap - b->n;
     }
-    for (u32 i = 0; i < n; i++)
-        b->dst[b->n + i] = p[i];
+    copy_bytes_fast(b->dst + b->n, p, n);
     b->n += n;
 }
 
 const char *image_inflate(const u8 *src, u32 len, u8 *dst, u32 cap, u32 *made)
 {
-    static u8 window[0x8000];
-    static struct huff lit, dist;
+#ifdef __mips__
+    u8 *window = (u8 *)0x87EE0000u;
+    struct huff *litp = (struct huff *)0x87EE8000u;
+    struct huff *distp = litp + 1;
+#else
+    static u8 window_buf[0x8000];
+    static struct huff lit_buf, dist_buf;
+    u8 *window = window_buf;
+    struct huff *litp = &lit_buf;
+    struct huff *distp = &dist_buf;
+#endif
     struct inflate z;
     struct to_buffer b = {dst, cap, 0, 0, &z.stop};
     zero(&z, sizeof(z));
@@ -459,7 +571,7 @@ const char *image_inflate(const u8 *src, u32 len, u8 *dst, u32 cap, u32 *made)
     z.window = window;
     z.out = to_buffer;
     z.ctx = &b;
-    const char *why = inflate_run(&z, &lit, &dist);
+    const char *why = inflate_run(&z, litp, distp);
     if (!why && z.stop == 2)
         why = IMAGE_STOPPED;
     if (!why && b.over)
@@ -475,7 +587,7 @@ struct png {
     u8 pal[256][3], alpha[256];
     int trns_key;                       /* gray / RGB: one colour is transparent */
     u16 key[3];
-    u8 *cur, *prev, *rgb, *full;        /* full: an interlaced picture, whole */
+    u8 *cur, *prev, *rgb, *full, *full_a; /* full / full_a: an interlaced picture, whole */
     u32 at;                             /* the bytes of this row so far (with its filter byte) */
     u32 y, pass, pass_w, pass_h;
     image_row_fn row;
@@ -505,11 +617,15 @@ static void png_pass_size(struct png *g)
     g->pass_h = g->h > p[1] ? (g->h - p[1] + p[3] - 1) / p[3] : 0;
 }
 
-static u8 paeth(u8 a, u8 b, u8 c)
+static inline u8 paeth(int a, int b, int c)
 {
-    int p = a + b - c, pa = p - a, pb = p - b, pc = p - c;
-    pa = pa < 0 ? -pa : pa, pb = pb < 0 ? -pb : pb, pc = pc < 0 ? -pc : pc;
-    return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+    if (b == c) return (u8)a;
+    if (a == c) return (u8)b;
+    int pa = b - c, pb = a - c, pc = pa + pb;
+    if (pa < 0) pa = -pa;
+    if (pb < 0) pb = -pb;
+    if (pc < 0) pc = -pc;
+    return (u8)(pa <= pb && pa <= pc ? a : pb <= pc ? b : c);
 }
 
 /* one sample of the row (depth bits) */
@@ -533,10 +649,76 @@ static u8 scale8(u32 v, u8 depth)
     }
 }
 
-/* the unfiltered row (pass_w pixels) as RGB into out: alpha over black */
+/* the unfiltered row (pass_w pixels) as RGB into out: alpha over image_bg_rgb */
 static void png_rgb(struct png *g, const u8 *r, u8 *out)
 {
-    for (u32 x = 0; x < g->pass_w; x++, out += 3) {
+    u32 pw = g->pass_w;
+    u32 br = image_bg_rgb[0], bgc = image_bg_rgb[1], bb = image_bg_rgb[2];
+    u8 *arow = (image_alpha_row && pw <= 4096u) ? image_alpha_row : 0;
+    if (g->depth == 8) {
+        if (g->type == 2 && !g->trns_key) {
+            u32 nb = pw * 3;
+            for (u32 i = 0; i < nb; i++)
+                out[i] = r[i];
+            if (arow) {
+                for (u32 x = 0; x < pw; x++)
+                    arow[x] = 255;
+            }
+            return;
+        }
+        if (g->type == 6) {
+            for (u32 x = 0; x < pw; x++, r += 4, out += 3) {
+                u32 a = r[3];
+                if (arow) {
+                    arow[x] = (u8)a;
+                    out[0] = r[0];
+                    out[1] = r[1];
+                    out[2] = r[2];
+                } else if (a == 255) {
+                    out[0] = r[0];
+                    out[1] = r[1];
+                    out[2] = r[2];
+                } else if (a == 0) {
+                    out[0] = (u8)br;
+                    out[1] = (u8)bgc;
+                    out[2] = (u8)bb;
+                } else {
+                    u32 ia = 255u - a;
+                    out[0] = (u8)(((r[0] * a + br * ia) * 0x8081u) >> 23);
+                    out[1] = (u8)(((r[1] * a + bgc * ia) * 0x8081u) >> 23);
+                    out[2] = (u8)(((r[2] * a + bb * ia) * 0x8081u) >> 23);
+                }
+            }
+            return;
+        }
+        if (g->type == 3) {
+            for (u32 x = 0; x < pw; x++, out += 3) {
+                u32 v = r[x];
+                u32 a = g->alpha[v];
+                if (arow) {
+                    arow[x] = (u8)a;
+                    out[0] = g->pal[v][0];
+                    out[1] = g->pal[v][1];
+                    out[2] = g->pal[v][2];
+                } else if (a == 255) {
+                    out[0] = g->pal[v][0];
+                    out[1] = g->pal[v][1];
+                    out[2] = g->pal[v][2];
+                } else if (a == 0) {
+                    out[0] = (u8)br;
+                    out[1] = (u8)bgc;
+                    out[2] = (u8)bb;
+                } else {
+                    u32 ia = 255u - a;
+                    out[0] = (u8)(((g->pal[v][0] * a + br * ia) * 0x8081u) >> 23);
+                    out[1] = (u8)(((g->pal[v][1] * a + bgc * ia) * 0x8081u) >> 23);
+                    out[2] = (u8)(((g->pal[v][2] * a + bb * ia) * 0x8081u) >> 23);
+                }
+            }
+            return;
+        }
+    }
+    for (u32 x = 0; x < pw; x++, out += 3) {
         u32 a = 255, c[3];
         switch (g->type) {
         case 0:
@@ -569,41 +751,87 @@ static void png_rgb(struct png *g, const u8 *r, u8 *out)
             a = scale8(sample(r, x * 4 + 3, g->depth), g->depth);
             break;
         }
-        for (int i = 0; i < 3; i++)
-            out[i] = (u8)(c[i] * a / 255);
+        if (arow) {
+            arow[x] = (u8)a;
+            out[0] = (u8)c[0];
+            out[1] = (u8)c[1];
+            out[2] = (u8)c[2];
+        } else {
+            u32 ia = 255u - a;
+            out[0] = (u8)(((c[0] * a + br * ia) * 0x8081u) >> 23);
+            out[1] = (u8)(((c[1] * a + bgc * ia) * 0x8081u) >> 23);
+            out[2] = (u8)(((c[2] * a + bb * ia) * 0x8081u) >> 23);
+        }
     }
 }
 
 static void png_row_done(struct png *g)
 {
     u8 *r = g->cur + 1, *p = g->prev + 1;
-    u32 n = png_rowbytes(g, g->pass_w), bpp = g->bpp;
+    u32 n = g->interlace ? png_rowbytes(g, g->pass_w) : g->rowbytes, bpp = g->bpp;
     switch (g->cur[0]) {
     case 0: break;
-    case 1: for (u32 i = bpp; i < n; i++) r[i] = (u8)(r[i] + r[i - bpp]); break;
-    case 2: for (u32 i = 0; i < n; i++) r[i] = (u8)(r[i] + p[i]); break;
-    case 3:
-        for (u32 i = 0; i < n; i++)
-            r[i] = (u8)(r[i] + (((i >= bpp ? r[i - bpp] : 0) + p[i]) >> 1));
+    case 1:
+        if (bpp == 4) {
+            for (u32 i = 4; i < n; i++) r[i] = (u8)(r[i] + r[i - 4]);
+        } else if (bpp == 3) {
+            for (u32 i = 3; i < n; i++) r[i] = (u8)(r[i] + r[i - 3]);
+        } else {
+            for (u32 i = bpp; i < n; i++) r[i] = (u8)(r[i] + r[i - bpp]);
+        }
         break;
-    case 4:
-        for (u32 i = 0; i < n; i++)
-            r[i] = (u8)(r[i] + paeth(i >= bpp ? r[i - bpp] : 0, p[i], i >= bpp ? p[i - bpp] : 0));
+    case 2:
+        for (u32 i = 0; i < n; i++) r[i] = (u8)(r[i] + p[i]);
         break;
+    case 3: {
+        u32 m = bpp < n ? bpp : n;
+        for (u32 i = 0; i < m; i++)
+            r[i] = (u8)(r[i] + (p[i] >> 1));
+        for (u32 i = m; i < n; i++)
+            r[i] = (u8)(r[i] + ((r[i - bpp] + p[i]) >> 1));
+        break;
+    }
+    case 4: {
+        u32 m = bpp < n ? bpp : n;
+        for (u32 i = 0; i < m; i++)
+            r[i] = (u8)(r[i] + p[i]);
+        if (bpp == 4) {
+            for (u32 i = 4; i < n; i++)
+                r[i] = (u8)(r[i] + paeth(r[i - 4], p[i], p[i - 4]));
+        } else if (bpp == 3) {
+            for (u32 i = 3; i < n; i++)
+                r[i] = (u8)(r[i] + paeth(r[i - 3], p[i], p[i - 3]));
+        } else {
+            for (u32 i = m; i < n; i++)
+                r[i] = (u8)(r[i] + paeth(r[i - bpp], p[i], p[i - bpp]));
+        }
+        break;
+    }
     default:
         g->why = "its rows are damaged (an unknown filter)";
         return;
     }
     if (!g->interlace) {
-        png_rgb(g, r, g->rgb);
-        g->row(g->ctx, g->y, g->rgb);
+        if (image_row_stride == 2 && (g->y & 1u) != 0) {
+            /* Even rows cover 100% of destination scanlines when src_h >= 2 * dst_h */
+        } else if (g->depth == 8 && g->type == 2 && !g->trns_key) {
+            g->row(g->ctx, g->y, r);
+        } else {
+            png_rgb(g, r, g->rgb);
+            g->row(g->ctx, g->y, g->rgb);
+        }
     } else {
         const u8 *a = adam7[g->pass];
         png_rgb(g, r, g->rgb);
         u8 *line = g->full + ((a[1] + g->y * a[3]) * g->w) * 3;
-        for (u32 x = 0; x < g->pass_w; x++)
+        u8 *aline = g->full_a ? (g->full_a + (a[1] + g->y * a[3]) * g->w) : 0;
+        for (u32 x = 0; x < g->pass_w; x++) {
+            u32 dx = a[0] + x * a[2];
             for (int i = 0; i < 3; i++)
-                line[(a[0] + x * a[2]) * 3 + (u32)i] = g->rgb[x * 3 + (u32)i];
+                line[dx * 3 + (u32)i] = g->rgb[x * 3 + (u32)i];
+            if (aline && image_alpha_row && x < 4096u)
+                aline[dx] = image_alpha_row[x];
+        }
     }
     u8 *t = g->prev;
     g->prev = g->cur;
@@ -630,12 +858,13 @@ static void png_bytes(void *ctx, const u8 *p, u32 n)
 {
     struct png *g = ctx;
     while (n && !g->done && !g->why) {
-        u32 len = png_rowbytes(g, g->pass_w) + 1;
-        u32 k = len - g->at < n ? len - g->at : n;
-        for (u32 i = 0; i < k; i++)
-            g->cur[g->at + i] = p[i];
-        g->at += k, p += k, n -= k;
-        if (g->at == len) {
+        u32 len = (g->interlace ? png_rowbytes(g, g->pass_w) : g->rowbytes) + 1;
+        u32 at = g->at;
+        u32 k = len - at < n ? len - at : n;
+        copy_bytes_fast(g->cur + at, p, k);
+        at += k, p += k, n -= k;
+        g->at = at;
+        if (at == len) {
             g->at = 0;
             png_row_done(g);
             png_next_pass(g);
@@ -674,15 +903,20 @@ static void png_detail(const struct png *g, char *p)
         put(p, ", interlaced");
 }
 
+#ifdef __mips__
+#define shared_png (*(struct png *)0x87EEC000u)
+#else
+static struct png shared_png;
+#endif
+
 static const char *png_decode(u8 *d, u32 size, struct arena *a, image_row_fn row, void *ctx)
 {
-    static struct png g;
-    zero(&g, sizeof(g));
-    const char *why = png_head(d, size, &g);
+    zero(&shared_png, sizeof(shared_png));
+    const char *why = png_head(d, size, &shared_png);
     if (why)
         return why;
     for (int i = 0; i < 256; i++)
-        g.alpha[i] = 255, g.pal[i][0] = g.pal[i][1] = g.pal[i][2] = (u8)i;
+        shared_png.alpha[i] = 255, shared_png.pal[i][0] = shared_png.pal[i][1] = shared_png.pal[i][2] = (u8)i;
     /* the chunks: the palette, transparency, and the IDATs' data gathered in place (it only moves forward) */
     u8 *data = d + 8, *gathered = 0;
     u32 total = 0, at = 8;
@@ -694,15 +928,15 @@ static const char *png_decode(u8 *d, u32 size, struct arena *a, image_row_fn row
         const u8 *c = d + at + 8;
         if (t[0] == 'P' && t[1] == 'L' && t[2] == 'T' && t[3] == 'E') {
             for (u32 i = 0; i < len / 3 && i < 256; i++)
-                g.pal[i][0] = c[i * 3], g.pal[i][1] = c[i * 3 + 1], g.pal[i][2] = c[i * 3 + 2];
+                shared_png.pal[i][0] = c[i * 3], shared_png.pal[i][1] = c[i * 3 + 1], shared_png.pal[i][2] = c[i * 3 + 2];
         } else if (t[0] == 't' && t[1] == 'R' && t[2] == 'N' && t[3] == 'S') {
-            if (g.type == 3)
+            if (shared_png.type == 3)
                 for (u32 i = 0; i < len && i < 256; i++)
-                    g.alpha[i] = c[i];
-            else if (g.type == 0 && len >= 2)
-                g.trns_key = 1, g.key[0] = be16(c);
-            else if (g.type == 2 && len >= 6)
-                g.trns_key = 1, g.key[0] = be16(c), g.key[1] = be16(c + 2), g.key[2] = be16(c + 4);
+                    shared_png.alpha[i] = c[i];
+            else if (shared_png.type == 0 && len >= 2)
+                shared_png.trns_key = 1, shared_png.key[0] = be16(c);
+            else if (shared_png.type == 2 && len >= 6)
+                shared_png.trns_key = 1, shared_png.key[0] = be16(c), shared_png.key[1] = be16(c + 2), shared_png.key[2] = be16(c + 4);
         } else if (t[0] == 'I' && t[1] == 'D' && t[2] == 'A' && t[3] == 'T') {
             if (!gathered)
                 gathered = data;
@@ -719,40 +953,50 @@ static const char *png_decode(u8 *d, u32 size, struct arena *a, image_row_fn row
     if (total < 2 || (gathered[0] & 0x0F) != 8 || (be16(gathered) % 31))
         FAIL("its compressed data is not zlib's");
     static const u8 channels[7] = {1, 0, 3, 1, 2, 0, 4};
-    g.bpp = (u32)channels[g.type] * g.depth / 8;
-    if (!g.bpp)
-        g.bpp = 1;
-    g.rowbytes = png_rowbytes(&g, g.w);
-    g.cur = take(a, g.rowbytes + 1);
-    g.prev = take(a, g.rowbytes + 1);
-    g.rgb = take(a, g.w * 3);
+    shared_png.bpp = (u32)channels[shared_png.type] * shared_png.depth / 8;
+    if (!shared_png.bpp)
+        shared_png.bpp = 1;
+    shared_png.rowbytes = png_rowbytes(&shared_png, shared_png.w);
+    shared_png.cur = take(a, shared_png.rowbytes + 1);
+    shared_png.prev = take(a, shared_png.rowbytes + 1);
+    shared_png.rgb = take(a, shared_png.w * 3);
     struct inflate *z = take(a, sizeof(*z));
     struct huff *lit = take(a, sizeof(*lit)), *dist = take(a, sizeof(*dist));
     u8 *window = take(a, 0x8000);
-    if (g.interlace)
-        g.full = (u64)g.w * g.h * 3 < 0xFFFFFFFFu ? take(a, g.w * g.h * 3) : 0;
-    if (!g.cur || !g.prev || !g.rgb || !z || !lit || !dist || !window || (g.interlace && !g.full))
+    if (shared_png.interlace) {
+        shared_png.full = (u64)shared_png.w * shared_png.h * 3 < 0xFFFFFFFFu ? take(a, shared_png.w * shared_png.h * 3) : 0;
+        if (image_alpha_row && shared_png.w <= 4096u)
+            shared_png.full_a = (u64)shared_png.w * shared_png.h < 0xFFFFFFFFu ? take(a, shared_png.w * shared_png.h) : 0;
+    }
+    if (!shared_png.cur || !shared_png.prev || !shared_png.rgb || !z || !lit || !dist || !window || (shared_png.interlace && !shared_png.full))
         FAIL(TOO_BIG);
-    zero(g.prev, g.rowbytes + 1);
-    if (g.full)
-        zero(g.full, g.w * g.h * 3);
-    g.row = row, g.ctx = ctx;
-    png_pass_size(&g);
-    png_next_pass(&g);
+    zero(shared_png.prev, shared_png.rowbytes + 1);
+    if (shared_png.full)
+        zero(shared_png.full, shared_png.w * shared_png.h * 3);
+    if (shared_png.full_a)
+        zero(shared_png.full_a, shared_png.w * shared_png.h);
+    shared_png.row = row, shared_png.ctx = ctx;
+    png_pass_size(&shared_png);
+    png_next_pass(&shared_png);
     zero(z, sizeof(*z));
     z->in = gathered + 2, z->end = gathered + total;
-    z->window = window, z->out = png_bytes, z->ctx = &g;
-    g.z = z;
+    z->window = window, z->out = png_bytes, z->ctx = &shared_png;
+    shared_png.z = z;
     why = inflate_run(z, lit, dist);
-    if (g.why)
-        return g.why;
+    if (shared_png.why)
+        return shared_png.why;
     if (z->stop == 2)
         return IMAGE_STOPPED;
-    if (!g.done)
+    if (!shared_png.done)
         return why ? why : "its picture data ends early";
-    if (g.interlace)
-        for (u32 y = 0; y < g.h; y++) {
-            row(ctx, y, g.full + y * g.w * 3);
+    if (shared_png.interlace)
+        for (u32 y = 0; y < shared_png.h; y++) {
+            if (shared_png.full_a && image_alpha_row) {
+                const u8 *ar = shared_png.full_a + y * shared_png.w;
+                for (u32 x = 0; x < shared_png.w; x++)
+                    image_alpha_row[x] = ar[x];
+            }
+            row(ctx, y, shared_png.full + y * shared_png.w * 3);
             if (!(y & 15) && stop_asked())
                 return IMAGE_STOPPED;
         }
@@ -831,7 +1075,7 @@ static const char *gif_decode(const u8 *d, u32 size, struct arena *a, image_row_
         if (!canvas || !drawn || !prefix || !suffix || !stack || !rgb)
             FAIL(TOO_BIG);
         zero(drawn, (sw * sh + 7) / 8);
-        u8 back[3] = {0, 0, 0};
+        u8 back[3] = {image_bg_rgb[0], image_bg_rgb[1], image_bg_rgb[2]};
         if (transparent < 0 && gcolours)
             back[0] = gpal[bg][0], back[1] = gpal[bg][1], back[2] = gpal[bg][2];
         if (at >= size)
@@ -927,10 +1171,14 @@ static const char *gif_decode(const u8 *d, u32 size, struct arena *a, image_row_
                 break;                  /* (every row is there: more data would be decoded for nothing) */
         }
         for (u32 r = 0; r < sh; r++) {
+            u8 *arow = (image_alpha_row && sw <= 4096u) ? image_alpha_row : 0;
             for (u32 c = 0; c < sw; c++) {
                 u32 i = r * sw + c;
-                const u8 *colour = (drawn[i >> 3] >> (i & 7)) & 1 ? pal[canvas[i]] : back;
+                int is_drawn = ((drawn[i >> 3] >> (i & 7)) & 1) != 0;
+                const u8 *colour = is_drawn ? pal[canvas[i]] : back;
                 rgb[c * 3] = colour[0], rgb[c * 3 + 1] = colour[1], rgb[c * 3 + 2] = colour[2];
+                if (arow)
+                    arow[c] = (u8)((is_drawn || transparent < 0) ? 255 : 0);
             }
             row(ctx, r, rgb);
         }
@@ -963,7 +1211,7 @@ struct jpeg {
     const u8 *d, *end;
     u32 pos;
     u32 bits;
-    int nbits, marker_hit;
+    int nbits, marker_hit, pad_bits;
     u16 q[4][64];                       /* natural order */
     struct jhuff dc[4], ac[4];
     struct jcomp c[3];
@@ -1019,11 +1267,14 @@ static void jfill(struct jpeg *j)
                     j->pos += 2;
                 } else {
                     j->marker_hit = 1;
+                    j->pad_bits += 8;
                     b = 0;
                 }
             } else {
                 j->pos++;
             }
+        } else {
+            j->pad_bits += 8;
         }
         j->bits |= b << (24 - j->nbits);
         j->nbits += 8;
@@ -1085,15 +1336,17 @@ static int jdecode(struct jpeg *j, const struct jhuff *t)
    coefficients, not dequantized */
 static int block_seq(struct jpeg *j, struct jcomp *c, short *b)
 {
+    if (j->pad_bits > 32)
+        return -1;
     zero(b, 128);
     int t = jdecode(j, &j->dc[c->td]);
-    if (t < 0 || t > 16)
+    if (t < 0 || t > 16 || j->pad_bits > 32)
         return -1;
     c->dc += extend(jget(j, t), t);
     b[0] = (short)c->dc;
     for (int k = 1; k < 64;) {
         int rs = jdecode(j, &j->ac[c->ta]);
-        if (rs < 0)
+        if (rs < 0 || j->pad_bits > 32)
             return -1;
         int r = rs >> 4, s = rs & 15;
         if (!s) {
@@ -1107,14 +1360,16 @@ static int block_seq(struct jpeg *j, struct jcomp *c, short *b)
             return -1;
         b[zz[k++]] = (short)extend(jget(j, s), s);
     }
-    return 0;
+    return j->pad_bits > 32 ? -1 : 0;
 }
 
 static int block_dc(struct jpeg *j, struct jcomp *c, short *b, int ah, int al)
 {
+    if (j->pad_bits > 32)
+        return -1;
     if (!ah) {
         int t = jdecode(j, &j->dc[c->td]);
-        if (t < 0 || t > 16)
+        if (t < 0 || t > 16 || j->pad_bits > 32)
             return -1;
         c->dc += extend(jget(j, t), t);
         b[0] = (short)(c->dc * (1 << al));
@@ -1130,6 +1385,8 @@ static int block_ac_first(struct jpeg *j, struct jcomp *c, short *b, int ss, int
         j->eobrun--;
         return 0;
     }
+    if (j->pad_bits > 32)
+        return -1;
     for (int k = ss; k <= se;) {
         int rs = jdecode(j, &j->ac[c->ta]);
         if (rs < 0)
@@ -1288,12 +1545,54 @@ static void jpeg_rows(struct jpeg *j, u32 my, short *rowcoef[3], image_row_fn ro
         u32 y = my * lines + l;
         if (y >= j->h)
             break;
+        if (image_row_stride == 2 && (y & 1u) != 0)
+            continue;
         u8 *o = j->rgb;
         const struct jcomp *c0 = &j->c[0], *c1 = &j->c[1], *c2 = &j->c[2];
         const u8 *r0 = c0->plane + (l * c0->v / (u32)j->vmax) * c0->bw * 8;
         if (j->nc == 1) {
             for (u32 x = 0; x < j->w; x++, o += 3)
                 o[0] = o[1] = o[2] = r0[x];
+        } else if (!j->adobe_rgb && j->hmax == 2 && c0->h == 2 && c1->h == 1 && c2->h == 1) {
+            /* Fast division-free 4:2:0 / 4:2:2 YCbCr -> RGB (processes 2 luma pixels per chroma pair) */
+            const u8 *r1 = c1->plane + ((j->vmax == 2 && c1->v == 1) ? (l >> 1) : l) * c1->bw * 8;
+            const u8 *r2 = c2->plane + ((j->vmax == 2 && c2->v == 1) ? (l >> 1) : l) * c2->bw * 8;
+            u32 x = 0, pairs = j->w & ~1u;
+            for (; x < pairs; x += 2, o += 6) {
+                int cb = (int)r1[x >> 1] - 128;
+                int cr = (int)r2[x >> 1] - 128;
+                int dr = cr * 91881 + 32768;
+                int dg = 32768 - cb * 22554 - cr * 46802;
+                int db = cb * 116130 + 32768;
+                int y0 = (int)r0[x] << 16;
+                int y1 = (int)r0[x + 1] << 16;
+                o[0] = clamp((y0 + dr) >> 16);
+                o[1] = clamp((y0 + dg) >> 16);
+                o[2] = clamp((y0 + db) >> 16);
+                o[3] = clamp((y1 + dr) >> 16);
+                o[4] = clamp((y1 + dg) >> 16);
+                o[5] = clamp((y1 + db) >> 16);
+            }
+            if (x < j->w) {
+                int cb = (int)r1[x >> 1] - 128;
+                int cr = (int)r2[x >> 1] - 128;
+                int y0 = (int)r0[x] << 16;
+                o[0] = clamp((y0 + cr * 91881 + 32768) >> 16);
+                o[1] = clamp((y0 + 32768 - cb * 22554 - cr * 46802) >> 16);
+                o[2] = clamp((y0 + cb * 116130 + 32768) >> 16);
+            }
+        } else if (!j->adobe_rgb && j->hmax == 1 && c0->h == 1 && c1->h == 1 && c2->h == 1) {
+            /* Fast division-free 4:4:4 YCbCr -> RGB */
+            const u8 *r1 = c1->plane + l * c1->bw * 8;
+            const u8 *r2 = c2->plane + l * c2->bw * 8;
+            for (u32 x = 0; x < j->w; x++, o += 3) {
+                int y0 = (int)r0[x] << 16;
+                int cb = (int)r1[x] - 128;
+                int cr = (int)r2[x] - 128;
+                o[0] = clamp((y0 + cr * 91881 + 32768) >> 16);
+                o[1] = clamp((y0 + 32768 - cb * 22554 - cr * 46802) >> 16);
+                o[2] = clamp((y0 + cb * 116130 + 32768) >> 16);
+            }
         } else {
             const u8 *r1 = c1->plane + (l * c1->v / (u32)j->vmax) * c1->bw * 8;
             const u8 *r2 = c2->plane + (l * c2->v / (u32)j->vmax) * c2->bw * 8;
@@ -1320,7 +1619,7 @@ static void jpeg_rows(struct jpeg *j, u32 my, short *rowcoef[3], image_row_fn ro
 /* to the next marker after a restart interval: its RSTn passed, the predictions back to 0 */
 static void restart(struct jpeg *j)
 {
-    j->bits = 0, j->nbits = 0, j->marker_hit = 0, j->eobrun = 0;
+    j->bits = 0, j->nbits = 0, j->marker_hit = 0, j->pad_bits = 0, j->eobrun = 0;
     while (j->d + j->pos + 1 < j->end && !(j->d[j->pos] == 0xFF && j->d[j->pos + 1] >= 0xD0 && j->d[j->pos + 1] <= 0xD7))
         j->pos++;
     if (j->d + j->pos + 1 < j->end)
@@ -1480,7 +1779,7 @@ static const char *jpeg_parse(struct jpeg *j, struct image_info *info, struct ar
                 || (j->progressive && ((ss == 0) != (se == 0) || (ss && ns != 1))))
                 FAIL("a JPEG with a damaged scan");
             j->pos = at + 2 + len;
-            j->bits = 0, j->nbits = 0, j->marker_hit = 0, j->eobrun = 0;
+            j->bits = 0, j->nbits = 0, j->marker_hit = 0, j->pad_bits = 0, j->eobrun = 0;
             for (int i = 0; i < j->nc; i++)
                 j->c[i].dc = 0;
             if (!j->stored && (j->progressive || ns != j->nc)) {
@@ -1525,6 +1824,7 @@ static const char *jpeg_parse(struct jpeg *j, struct image_info *info, struct ar
                     }
                 }
             } else {
+                u32 ok_my = 0;
                 for (u32 my = 0; my < j->mcuy && !bad; my++) {
                     if (stop_asked())
                         FAIL(IMAGE_STOPPED);
@@ -1545,13 +1845,15 @@ static const char *jpeg_parse(struct jpeg *j, struct image_info *info, struct ar
                                 }
                         }
                     }
-                    if (!j->stored && !bad)
+                    if (!j->stored && !bad) {
                         jpeg_rows(j, my, rowcoef, row, ctx);
+                        ok_my++;
+                    }
                 }
+                if (bad && !j->stored && ok_my == 0)
+                    FAIL("its picture data is damaged");
             }
-            if (bad && !j->stored)
-                FAIL("its picture data is damaged");
-            /* on to the next marker (a damaged progressive scan: the picture as far as it got) */
+            /* on to the next marker (a damaged/truncated scan: keep valid decoded rows without green/magenta fill) */
             at = j->pos;
             if (!j->stored)
                 return 0;
@@ -1574,12 +1876,17 @@ static const char *jpeg_parse(struct jpeg *j, struct image_info *info, struct ar
     return 0;
 }
 
+#ifdef __mips__
+#define shared_jpeg (*(struct jpeg *)0x87EF0000u)
+#else
+static struct jpeg shared_jpeg;
+#endif
+
 static const char *jpeg_decode(const u8 *d, u32 size, struct arena *a, image_row_fn row, void *ctx)
 {
-    static struct jpeg j;
-    zero(&j, sizeof(j));
-    j.d = d, j.end = d + size;
-    return jpeg_parse(&j, 0, a, row, ctx);
+    zero(&shared_jpeg, sizeof(shared_jpeg));
+    shared_jpeg.d = d, shared_jpeg.end = d + size;
+    return jpeg_parse(&shared_jpeg, 0, a, row, ctx);
 }
 
 /* ===================================================================== both */
@@ -1602,21 +1909,19 @@ const char *image_info(const u8 *data, u32 size, struct image_info *info)
     info->orientation = 1;
     switch (kind_of(data, size)) {
     case 'J': {
-        static struct jpeg j;
-        zero(&j, sizeof(j));
-        j.d = data, j.end = data + size;
+        zero(&shared_jpeg, sizeof(shared_jpeg));
+        shared_jpeg.d = data, shared_jpeg.end = data + size;
         info->kind = "JPEG";
-        return jpeg_parse(&j, info, 0, 0, 0);
+        return jpeg_parse(&shared_jpeg, info, 0, 0, 0);
     }
     case 'P': {
-        static struct png g;
-        zero(&g, sizeof(g));
+        zero(&shared_png, sizeof(shared_png));
         info->kind = "PNG";
-        const char *why = png_head(data, size, &g);
+        const char *why = png_head(data, size, &shared_png);
         if (why)
             return why;
-        info->width = g.w, info->height = g.h;
-        png_detail(&g, info->detail);
+        info->width = shared_png.w, info->height = shared_png.h;
+        png_detail(&shared_png, info->detail);
         return 0;
     }
     case 'G':

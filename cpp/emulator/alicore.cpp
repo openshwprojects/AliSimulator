@@ -599,6 +599,15 @@ void Core::flush_utx() {
   leave_callback();
 }
 
+void Core::flush_blog() {
+  uint32_t n = blog_n_;
+  blog_n_ = 0;
+  if (!blog_cb_ || !n) return;
+  enter_callback();
+  blog_cb_(blog_user_, blog_, n);
+  leave_callback();
+}
+
 void Core::report_chunk(uint32_t pa) {
   uint32_t c = pa >> chunk_shift;
   chunk_seen[c] = 1;
@@ -813,6 +822,12 @@ void Core::dev_store(uint32_t off, uint32_t size, uint64_t value, bool plain_dev
   uint8_t f = devflags_[off];
   if (f & DF_NATIVE) {
     native_dev_store(off, size, value);
+  } else if (ALI_UNLIKELY(off == blog_off_) && (f & DF_WRITE)) {
+    // (the host's handler would take the low byte; the store lands; same charge)
+    memcpy(dev_buf_ + off, &value, size);
+    blog_[blog_n_] = (uint8_t)value;
+    if (++blog_n_ == BLOG_MAX) flush_blog();
+    icount += host_access_cost;
   } else if (f & (DF_GPIO_DO | DF_GPIO_DIR)) {
     // (simulator._hook_gpio_write: the bank's levels -- an output pin at its DO
     // bit, an input pin high -- logged for the host)
@@ -1892,7 +1907,7 @@ void Core::rebuild_hook_pages() {
   code_hook_all_ = false;
   for (auto &h : hooks_) {
     if (h.dead) continue;
-    if (h.type & HOOK_CODE) {
+    if (h.type & (HOOK_CODE | HOOK_IDLE)) {
       if (h.begin > h.end) {
         code_hook_all_ = true;
       } else {
@@ -1928,8 +1943,19 @@ bool Core::code_hooks(uint32_t address, uint32_t size) {
   pc_written = false;
   for (size_t i = 0; i < hooks_.size(); i++) {
     Hook &h = hooks_[i];
-    if (h.dead || !(h.type & HOOK_CODE)) continue;
+    if (h.dead || !(h.type & (HOOK_CODE | HOOK_IDLE))) continue;
     if (h.begin <= h.end && (address < h.begin || address > h.end)) continue;
+    if (h.type & HOOK_IDLE) {
+      // an idle loop's head with interrupts enabled: on to the next event (the loop
+      // then makes one pass per event), as idle_jump does for `b .`
+      if (idle_skip && !exact_mode && !ds_active && (status & 7) == 1 && next_event_ != ~0ull &&
+          next_event_ > icount + 1) {
+        uint64_t skip = next_event_ - icount - 1;
+        icount += skip;
+        idle_skipped += skip;
+      }
+      continue;
+    }
     host_sync();
     enter_callback();
     ((CodeHookCb)h.cb)(h.user, address, size, m0 ? 1u : 0u);
@@ -1950,7 +1976,7 @@ bool Core::code_hook_at(uint32_t address) const {
   if (f & 1) {
     if (code_hook_all_) return true;
     for (const Hook &h : hooks_)
-      if (!h.dead && (h.type & HOOK_CODE) && (h.begin > h.end || (address >= h.begin && address <= h.end)))
+      if (!h.dead && (h.type & (HOOK_CODE | HOOK_IDLE)) && (h.begin > h.end || (address >= h.begin && address <= h.end)))
         return true;
   }
   return false;
@@ -2100,6 +2126,7 @@ void Core::write_count(uint32_t value) {
   timer_anchor = value;
   count_observed = value;
   count_observed_valid = true;
+  if (count_eq_match && timer_armed && timer_enabled && value == compare) ti = true;
   timer_check_at = 0;
   poke_events();
 }
@@ -2452,7 +2479,7 @@ uint32_t Core::cause_value() const {
   uint32_t v = cause;
   if (ti) v |= 0x40008000u;
   if (uart_ip3 || ic_ip3()) v |= 0x800u;
-  return v;
+  return v | ext_ip_;
 }
 
 bool Core::irq_deliverable() const {
@@ -2461,6 +2488,7 @@ bool Core::irq_deliverable() const {
   if (ti && (s & 0x8000)) return true;
   if (cause & s & 0x300) return true;
   if ((s & 0x800) && ic_ip3()) return true;
+  if (ext_ip_ & s & 0xFC00u) return true;
   return false;
 }
 
@@ -2472,6 +2500,7 @@ uint32_t Core::enter_interrupt(uint32_t epc_value) {
   bool bev = status & 0x00400000u, iv = cause & 0x00800000u;
   if (ti && (status & 0x8000)) timer_irqs++;
   if ((status & 0x800) && !uart_ip3 && ic_ip3()) ic_irqs++;
+  else if (ext_ip_ & status & 0xFC00u) ic_irqs++;
   return (bev ? 0xBFC00200u : (ebase & 0xFFFFF000u)) + (iv ? 0x200u : 0x180u);
 }
 

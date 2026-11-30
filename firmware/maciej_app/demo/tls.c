@@ -19,10 +19,11 @@
    time (wget is a command: nothing else uses TLS meanwhile).  On the box (2026-11-18) a handshake with an
    ECDHE_RSA / ECDSA server took about 0.1 s of computing. */
 #include "hw.h"
+#include "browser.h"
 #include "bearssl.h"
 
 #define ANCHORS_MAX     160
-#define IDLE_MS         15000
+#define IDLE_MS         8000
 
 /* ---- what BearSSL needs of a C library (the demo has no libc; disk.c has memcpy, memset, memmove) ---- */
 int memcmp(const void *a, const void *b, size_t n)
@@ -46,8 +47,50 @@ size_t strlen(const char *s)
 
 /* ---- the roots (tls_anchors.S: tls_anchors.bin) ---- */
 extern const u8 tls_anchors_bin[], tls_anchors_bin_end[];
-static br_x509_trust_anchor anchors[ANCHORS_MAX];
-static int anchors_n = -1;
+
+#define SESS_CACHE_MAX  8
+struct tls_sess_entry {
+    char host[64];
+    u8 check;
+    u8 used;
+    u16 age;
+    br_ssl_session_parameters params;
+};
+
+#define TLS_ARENA_MAGIC  0x544C5331u
+#define TLS_ARENA_OFFSET 0x00080000u
+struct tls_arena {
+    u32 magic;
+    u16 sess_tick;
+    struct tls_sess_entry sess_cache[SESS_CACHE_MAX];
+    br_x509_trust_anchor anchors[ANCHORS_MAX];
+    br_ssl_client_context cc;
+    br_x509_minimal_context xc;
+    u8 iobuf[BR_SSL_BUFSIZE_BIDI];
+};
+typedef char check_tls_arena_fits[(TLS_ARENA_OFFSET + sizeof(struct tls_arena) <= BROWSER_STATE_SIZE) ? 1 : -1];
+
+#define ta         (*(struct tls_arena *)KSEG0(BROWSER_STATE_PHYS + TLS_ARENA_OFFSET))
+#define anchors    (ta.anchors)
+#define sess_cache (ta.sess_cache)
+#define sess_tick  (ta.sess_tick)
+#define cc         (ta.cc)
+#define xc         (ta.xc)
+#define iobuf      (ta.iobuf)
+
+static int tls_boot_ready;
+
+static void tls_arena_ensure(void)
+{
+    if (tls_boot_ready && ta.magic == TLS_ARENA_MAGIC)
+        return;
+    u8 *p = (u8 *)sess_cache;
+    for (u32 i = 0; i < sizeof(sess_cache); i++)
+        p[i] = 0;
+    sess_tick = 0;
+    ta.magic = TLS_ARENA_MAGIC;
+    tls_boot_ready = 1;
+}
 
 static u32 get16(const u8 *p)
 {
@@ -56,10 +99,8 @@ static u32 get16(const u8 *p)
 
 static int anchors_load(void)
 {
-    if (anchors_n >= 0)
-        return anchors_n;
     const u8 *p = tls_anchors_bin, *end = tls_anchors_bin_end;
-    anchors_n = 0;
+    int anchors_n = 0;
     if (end - p < 8 || p[0] != 'T' || p[1] != 'A' || p[2] != '0' || p[3] != '1')
         return 0;
     u32 count = get16(p + 4) | get16(p + 6) << 16;
@@ -159,6 +200,8 @@ void tls_stir(u32 v)
     stirs++;
 }
 
+static int (*user_poll)(void);
+
 static void seed(br_ssl_engine_context *eng)
 {
     br_sha256_context h;
@@ -170,7 +213,10 @@ static void seed(br_ssl_engine_context *eng)
     br_sha256_update(&h, more, sizeof(more));
     br_sha256_update(&h, eth_address(), 4);
     for (int i = 0; i < 64; i++) {      /* (the time the network's frames take to read, to the cycle) */
-        eth_service();
+        if (user_poll && (i & 7) == 0)
+            (void)user_poll();
+        else
+            eth_service();
         u32 c = cp0_count();
         br_sha256_update(&h, &c, sizeof(c));
     }
@@ -183,18 +229,91 @@ static void seed(br_ssl_engine_context *eng)
     br_sha256_out(&h, carry);
 }
 
-/* ---- the connection ---- */
-static br_ssl_client_context cc;
-static br_x509_minimal_context xc;
+/* ---- the connection & session resumption cache ---- */
 static struct nocheck nc;
 static br_sslio_context ioc;
-static u8 iobuf[BR_SSL_BUFSIZE_BIDI];
-static int conn = -1, peer_closed;
+static int conn = -1, peer_closed, quiet_mode;
 static const char *io_why;
 static u64 io_last;
 
+void tls_set_poll(int (*fn)(void))
+{
+    user_poll = fn;
+}
+
+int tls_last_error(void)
+{
+    return br_ssl_engine_last_error(&cc.eng);
+}
+
+int tls_available(void)
+{
+    if (conn < 0)
+        return 0;
+    size_t len = 0;
+    return br_ssl_engine_recvapp_buf(&cc.eng, &len) != 0 && len > 0 ? (int)len : 0;
+}
+
+static int host_eq_ci(const char *a, const char *b)
+{
+    while (*a && *b) {
+        int ca = *a >= 'A' && *a <= 'Z' ? *a + 32 : *a;
+        int cb = *b >= 'A' && *b <= 'Z' ? *b + 32 : *b;
+        if (ca != cb)
+            return 0;
+        a++;
+        b++;
+    }
+    return *a == *b;
+}
+
+static struct tls_sess_entry *sess_find(const char *host, int check)
+{
+    tls_arena_ensure();
+    for (int i = 0; i < SESS_CACHE_MAX; i++)
+        if (sess_cache[i].used == 1 && sess_cache[i].host[0] &&
+            sess_cache[i].host[sizeof(sess_cache[0].host) - 1] == 0 &&
+            sess_cache[i].check == (u8)(check ? 1 : 0) && host_eq_ci(sess_cache[i].host, host))
+            return &sess_cache[i];
+    return 0;
+}
+
+static void sess_save(const char *host, int check)
+{
+    tls_arena_ensure();
+    if (!host || !host[0] || strlen(host) >= sizeof(sess_cache[0].host) || !cc.eng.session.session_id_len)
+        return;
+    struct tls_sess_entry *e = sess_find(host, check);
+    if (!e) {
+        int pick = 0;
+        for (int i = 0; i < SESS_CACHE_MAX; i++) {
+            if (!sess_cache[i].used) {
+                pick = i;
+                break;
+            }
+            if ((u16)(sess_tick - sess_cache[i].age) > (u16)(sess_tick - sess_cache[pick].age))
+                pick = i;
+        }
+        e = &sess_cache[pick];
+        int k = 0;
+        for (; host[k] && k < (int)sizeof(e->host) - 1; k++)
+            e->host[k] = host[k];
+        e->host[k] = 0;
+        e->check = (u8)(check ? 1 : 0);
+        e->used = 1;
+    }
+    e->age = ++sess_tick;
+    br_ssl_engine_get_session_parameters(&cc.eng, &e->params);
+}
+
 static int stop_asked(void)
 {
+    if (user_poll) {
+        if (!user_poll())
+            return 0;
+        io_why = "stopped";
+        return 1;
+    }
     if (uart_getc() != 3)
         return 0;
     io_why = "stopped (Ctrl-C)";
@@ -209,6 +328,8 @@ static int low_read(void *ctx, unsigned char *buf, size_t len)
         if (k > 0) {
             io_last = now_ms();
             tls_stir((u32)k);
+            if (stop_asked())
+                return -1;
             return k;
         }
         int st = tcp_status(conn);
@@ -222,12 +343,13 @@ static int low_read(void *ctx, unsigned char *buf, size_t len)
             return -1;
         }
         if (now_ms() - io_last > IDLE_MS) {
-            io_why = "no data for 15 s";
+            io_why = "no data from server for 8 s (blocked or timed out)";
             return -1;
         }
         if (stop_asked())
             return -1;
-        eth_service();
+        if (!user_poll)
+            eth_service();
     }
 }
 
@@ -239,6 +361,8 @@ static int low_write(void *ctx, const unsigned char *buf, size_t len)
         int n = tcp_send(conn, buf, (int)len);
         if (n > 0) {
             tcp_push(conn);
+            if (stop_asked())
+                return -1;
             return n;
         }
         int st = tcp_status(conn);
@@ -247,12 +371,13 @@ static int low_write(void *ctx, const unsigned char *buf, size_t len)
             return -1;
         }
         if (now_ms() - since > IDLE_MS) {
-            io_why = "the server took nothing for 15 s";
+            io_why = "the server took nothing for 8 s";
             return -1;
         }
         if (stop_asked())
             return -1;
-        eth_service();
+        if (!user_poll)
+            eth_service();
     }
 }
 
@@ -334,11 +459,14 @@ const char *tls_info(void)
 }
 
 /* the handshake on connection c (open) with `host` (its name: SNI, and the certificate's); check 0: nothing
-   checked.  1, or 0 (said why) */
-int tls_begin(int c, const char *host, int check)
+   checked.  1, or 0 (said why unless quiet) */
+int tls_begin_quiet(int c, const char *host, int check, int quiet)
 {
+    static const char *alpn_http11[] = {"http/1.1"};
+    tls_arena_ensure();
     conn = c;
     peer_closed = 0;
+    quiet_mode = quiet;
     io_why = 0;
     io_last = now_ms();
     int n = anchors_load();
@@ -350,28 +478,44 @@ int tls_begin(int c, const char *host, int check)
         nc.vtable = &nocheck_class;
         br_ssl_engine_set_x509(&cc.eng, &nc.vtable);
     }
-    br_ssl_engine_set_buffer(&cc.eng, iobuf, sizeof(iobuf), 1);
+    br_ssl_engine_set_protocol_names(&cc.eng, alpn_http11, 1);
+    br_ssl_engine_set_buffer(&cc.eng, iobuf, BR_SSL_BUFSIZE_BIDI, 1);
     seed(&cc.eng);
-    if (!br_ssl_client_reset(&cc, host, 0)) {
-        uprintf("TLS: %s\n", failure());
+    struct tls_sess_entry *cached = sess_find(host, check);
+    if (cached)
+        br_ssl_engine_set_session_parameters(&cc.eng, &cached->params);
+    if (!br_ssl_client_reset(&cc, host, cached ? 1 : 0)) {
+        if (!quiet)
+            uprintf("TLS: %s\n", failure());
         return 0;
     }
     br_sslio_init(&ioc, &cc.eng, low_read, 0, low_write, 0);
     u64 t0 = now_ms();
     /* (flushing nothing runs the handshake to its end: until application data can go) */
     if (br_sslio_flush(&ioc) < 0 || !(br_ssl_engine_current_state(&cc.eng) & BR_SSL_SENDAPP)) {
-        uprintf("TLS handshake failed: %s.\n", failure());
+        if (cached)
+            cached->used = 0;
+        if (!quiet)
+            uprintf("TLS handshake failed: %s.\n", failure());
         return 0;
     }
-    uprintf("%s, certificate %s (%u ms).\n", tls_info(), check ? "checked" : "NOT checked", (u32)(now_ms() - t0));
+    sess_save(host, check);
+    if (!quiet)
+        uprintf("%s, certificate %s (%u ms).\n", tls_info(), check ? "checked" : "NOT checked", (u32)(now_ms() - t0));
     return 1;
 }
 
-/* all n bytes, sent: n, or -1 (said why) */
+int tls_begin(int c, const char *host, int check)
+{
+    return tls_begin_quiet(c, host, check, 0);
+}
+
+/* all n bytes, sent: n, or -1 (said why unless quiet) */
 int tls_write(const void *data, int n)
 {
     if (br_sslio_write_all(&ioc, data, (size_t)n) < 0 || br_sslio_flush(&ioc) < 0) {
-        uprintf("TLS: %s\n", failure());
+        if (!quiet_mode)
+            uprintf("TLS: %s\n", failure());
         return -1;
     }
     return n;

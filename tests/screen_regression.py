@@ -297,9 +297,7 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
         if colours >= min_colours:
             print(f"[{time.time() - start:6.1f}s] the screen was blank at the capture: captured again ({colours} colours)")
     unsupported = dict(sim.ge.unsupported) if sim.ge else {}
-    lines, size = gma_capture.output_mode(bytes(sim.mmio_buffer[0:0x10000]))
-    mode = f"{size[0]}x{size[1]} ({lines} lines)" if size else f"{lines} lines"
-    print(f"display engine output: {mode}; the capture shows the OSD at its own 1280x720")
+    print(sim.platform.describe_output(sim))
     print(f"saved {out}: {rgb.shape[1]}x{rgb.shape[0]}, {colours} colours, {sim.ge_ops} GE commands, "
           f"GE features not modelled: {unsupported or 'none'}")
     shot(out, f"final screen: {colours} colours, {sim.ge_ops} GE commands ({time.time() - start:.0f} s)")
@@ -410,9 +408,7 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
         # (the IR receiver's state: a frame waits in the queue until the firmware has drained
         # the previous one's FIFO and acknowledged its interrupt, see simulator._irc_service)
         print(f"[{time.time() - start:6.1f}s] navigation {i}: {label}: {sim.ge_ops - ops} GE commands, "
-              f"{changed} pixels changed, panel [{panel.get_display_text()}]; IR frames delivered "
-              f"{sim.ir_keys_sent}, queued {len(sim._irc_frames)}, FIFO {len(sim._irc_fifo)} bytes, "
-              f"status 0x{sim._irc_status:02X}, IRCCFG 0x{sim.peek(0xB8018100, 1)[0]:02X}")
+              f"{changed} pixels changed, panel [{panel.get_display_text()}]; {sim.platform.ir_state(sim)}")
         previous = after
     if navigation:
         if nav_settle_s:

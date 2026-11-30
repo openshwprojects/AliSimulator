@@ -616,6 +616,25 @@ A command may also start with '/' (e.g. /restart, /lsusb).
                        authorities and the clock from NTP ("date" must show
                        the time); --no-check-certificate checks nothing.
                        No TLS 1.3.
+  browser / www [options] [url | n:/file.html | search]
+                       an interactive 1280x720 web browser on the TV (also
+                       opened from "explorer" on .html / .htm / .xhtml files):
+                       HTTP/1.1 keep-alive, chunked, gzip/deflate and cookies;
+                       https:// directly over TLS 1.2 with BearSSL (ALPN
+                       http/1.1, session resumption, Mozilla root CAs), plus
+                       optional "--proxy <pc-ip>:8088" for TLS-1.3-only sites
+                       via "python tools/https_gateway.py"; HTML5 + UTF-8 /
+                       Windows-1250 / ISO-8859-2 Polish characters, CSS3
+                       stylesheets (@import, @media, var(), flexbox, tables,
+                       gradients), inline PNG/JPEG/GIF/BMP images, SVG icons,
+                       and an embedded ES6 JavaScript engine with DOM events,
+                       timers, fetch(), localStorage and HTML5 2D <canvas>.
+                       Mouse, USB keyboard, UART/telnet and IR remote (with
+                       on-screen keyboard); F9 / --reader for Reader Mode,
+                       F12 / --console for DevTools JS Console, Ctrl+D for
+                       bookmarks; built-in about:home, about:demo,
+                       about:bookmarks and about:help (-f frames, -s keep on
+                       TV, -k script, --insecure, --no-js, --no-img).
   ntp [server] / date  the clock from the network (set by itself after DHCP)
                        / date and time: UTC and Polish (CET / CEST)
   netstat              TCP: ports, connections, counters

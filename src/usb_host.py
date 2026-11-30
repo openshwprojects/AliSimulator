@@ -1224,6 +1224,388 @@ class VirtualModem(VirtualDevice):
             self._say(iface, "ERROR")
 
 
+class VirtualEthernet(VirtualDevice):
+    """A high-speed USB CDC Ethernet (ECM) adapter (0bda:8153) with a user-mode
+    IPv4 gateway: DHCP (10.0.2.15/24, router & DNS 10.0.2.2), ARP, ICMP echo,
+    NTP (UDP 123, returning host UTC or `utc_time`), DNS (UDP 53, resolving
+    `hosts` dict entries and optionally real hostnames when `allow_internet`),
+    and user-mode TCP socket forwarding for HTTP/HTTPS tests in the emulator."""
+
+    VID, PID = 0x0BDA, 0x8153
+    MAC = bytes.fromhex("020000123456")
+    GW_MAC = bytes.fromhex("52550a000202")
+    CLIENT_IP = bytes([10, 0, 2, 15])
+    GW_IP = bytes([10, 0, 2, 2])
+    BULK_IN, BULK_OUT = 1, 2
+
+    def __init__(self, hosts=None, port_map=None, allow_internet=False, utc_time=None):
+        device = bytes([18, 0x01, 0x00, 0x02, 0x02, 0x00, 0x00, 64,
+                        self.VID & 0xFF, self.VID >> 8, self.PID & 0xFF, self.PID >> 8,
+                        0x00, 0x30, 1, 2, 3, 1])
+        iface, ep = _interface_desc, _endpoint_desc
+        ecm_desc = bytes([13, 0x24, 0x0F, 4, 0, 0, 0, 0, 0xEA, 0x05, 0, 0, 0])
+        body = (iface(0, 1, 0x02, 0x06, 0x00, 0) + ecm_desc + ep(0x83, 3, 16, 8)
+                + bytes([9, 0x04, 1, 0, 0, 0x0A, 0x00, 0x00, 0])
+                + bytes([9, 0x04, 1, 1, 2, 0x0A, 0x00, 0x00, 0])
+                + ep(0x81, 2, 512) + ep(0x02, 2, 512))
+        total = 9 + len(body)
+        config = bytes([9, 0x02, total & 0xFF, total >> 8, 2, 1, 0, 0x80, 125]) + body
+        strings = {
+            0: LANGID_STRING,
+            1: _string("Realtek"),
+            2: _string("USB 10/100/1000 LAN"),
+            3: _string("0000008153"),
+            4: _string(self.MAC.hex().upper()),
+        }
+        super().__init__(device, config, strings)
+        # hosts: {"example.test": "127.0.0.1"} or {"example.test": ("127.0.0.1", {80: 18080, 443: 18443})}
+        self.hosts = dict(hosts or {})
+        self.port_map = dict(port_map or {})
+        self.allow_internet = allow_internet
+        self.utc_time = utc_time
+        self._rx_buf = bytearray()
+        self._tx_pkts = []
+        self._vip_map = {self.GW_IP: ("127.0.0.1", self.port_map)}
+        self._name_vip = {"pool.ntp.org": self.GW_IP}
+        self._next_vip = 100
+        self._conns = {}
+        self.packet_filter = 0
+
+    def close(self):
+        for c in list(self._conns.values()):
+            try:
+                c["sock"].close()
+            except OSError:
+                pass
+        self._conns.clear()
+
+    def setup(self, packet):
+        if packet[0] == 0x01 and packet[1] == 0x0B:  # SET_INTERFACE resets bulk toggles to DATA0
+            self.in_toggle.clear()
+            self.out_toggle.clear()
+            return b""
+        return super().setup(packet)
+
+    def class_request(self, rtype, request, value, index, length):
+        if rtype == 0x21 and request == 0x43:  # SET_ETHERNET_PACKET_FILTER
+            self.packet_filter = value
+            return b""
+        return None
+
+    def _enqueue_frame(self, frame: bytes):
+        if len(frame) < 60:
+            frame = frame + bytes(60 - len(frame))
+        for off in range(0, len(frame), 512):
+            self._tx_pkts.append(frame[off:off + 512])
+        if len(frame) % 512 == 0:
+            self._tx_pkts.append(b"")
+
+    @staticmethod
+    def _csum(b: bytes) -> int:
+        if len(b) & 1:
+            b += b"\x00"
+        s = sum(int.from_bytes(b[i:i + 2], "big") for i in range(0, len(b), 2))
+        while s >> 16:
+            s = (s & 0xFFFF) + (s >> 16)
+        return (~s) & 0xFFFF
+
+    def _ipv4_frame(self, dst_mac: bytes, src_ip: bytes, dst_ip: bytes, proto: int, payload: bytes) -> bytes:
+        import struct
+        hdr = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 20 + len(payload), 0x2345, 0, 64, proto, 0, src_ip, dst_ip)
+        hdr = hdr[:10] + self._csum(hdr).to_bytes(2, "big") + hdr[12:]
+        return dst_mac + self.GW_MAC + b"\x08\x00" + hdr + payload
+
+    def _tcp_frame(self, src_ip: bytes, dst_ip: bytes, sport: int, dport: int,
+                   seq: int, ack: int, flags: int, payload: bytes = b"", mss: int = 0) -> bytes:
+        import struct
+        opts = struct.pack(">BBH", 2, 4, mss) if mss else b""
+        hl = 20 + len(opts)
+        seg_hdr = struct.pack(">HHIIBBHHH", sport, dport, seq & 0xFFFFFFFF, ack & 0xFFFFFFFF,
+                              (hl // 4) << 4, flags, 65535, 0, 0) + opts
+        pseudo = src_ip + dst_ip + struct.pack(">BBH", 0, 6, hl + len(payload))
+        csum = self._csum(pseudo + seg_hdr + payload)
+        seg = seg_hdr[:16] + csum.to_bytes(2, "big") + seg_hdr[18:] + payload
+        return self._ipv4_frame(self.MAC, src_ip, dst_ip, 6, seg)
+
+    def _resolve_name(self, name: str):
+        import socket
+        key = name.lower().rstrip(".")
+        if key in self._name_vip:
+            return self._name_vip[key]
+        if key in self.hosts:
+            entry = self.hosts[key]
+            target_host, pmap = (entry, self.port_map) if isinstance(entry, str) else entry
+            vip = bytes([10, 0, 2, self._next_vip])
+            self._next_vip = min(250, self._next_vip + 1)
+            self._vip_map[vip] = (target_host, pmap)
+            self._name_vip[key] = vip
+            return vip
+        if self.allow_internet:
+            try:
+                real_ip = socket.gethostbyname(key)
+                vip = bytes(int(x) for x in real_ip.split("."))
+                self._vip_map[vip] = (real_ip, {})
+                self._name_vip[key] = vip
+                return vip
+            except OSError:
+                return None
+        return None
+
+    def _handle_udp(self, src_ip: bytes, dst_ip: bytes, udp: bytes):
+        import struct
+        import time
+        sport, dport, ulen, _ = struct.unpack_from(">HHHH", udp, 0)
+        body = udp[8:ulen]
+        if dport == 67 and len(body) >= 240:  # DHCP
+            opts, at, msg = body[240:], 0, None
+            while at + 1 < len(opts) and opts[at] != 255:
+                if opts[at] == 53:
+                    msg = opts[at + 2]
+                at += 2 + opts[at + 1] if opts[at] else 1
+            if msg in (1, 3):
+                rep = bytearray(240)
+                rep[0:4] = b"\x02\x01\x06\x00"
+                rep[4:8] = body[4:8]
+                rep[16:20] = self.CLIENT_IP
+                rep[20:24] = self.GW_IP
+                rep[28:34] = body[28:34]
+                rep[236:240] = b"\x63\x82\x53\x63"
+                rep += (bytes([53, 1, 2 if msg == 1 else 5, 54, 4]) + self.GW_IP +
+                        bytes([1, 4, 255, 255, 255, 0, 3, 4]) + self.GW_IP +
+                        bytes([6, 4]) + self.GW_IP +
+                        bytes([51, 4, 0, 0, 0x1C, 0x20, 255]))
+                out_udp = struct.pack(">HHHH", 67, 68, 8 + len(rep), 0) + bytes(rep)
+                self._enqueue_frame(self._ipv4_frame(b"\xff" * 6, self.GW_IP, b"\xff" * 4, 17, out_udp))
+        elif dport == 123 and len(body) >= 48:  # NTP
+            now_unix = int(self.utc_time if self.utc_time is not None else time.time())
+            ntp_sec = (now_unix + 2208988800) & 0xFFFFFFFF
+            rep = bytearray(48)
+            rep[0] = 0x24  # LI=0, VN=4, Mode=4 (server)
+            rep[1] = 2     # Stratum 2
+            rep[24:32] = body[40:48]  # Originate timestamp = client's transmit timestamp
+            struct.pack_into(">II", rep, 32, ntp_sec, 0)
+            struct.pack_into(">II", rep, 40, ntp_sec, 0)
+            out_udp = struct.pack(">HHHH", 123, sport, 8 + 48, 0) + bytes(rep)
+            self._enqueue_frame(self._ipv4_frame(self.MAC, dst_ip, src_ip, 17, out_udp))
+        elif dport == 53 and len(body) >= 12:  # DNS A query
+            txid = body[0:2]
+            at = 12
+            labels = []
+            while at < len(body) and body[at]:
+                ln = body[at]
+                labels.append(body[at + 1:at + 1 + ln].decode("ascii", "replace"))
+                at += 1 + ln
+            qend = min(len(body), at + 5)
+            qname = ".".join(labels)
+            vip = self._resolve_name(qname)
+            if vip is not None:
+                ans = txid + b"\x81\x80\x00\x01\x00\x01\x00\x00\x00\x00" + body[12:qend]
+                ans += b"\xc0\x0c\x00\x01\x00\x01\x00\x00\x00\x3c\x00\x04" + vip
+            else:
+                ans = txid + b"\x81\x83\x00\x01\x00\x00\x00\x00\x00\x00" + body[12:qend]
+            out_udp = struct.pack(">HHHH", 53, sport, 8 + len(ans), 0) + ans
+            self._enqueue_frame(self._ipv4_frame(self.MAC, dst_ip, src_ip, 17, out_udp))
+
+    def _handle_tcp(self, src_ip: bytes, dst_ip: bytes, seg: bytes):
+        import socket
+        import struct
+        if len(seg) < 20:
+            return
+        sport, dport, seq, ack, off_byte, flags, wnd = struct.unpack_from(">HHIIBBH", seg, 0)
+        hl = (off_byte >> 4) * 4
+        payload = seg[hl:]
+        key = (src_ip, sport, dst_ip, dport)
+
+        if flags & 0x04:  # RST
+            c = self._conns.pop(key, None)
+            if c:
+                try:
+                    c["sock"].close()
+                except OSError:
+                    pass
+            return
+
+        if (flags & 0x02) and not (flags & 0x10):  # SYN
+            old = self._conns.pop(key, None)
+            if old:
+                try:
+                    old["sock"].close()
+                except OSError:
+                    pass
+            target_host, pmap = self._vip_map.get(dst_ip, (None, {}))
+            if target_host is None and self.allow_internet:
+                target_host, pmap = (".".join(str(b) for b in dst_ip), {})
+            if target_host is None:
+                self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, 0, seq + 1, 0x14))
+                return
+            real_port = pmap.get(dport, self.port_map.get(dport, dport))
+            try:
+                sock = socket.create_connection((target_host, real_port), timeout=5.0)
+                sock.setblocking(False)
+            except OSError:
+                self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, 0, seq + 1, 0x14))
+                return
+            iss = 0x31000000
+            self._conns[key] = {
+                "sock": sock,
+                "rcv_nxt": (seq + 1) & 0xFFFFFFFF,
+                "snd_una": iss + 1,
+                "snd_nxt": iss + 1,
+                "wnd": max(4096, wnd),
+                "tx_buf": bytearray(),
+                "eof_sent": False,
+                "eof_ready": False,
+                "dup_acks": 0,
+                "last_tx": self.clock(),
+            }
+            self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, iss, seq + 1, 0x12, mss=1460))
+            return
+
+        c = self._conns.get(key)
+        if c is None:
+            self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, ack, seq + len(payload), 0x04))
+            return
+
+        if flags & 0x10:
+            acked = (ack - c["snd_una"]) & 0xFFFFFFFF
+            if 0 < acked <= len(c["tx_buf"]) + 1:
+                del c["tx_buf"][:min(acked, len(c["tx_buf"]))]
+                c["snd_una"] = ack
+                c["dup_acks"] = 0
+                c["last_tx"] = self.clock()
+            elif acked == 0 and not payload and not (flags & 0x03) and c["snd_nxt"] != c["snd_una"] and wnd == c["wnd"]:
+                c["dup_acks"] = c.get("dup_acks", 0) + 1
+            c["wnd"] = wnd
+
+        if payload and seq == c["rcv_nxt"]:
+            c["rcv_nxt"] = (c["rcv_nxt"] + len(payload)) & 0xFFFFFFFF
+            try:
+                c["sock"].setblocking(True)
+                c["sock"].sendall(payload)
+                c["sock"].setblocking(False)
+            except OSError:
+                c["eof_ready"] = True
+            self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x10))
+        elif payload:
+            # Duplicate / out-of-order segment: re-ACK expected rcv_nxt
+            self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x10))
+
+        if flags & 0x01:  # FIN from guest
+            if seq + len(payload) == c["rcv_nxt"]:
+                c["rcv_nxt"] = (c["rcv_nxt"] + 1) & 0xFFFFFFFF
+            try:
+                c["sock"].shutdown(socket.SHUT_WR)
+            except OSError:
+                pass
+            if not c["eof_sent"] and not c["tx_buf"]:
+                c["eof_sent"] = True
+                self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x11))
+                c["snd_nxt"] = (c["snd_nxt"] + 1) & 0xFFFFFFFF
+                try:
+                    c["sock"].close()
+                except OSError:
+                    pass
+                self._conns.pop(key, None)
+            else:
+                self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x10))
+
+        self._pump_tcp_key(key)
+
+    def _pump_tcp_key(self, key):
+        c = self._conns.get(key)
+        if c is None:
+            return
+        src_ip, sport, dst_ip, dport = key
+        while len(c["tx_buf"]) < 32768 and not c["eof_ready"]:
+            try:
+                chunk = c["sock"].recv(4096)
+            except BlockingIOError:
+                break
+            except OSError:
+                c["eof_ready"] = True
+                break
+            if not chunk:
+                c["eof_ready"] = True
+                break
+            c["tx_buf"] += chunk
+
+        in_flight = (c["snd_nxt"] - c["snd_una"]) & 0xFFFFFFFF
+        while in_flight < len(c["tx_buf"]) and in_flight < c["wnd"]:
+            avail = min(1400, len(c["tx_buf"]) - in_flight, c["wnd"] - in_flight)
+            if avail <= 0:
+                break
+            seg_data = bytes(c["tx_buf"][in_flight:in_flight + avail])
+            self._enqueue_frame(
+                self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x18, seg_data)
+            )
+            c["snd_nxt"] = (c["snd_nxt"] + avail) & 0xFFFFFFFF
+            c["last_tx"] = self.clock()
+            in_flight += avail
+
+        if c["eof_ready"] and not c["eof_sent"] and in_flight == len(c["tx_buf"]):
+            c["eof_sent"] = True
+            self._enqueue_frame(self._tcp_frame(dst_ip, src_ip, dport, sport, c["snd_nxt"], c["rcv_nxt"], 0x11))
+            c["snd_nxt"] = (c["snd_nxt"] + 1) & 0xFFFFFFFF
+
+    def _on_frame(self, f: bytes):
+        import struct
+        if len(f) < 14:
+            return
+        etype = (f[12] << 8) | f[13]
+        if etype == 0x0806 and len(f) >= 42 and f[20:22] == b"\x00\x01":  # ARP request
+            target_ip = f[38:42]
+            arp = struct.pack(">HHBBH6s4s6s4s", 1, 0x0800, 6, 4, 2,
+                              self.GW_MAC, target_ip, f[22:28], f[28:32])
+            self._enqueue_frame(f[6:12] + self.GW_MAC + b"\x08\x06" + arp)
+            return
+        if etype != 0x0800 or len(f) < 34:
+            return
+        ip = f[14:]
+        hl = (ip[0] & 0x0F) * 4
+        tot = struct.unpack_from(">H", ip, 2)[0]
+        if tot < hl or len(ip) < tot:
+            return
+        proto = ip[9]
+        src_ip, dst_ip = ip[12:16], ip[16:20]
+        payload = ip[hl:tot]
+        if proto == 1 and len(payload) >= 8 and payload[0] == 8:  # ICMP echo
+            rep = bytearray(payload)
+            rep[0] = 0
+            rep[2:4] = b"\x00\x00"
+            rep[2:4] = self._csum(bytes(rep)).to_bytes(2, "big")
+            self._enqueue_frame(self._ipv4_frame(f[6:12], dst_ip, src_ip, 1, bytes(rep)))
+        elif proto == 17 and len(payload) >= 8:
+            self._handle_udp(src_ip, dst_ip, payload)
+        elif proto == 6:
+            self._handle_tcp(src_ip, dst_ip, payload)
+
+    def bulk_out(self, endpoint, data):
+        if endpoint != self.BULK_OUT:
+            return True
+        self._rx_buf += bytes(data)
+        if len(data) < 512:
+            frame = bytes(self._rx_buf)
+            self._rx_buf.clear()
+            self._on_frame(frame)
+        return True
+
+    def in_transfer(self, endpoint, count, maxp):
+        if endpoint != self.BULK_IN:
+            return None
+        if not self._tx_pkts and self._conns:
+            now = self.clock()
+            for k in list(self._conns):
+                c = self._conns.get(k)
+                if c and c["snd_nxt"] != c["snd_una"] and c["wnd"] > 0:
+                    if c.get("dup_acks", 0) >= 3 or now - c.get("last_tx", 0.0) >= 0.08:
+                        c["snd_nxt"] = c["snd_una"]
+                        c["dup_acks"] = 0
+                self._pump_tcp_key(k)
+        if not self._tx_pkts:
+            return None
+        return self._tx_pkts.pop(0)
+
+
 class UsbHost:
     SIZE = 0x100
 

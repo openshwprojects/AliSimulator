@@ -2055,7 +2055,7 @@ void Core::run_blocks(Block *b) {
           if (ALI_UNLIKELY(probe_)) { cur_pc_ = u.pc; throw Fault{ERR_EXCEPTION}; }
           status = (status & ~0x3678FF1Fu) | (R[u.t] & 0x3678FF1Fu);
           if (ALI_LIKELY(!uart_pending_ && !stop_request_ && icount + i + 1 < next_event_ &&
-                         ((status & 7) != 1 || (!ti && !(cause & 0x300) && !ic_lines_ && !ic_lines_hi_ && doorbell_off_ < 0)))) {
+                         ((status & 7) != 1 || (!ti && !(cause & 0x300) && !ic_lines_ && !ic_lines_hi_ && !ext_ip_ && doorbell_off_ < 0)))) {
             dev_callback_dirty_ = false;
             break;
           }
@@ -2068,7 +2068,7 @@ void Core::run_blocks(Block *b) {
           if (u.op == U_EI) status |= 1; else status &= ~1u;
           if (u.d) R[u.d] = old;
           if (ALI_LIKELY(!uart_pending_ && !stop_request_ && icount + i + 1 < next_event_ &&
-                         (u.op == U_DI || (status & 7) != 1 || (!ti && !(cause & 0x300) && !ic_lines_ && !ic_lines_hi_ && doorbell_off_ < 0)))) {
+                         (u.op == U_DI || (status & 7) != 1 || (!ti && !(cause & 0x300) && !ic_lines_ && !ic_lines_hi_ && !ext_ip_ && doorbell_off_ < 0)))) {
             dev_callback_dirty_ = false;
             break;
           }

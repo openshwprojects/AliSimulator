@@ -260,7 +260,8 @@ DUMPS = [("dump_maciej.bin", "dump_maciej.bin"), ("dump.bin", "dump.bin"),
          ("opticum_ax300", "Opticum AX 300"),
          ("HD506", "Opticum HD 506"),
          ("opticum_hd506", "Opticum HD 506"),
-         ("ali_sdk.bin", "ali_sdk.bin")]
+         ("ali_sdk.bin", "ali_sdk.bin"),
+         ("te2040", "Comsat TE 2040 (MStar)")]
 SLOW_TESTS = ("run_dump_maciej_to_main_app.py", "run_dump_maciej_capture_screen.py",
               "run_dump_maciej_custom_app.py", "run_dump_maciej_uart_bundle.py",
               "run_dump_maciej_app_restart.py", "run_flash_survey_sample.py",
@@ -367,6 +368,18 @@ CONSOLE_TESTS = ("run_dump_maciej_console.py", "run_dump_globo_console.py", "run
                  "run_dump_x110ts_tiles_console.py", "run_dump_x110ts_140c_console.py",
                  "run_dump_hdxs2_reta_console.py", "run_dump_hdxs2_smarthd_console.py",
                  "run_dump_hdxs2_ger_console.py", "run_dump_hdxs2_140_console.py")
+
+
+def compile_sources():
+    """Bring the bytecode caches of the simulator's, the tests' and the tools'
+    modules up to date once, before any test starts.  Every test is a Python
+    process of its own; one started with PYTHONDONTWRITEBYTECODE set (as some
+    shells and agents do) never writes a cache, so it would compile each module
+    changed since its cache was written -- simulator.py alone is about half a
+    second -- again in every one of the suite's thousand processes."""
+    import compileall
+    for d in ("src", "tests", "tools"):
+        compileall.compile_dir(ROOT / d, quiet=1)
 
 
 def discover_test_files(include_slow=False):
@@ -803,6 +816,7 @@ def main():
     for test_file in test_files:
         print(f"  - {os.path.basename(test_file)}")
 
+    compile_sources()
     if jobs > 1:
         # Parallel: the simulations are CPU bound and independent (firmware time
         # follows each emulation thread's own CPU time), so N at once on N cores

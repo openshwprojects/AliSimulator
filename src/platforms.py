@@ -1,0 +1,299 @@
+"""
+The SoC platforms the simulator runs: what differs between chip vendors below
+the chip families (chips/) -- where the device registers and the flash sit in
+the physical address space, where the CPU starts, which devices every chip of
+the vendor has (the base devices, installed before a family's own) and how
+loadFile() puts them back to their power-on state.  Everything else -- the MIPS
+cores (Unicorn, the C++ core), the time model, the idle / poll / delay skips,
+the slices, interrupt delivery, breakpoints, stepping, the GUIs -- is the same
+for all of them.
+
+  ALi (chips/m3801.py ... c3505.py): the device registers at 0x18000000
+      (16 MB), the flash mirrored in the 16 MB windows 0x0F000000 and
+      0x1F000000 (with ALi's memory-mapped SPI command protocol on them), the
+      CPU starting at SYS_FLASH_BASE_ADDR 0xAFC00000.
+  MStar (mstar/, chips/msd7818.py): the RIU register bus at 0x1F000000 (the
+      PM banks, then the non-PM banks at 0x1F200000), the serial flash read
+      through at 0x1FC00000 (the MIPS reset vector), flash commands through
+      the PM ISP controller instead.
+
+A simulator starts on the ALi platform; loadFile() switches to the platform
+of the image's family (simulator._switch_platform) before that family is
+installed.  The device-register buffer is the same 16 MB buffer on every
+platform; only where the guest sees it (dev_phys) and its size change, and
+the device handlers (_mmio_on) take offsets into it.
+"""
+
+
+class Platform:
+    """A vendor's memory map and base devices (override what differs)."""
+    name = ""
+    dev_phys = 0x18000000           # the device register window, physical
+    dev_size = 0x01000000
+    reset_pc = 0xAFC00000           # where a family's start() puts the PC by default (sim.base_addr)
+    ali_spi = False                 # ALi's memory-mapped SPI command protocol on the flash windows
+
+    @property
+    def dev_view(self):
+        """The window's side-effect-free kseg1 view (Python's peek / poke of it,
+        and the `address` a device handler is given)."""
+        return 0xA0000000 | self.dev_phys
+
+    def flash_maps(self, sim):
+        """[(base, size)] or [(base, size, flash offset)]: the flash mirrors to
+        map, in any segment (physical ones read-only; the kseg0 / kseg1 views
+        for Python); without an offset each lies inside one 4 MB slot of an
+        ALi flash window, so that sim._map_flash_mirror shows the right one."""
+        return []
+
+    def flash_windows(self, sim):
+        """The 16 MB physical windows the ALi SPI command protocol covers
+        (stores there are flash commands), [] without it."""
+        return []
+
+    def install(self, sim):
+        """The base devices: register handlers every chip of the platform has."""
+
+    def reset_flash_controller(self, sim):
+        """loadFile, before the family: the flash controller's power-on state."""
+
+    def attach_board(self, sim):
+        """loadFile, after the family: the loaded board's own chips (from its sidecar)."""
+
+    def reset_devices(self, sim):
+        """loadFile: the base devices' power-on state."""
+
+    def capture_screen(self, sim, screen=None, include_video=False):
+        """What the TV would show of the OSD: an RGB uint8 array (height, width, 3)."""
+        raise NotImplementedError(f"no screen capture on the {self.name} platform")
+
+    def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
+        """Queue a remote-control NEC frame for the platform's IR receiver (thread-safe)."""
+        raise NotImplementedError(f"no IR receiver on the {self.name} platform")
+
+    def describe_output(self, sim):
+        """One line on what the display hardware is set up to show (test logs)."""
+        return f"{self.name} display"
+
+    def ir_state(self, sim):
+        """The IR receiver's state in a few words (test logs)."""
+        return f"IR frames delivered {sim.ir_keys_sent}"
+
+    def ir_queued(self, sim):
+        """Remote frames waiting for the IR receiver."""
+        return 0
+
+
+class AliPlatform(Platform):
+    name = "ALi"
+    ali_spi = True
+
+    def flash_maps(self, sim):
+        # 0x0F000000 is the ALi flash window (KSEG0 0x8F..., KSEG1 0xAF...);
+        # 0x1F000000 (KSEG1 0xBF...) holds the MIPS reset / BEV exception
+        # vectors (0xBFC00000 / 0xBFC00380), which the chip also decodes to the
+        # flash.  A flash larger than 4 MB shows its 4 MB segments below the
+        # 0x..C00000 slot (sim._flash_offset), so each slot maps its segment;
+        # one larger than 4 MB also continues linearly above the window's top
+        # (sim._map_flash_linear_tail).  With the upper 16 MB of a 256 MB DDR
+        # mapped (set_upper_ram_mapped) only the 0x1F000000 window is flash.
+        slot = min(sim.rom_size, 0x400000)
+        out = []
+        for offset in range(0, 0x01000000, slot):
+            for phys in self.flash_windows(sim):
+                for seg in (0x00000000, 0x80000000, 0xA0000000):
+                    out.append((seg + phys + offset, slot))
+        return out
+
+    def flash_windows(self, sim):
+        return [0x1F000000] if sim._upper_ram_mapped else [0x0F000000, 0x1F000000]
+
+    def install(self, sim):
+        sim._uart_shift = 0                 # (the main UART's registers are bytes)
+        sim.count_eq_match = False
+        # TX is synchronous: both the holding and shift registers are empty.
+        if sim._shared is None:
+            sim.poke(0xB8018305, b'\x60')
+        # UART: THR writes (TX), LSR / URBR / UIIR / URFC reads (RX simulation)
+        sim._mmio_on('w', sim._hook_uart_write, 0x18300, 0x18305)
+        sim._mmio_on('r', sim._hook_uart_read, 0x18300, 0x18312)
+        # GPIO DO and DIR writes for I2C / panel decoding, DI reads loop DO back
+        for gpio_off in sim._GPIO_DO_OFFSETS:  # 0x054, 0x0D4, 0x0F4, 0x354, 0x454 and 0x0E8
+            sim._mmio_on('w', sim._hook_gpio_write, gpio_off, gpio_off + 7)
+        for di_off in sim._GPIO_DI_TO_DO:      # DO - 4
+            sim._mmio_on('r', sim._hook_gpio_di_read, di_off, di_off + 3)
+        # Device operations the applications start and then poll for completion
+        # (see _hook_selfcomplete_read): PMU 0x18018D02, VCAP 0x1800F04B
+        for reg in sim._SELF_COMPLETING:
+            sim._mmio_on('r', sim._hook_selfcomplete_read, reg & ~3, reg)
+        # Video engine status words the decoder driver checks after a VE reset
+        for reg in sim._VE_STATUS_REGS:
+            sim._mmio_on('r', sim._hook_ve_status_read, reg, reg + 3)
+        # The chip ID word (0xB8000000, ChipFamily.write_chip_id) is read-only
+        sim._mmio_on('w', sim._hook_chip_id_store, 0x0000, 0x0003)
+        # Graphics engine command / interrupt status (_hook_ge_write) and the
+        # interrupt controller status the modelled lines show up in
+        sim._mmio_on('w', sim._hook_ge_write, 0xA004, 0xA00B)
+        sim._mmio_on('r', sim._hook_ge_read, 0xA008, 0xA00B)
+        sim._mmio_on('r', sim._hook_ic_status_read, sim.ic_base, sim.ic_base + 7)
+        # Ethernet MAC ("ETHERNET_MAC_0", 0xB802C000; the Ferguson Ariva T650i's
+        # network driver): bit 3 of +0 is a software reset the driver sets and
+        # polls until the MAC clears it (_hook_mac_reset_read); +0x7C starts an
+        # MDIO (PHY management) access and +0x82 returns its data
+        # (_hook_mac_mdio_read)
+        sim._mmio_on('r', sim._hook_mac_reset_read, 0x2C000, 0x2C000)
+        sim._mmio_on('r', sim._hook_mac_mdio_read, 0x2C07C, 0x2C07F)
+        # IR receiver controller: FIFO count +1, interrupt status +7, RLC data +8
+        sim._mmio_on('r', sim._hook_irc_read, 0x18101, 0x18101)
+        sim._mmio_on('r', sim._hook_irc_read, 0x18107, 0x18108)
+        sim._mmio_on('w', sim._hook_irc_write, 0x18107, 0x18107)
+        # SPI flash controller: both register bases, 0xB8000098 (default) and
+        # 0xB802E098 (M3329E rev>=5), each SF_INS(+0x98), SF_FMT(+0x99),
+        # SF_DUM(+0x9A), SF_CFG(+0x9B)
+        for base in (0x00098, 0x2E098):
+            sim._install_spi_controller(base)
+        # The hardware I2C masters the tuner / EEPROM drivers use (i2c_scb.py):
+        # the slaves are sim.i2c_devices, none answers unless sim.i2c_ack_all
+        # (a second core's are the first one's: one bus, the board's chips on it)
+        import i2c_scb
+        import smc_m36
+        sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
+        sim.i2c_ack_all = False
+        sim._demod_address = None          # where attach_demod put the loaded board's demodulator
+        sim._demod_device = None
+        sim.i2c_masters = [i2c_scb.I2cMaster(sim, base, f"SCB{i}") for i, base in enumerate(sim.I2C_SCB_BASES)]
+        sim.smc = smc_m36.SmartCard(sim)
+
+    def reset_flash_controller(self, sim):
+        # SPI flash controller back to its power-on state (normal read mode)
+        sim._spi_ins, sim._spi_fmt, sim._spi_dum, sim._spi_cfg = 0x03, 0x0D, 0x00, 0x00
+        sim._mmio_view[0x00098:0x0009C] = b'\x03\x0d\x00\x00'
+        sim._mmio_view[0x2E098:0x2E09C] = b'\x03\x0d\x00\x00'
+        sim._spi_status, sim._spi_wel = 0x00, False
+        sim._spi_response, sim._spi_resp_idx, sim._last_flash_read_page = [], 0, -1
+
+    def attach_board(self, sim):
+        sim.attach_demod()                 # (the board's external demodulator, when its sidecar names one)
+        sim.attach_gpio_devices()          # (its bit-banged I2C bus, pulled-up inputs)
+
+    def capture_screen(self, sim, screen=None, include_video=False):
+        """The enabled GMA display layers (registers 0xB8006300 / 0xB8006304:
+        enable, first region head in RAM) composited over black (or over the
+        last decoded video frame when include_video=True; see gma_capture.py
+        and video_m36.py) at `screen` (default 1280x720), drawn into RAM by
+        the GE model."""
+        import gma_capture
+        import numpy as np
+        ram = np.frombuffer(sim.ram_buffer, dtype=np.uint8, count=sim.ram_size)
+        osd = getattr(sim.chip, "osd", None)          # (the M3329's OSD layers: their palettes)
+        ve = getattr(sim.chip, "video_engine", None)
+        video_rgb = ve.decode_last_frame() if (include_video and ve is not None) else None
+        rgb, _ = gma_capture.capture(ram, sim._mmio_view[0:0x10000], screen or (1280, 720),
+                                     m3327_palettes=osd.palettes if osd is not None else None,
+                                     video_rgb=video_rgb,
+                                     ycbcr_bit=getattr(sim.chip, "gma_ycbcr_bit", 0),
+                                     head_matrix=getattr(sim.chip, "gma_head_matrix", False))
+        return rgb
+
+    def reset_devices(self, sim):
+        while sim._ic_lines:                   # (also clears their 0xB8000030 / 34 bits)
+            sim._ic_set_line((sim._ic_lines & -sim._ic_lines).bit_length() - 1, False)
+        sim._ge_status = 0
+        sim._irc_fifo.clear()
+        sim._irc_status = 0
+        sim._irc_frames.clear()
+        sim._irc_last_vt = -1e9
+        sim._ir_key_table = None
+        for master in sim.i2c_masters:
+            master.reset()
+        sim.smc.reset()
+
+    def describe_output(self, sim):
+        import gma_capture
+        lines, size = gma_capture.output_mode(bytes(sim.mmio_buffer[0:0x10000]))
+        mode = f"{size[0]}x{size[1]} ({lines} lines)" if size else f"{lines} lines"
+        return f"display engine output: {mode}; the capture shows the OSD at its own 1280x720"
+
+    def ir_state(self, sim):
+        return (f"IR frames delivered {sim.ir_keys_sent}, queued {len(sim._irc_frames)}, FIFO {len(sim._irc_fifo)} "
+                f"bytes, status 0x{sim._irc_status:02X}, IRCCFG 0x{sim.peek(0xB8018100, 1)[0]:02X}")
+
+    def ir_queued(self, sim):
+        return len(sim._irc_frames)
+
+    def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
+        # the M6303 IRC's run-length FIFO, received at a slice boundary (sim._irc_service)
+        import ir_remote
+        sim._irc_frames.append((ir_remote.nec_rlc(address, command, address_hi),
+                                label or f"NEC 0x{address:02X}/0x{command:02X}"))
+
+
+class MStarPlatform(Platform):
+    name = "MStar"
+    dev_phys = 0x1F000000           # the RIU (mstar/__init__.py), up to the flash
+    dev_size = 0x00C00000
+    reset_pc = 0xBFC00000
+
+    UART = 0x201300                 # UART0: RIU bank 0x1009, register 0x40; 16550 registers 8 bytes apart
+
+    def flash_maps(self, sim):
+        # the boot window at the reset vector (its first 4 MB), and the whole
+        # part read through the XIU at 0x14000000 (U-Boot reads its environment there)
+        boot = min(sim.rom_size, 0x400000)
+        return ([(seg + 0x1FC00000, boot, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)] +
+                [(seg + 0x14000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)])
+
+    def install(self, sim):
+        from mstar import ge, gop, intc, ir, isp
+        sim.count_eq_match = True                   # (U-Boot starts its tick with Compare = Count = 0)
+        # UART0, the console: the simulator's main UART (TX to the UART handler,
+        # RX from setUartReceiveData) with its registers every 8 bytes
+        sim._uart_shift = 3
+        u = self.UART
+        sim.poke(sim._dev_view | (u + (5 << 3)), b'\x60')
+        sim._mmio_on('w', sim._hook_uart_write, u, u)
+        for r in (0, 2, 5):                         # RBR, IIR, LSR
+            sim._mmio_on('r', sim._hook_uart_read, u + (r << 3), u + (r << 3))
+        sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
+        sim.i2c_masters, sim.smc = [], None
+        sim.mstar_intc = intc.Intc(sim)             # IRQ -> IP2, FIQ -> IP3
+        sim.mstar_isp = isp.IspController(sim)      # the serial flash's command port
+        sim.mstar_ge = ge.Ge(sim)                   # the 2D engine the OSD is drawn with
+        sim.mstar_gop = gop.Gop(sim)                # the OSD planes that show its buffers
+        sim.mstar_ir = ir.IrReceiver(sim, sim.mstar_intc)   # the remote control
+        sim.mstar_devices = (sim.mstar_intc, sim.mstar_isp, sim.mstar_ge, sim.mstar_gop, sim.mstar_ir)
+
+    def reset_devices(self, sim):
+        for device in sim.mstar_devices:
+            device.reset()
+
+    def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
+        sim.mstar_ir.send(address, command, address_hi=address_hi, label=label)
+
+    def describe_output(self, sim):
+        wins = sim.mstar_gop.windows()
+        if not wins:
+            return "GOP: no window enabled"
+        return "GOP: " + "; ".join(
+            f"GOP{w['gop']} window {w['gwin']}: {w['he'] - w['hs']}x{w['ve'] - w['vs']} at 0x{w['addr']:08X} "
+            f"-> {'x'.join(map(str, sim.mstar_gop.output_size(w['gop'])))}" for w in wins)
+
+    def ir_queued(self, sim):
+        return len(sim.mstar_ir.frames)
+
+    def ir_state(self, sim):
+        ir = sim.mstar_ir
+        return f"IR frames delivered {sim.ir_keys_sent}, queued {len(ir.frames)}, FIFO {len(ir.fifo)} keys"
+
+    def capture_screen(self, sim, screen=None, include_video=False):
+        # the HD output (GOP0) as the firmware set it up; black before it has
+        import numpy as np
+        rgb = sim.mstar_gop.capture(0)
+        if rgb is None:
+            w, h = screen or (1280, 720)
+            rgb = np.zeros((h, w, 3), np.uint8)
+        return rgb
+
+
+ALI = AliPlatform()
+MSTAR = MStarPlatform()

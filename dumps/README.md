@@ -468,6 +468,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `CABLETECH URZ0086/URZ0086_V1.2.1.abs` | Cabletech URZ0086 | ALi M3606 | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/urz0086_v121.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `CABLETECH_urz0194s_v1_0_8.bin` | Cabletech URZ0194S | ALi M3801 | MaxLinear MxL603 family at I2C 0x60 on the first hardware... | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic2981605.html#14403424), Krzyś122333 |
 | `cableteh_urz0195__w25q32bv.BIN` | Cabletech URZ0195 | ALi M3801 | MaxLinear MxL603 family at I2C 0x60 on the first hardware... | uPD16312-class 3-wire (CLK 31, DIO 9, STB 14) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic2973485.html#14357941), Bell72 |
+| `COMSAT TE 2040/comsat_te2040.bin` | Comsat TE 2040 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz, one DDR2 MIU at 1066 MHz; not an ALi chip) | unknown: the application's MDrv_IIC port 0 fails before i... | - | yes / yes / yes | not recorded |
 | `dump.bin` | Comsat TE 1050 HD | ALi M3801 | MaxLinear MxL603 family, by its wake-up: at start the app... | two buttons straight on GPIO inputs, no LED driver (keys on GPIO 31 / 9) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic4155976.html), p.kaczmarek2 |
 | `dump_maciej.bin` | Opticum STB HD N2 | ALi M3801 | unknown: the application touches no hardware I2C master i... | TM1650 (SCL 31, SDA 9) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic4156384.html#21794256), maciej_333 |
 | `DYNAVISION DAVINCI HD/synaps_dynavision_1.5.28_x4_newremote.abs` | Dynavision / Opticum Davinci / Sparkle Plus HD (Synaps 1.5.28 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=synaps_dynavision_1.5.28_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Dynavision / Fulansoft (Opticum X4 port) |
@@ -10121,6 +10122,28 @@ The newer of the two URZ0195 dumps in this repository (the other is urz0195_full
 UART log in the simulator (2026-10-05): the bootloader prints its panel configuration ("stb: 14 clock: 31 data: 9", "nec 16312 attach ok", "digit: 4 seg: 16 data_count: 8" -- a uPD16312-class 3-wire LED driver on GPIO 14 / 31 / 9), then bl_flash_init!, bl_verify_sw, check_program!, success!, and the application prints its banner: Libcore version 8.1c.0@SDK4.0bd.8.7_20121127 (the same Libcore build as dump.bin's application), Application version 1.0.0@SDK4.0bd.8.7_20121127byAdministrator.
 
 Simulator run with the 16312 decoder (tm1628_decoder.py on CLK 31 / DIO 9 / STB 14): the bootloader sends 87, 40, C0 + 8 zero bytes, 41 FD (LED port), 08, 40, 8F, then C0 00 00 EE 00 CE 00 00 00 (two digits lit; this chip's segment wiring is not mapped yet, so the decoded text is wrong), and the application repeats the sequence.  14 minutes after the banner (178k timer ticks) it had issued no graphics-engine command yet; an earlier run jumped to address 0 after 13 minutes (the simulator's known asynchronous-stop race).
+
+
+## `COMSAT TE 2040/comsat_te2040.bin`
+
+* **Box:** Comsat TE 2040
+* **Type:** DVB-T HD receiver
+* **Board:** MSD7818_T02_V1.0
+* **SoC:** MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz, one DDR2 MIU at 1066 MHz; not an ALi chip) (MSD7818 (MStar platform))
+* **Demodulator:** the application's MApi_DigiTuner over the chip's own demodulator (its DMD mailbox) and an I2C tuner; neither is modelled, the tuner's I2C writes fail
+* **Tuner:** unknown: the application's MDrv_IIC port 0 fails before it names one
+* **Flash:** W25Q32 class (JEDEC EF 40 16, 4 MB SPI) behind the PM ISP controller
+* **IR coding:** nec
+* **Image:** dump, U-Boot 1.1.6 (Apr 8 2012), application "COMSAT MSD7818" (Apr 9 2012), 2012-04-09, 4194304 bytes, SHA-1 d76cb4daf7379b7587b5ebbcfc34c183d563f946
+* **Layout:** boot block and register tables 0x000000 (MIU_U4 1_1_0, BIST), PM51 code 0x010000, U-Boot (compressed) 0x020000, boot logo JPEG 0x070000, eCos application 0x080000 (header DEADBEEF: LZMA at 0x08001C, 0x27C519 bytes, loaded at 0x80000180, entered at 0x80000224), strings / bitmaps / settings 0x3A0000, channel order 0x3B0000, channel database 0x3C0000, U-Boot environment 0x3E0000 / 0x3F0000
+* **Source:** not recorded (2026-11). A full read of the box's 4 MB SPI flash given to the project as comsat_te2040.zip (firmware_1.bin) in November 2026; not published elsewhere as far as recorded.
+* **Simulator:** boots yes, application yes, display yes. The first non-ALi image: it runs on the MStar platform (platforms.MSTAR, mstar/).  The boot block, U-Boot ("Board: MSTAR KRNOUS", the flash found, its environment saved through the ISP controller) and the eCos application all run; the application finds no valid channel database ("Cm database error, reset", it erases 0x3C0000 / 0x3D0000) and draws its installation wizard "Przewodnik instalacji" with the GE into the RGB565 window GOP0 stretches to 1920x1080 (tests/run_dump_te2040_capture_screen.py).  The remote works through the IR receiver's hardware NEC decoder (customer code 0x00 / 0xFF, keys on FIQ 27): UP / DOWN / LEFT / RIGHT move in the wizard, MENU opens the main menu (Program, Obraz, Instalacja, Czas, Opcje, System, USB), EXIT closes it, OK starts the channel scan, which tunes through the band without a signal.
+
+A Comsat TE 2040 DVB-T receiver built on MStar's MSD7818 ("Kronus", K1 in MStar's sources) instead of an ALi chip: its application names the board "MSD7818_T02_V1.0" and "COMSAT MSD7818".
+
+Firmware: MStar's boot block (RIU register tables, the DDR2 start-up and memory self-test), U-Boot 1.1.6 built on 8 April 2012 and an eCos application with MStar's Utopia drivers (MApi_*, MDrv_*) and ZUI interface; the PM51 8051's code sits at 0x10000 and is only used in standby.
+
+The application's own debug output goes to an interrupt-driven serial driver; the UART stays quiet after U-Boot's "Starting application" line.
 
 
 ## `dump.bin`

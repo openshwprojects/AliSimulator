@@ -23,7 +23,7 @@ enum Field : int {
   F_TIMER_CHECK_AT, F_COUNT_RAW_WRITE, F_HOST_ACCESS_COST, F_BLOCKS_ON, F_BLOCK_RUNS, F_BLOCK_BUILDS,
   F_NEXT_EVENT, F_LIMIT, F_SPIN_SKIPPED, F_SPIN_SKIP, F_POLL_SKIPPED, F_POLL_SKIPS, F_FF_SKIPPED, F_IC_LINES_HI,
   F_GPIO_DI_BUSY, F_GE_STATUS, F_GE_OPS, F_GE_RENDER, F_GE_PRIMS, F_GE_RESUME,
-  F_DEMOD_LOCKED, F_DEMOD_READS, F_GE_IC_LINE, F_GE_M3602_CMDS,
+  F_DEMOD_LOCKED, F_DEMOD_READS, F_GE_IC_LINE, F_GE_M3602_CMDS, F_COUNT_EQ_MATCH, F_EXT_IP,
 };
 
 ALI_API void *ali_new() { return new Core(); }
@@ -149,6 +149,15 @@ ALI_API void ali_uart_tx_callback(void *c, void *cb, void *user) {
   k->host_sync();
   k->utx_cb_ = (UartTxCb)cb;
   k->utx_user_ = user;
+}
+// Byte stores to device-window offset off (a write FIFO register the host flags
+// writable) go to cb in bulk instead of one device callback each (cb = null: off).
+ALI_API void ali_byte_log(void *c, uint32_t off, void *cb, void *user) {
+  Core *k = (Core *)c;
+  k->host_sync();
+  k->blog_off_ = cb ? off : 0xFFFFFFFFu;
+  k->blog_cb_ = (UartTxCb)cb;
+  k->blog_user_ = user;
 }
 // The GPIO log for a device handler that empties it itself (drains != 0): its
 // count (the host sets it to 0 once handled) and its (offset, levels) pairs.
@@ -425,6 +434,20 @@ ALI_API void ali_spi_set(void *c, int f, uint64_t v) {
   }
 }
 
+// The address of a field ali_get returns as it is stored (a plain 64-bit counter), for a
+// host that reads it often -- between runs and in its device callbacks -- without a call;
+// null for the others.  Valid while the core lives.
+ALI_API uint64_t *ali_field_ptr(void *c, int field) {
+  Core *k = (Core *)c;
+  switch (field) {
+    case F_ICOUNT: return &k->icount;
+    case F_EXECUTED: return &k->executed;
+    case F_IC_LINES: return &k->ic_lines_;
+    case F_IC_LINES_HI: return &k->ic_lines_hi_;
+    default: return nullptr;
+  }
+}
+
 ALI_API uint64_t ali_get(void *c, int field) {
   Core *k = (Core *)c;
   switch (field) {
@@ -498,6 +521,8 @@ ALI_API uint64_t ali_get(void *c, int field) {
     case F_DEMOD_READS: return k->demod_reads_;
     case F_GE_IC_LINE: return k->ge_.ic_line;
     case F_GE_M3602_CMDS: return k->ge_.m3602_cmds;
+    case F_COUNT_EQ_MATCH: return k->count_eq_match;
+    case F_EXT_IP: return k->ext_ip_;
     case 100: case 101: case 102: case 103: case 104: case 105: return k->spin_dbg[field - 100];
   }
   return 0;
@@ -561,6 +586,8 @@ ALI_API void ali_set(void *c, int field, uint64_t v) {
     case F_DEMOD_READS: k->demod_reads_ = v; break;
     case F_GE_IC_LINE: k->ge_.ic_line = w; break;
     case F_GE_M3602_CMDS: k->ge_.m3602_cmds = v; break;
+    case F_COUNT_EQ_MATCH: k->count_eq_match = v != 0; break;
+    case F_EXT_IP: k->ext_ip_ = (uint32_t)v & 0xFC00u; k->poke_events(); break;
   }
   k->poke_events();
 }
@@ -646,7 +673,8 @@ ALI_API uint32_t ali_scan_code(const void *buf, uint32_t len, uint32_t *out_offs
     if (mask & 1u) {
       if ((w0 == 0x27BDFF78u && words[i + 1] == 0xAFBF0084u) ||
           (w0 == 0x27BDFF98u && words[i + 1] == 0xAFBF0064u) ||
-          (w0 == 0x27BDFF50u && (words[i + 1] == 0xAFBF00A8u || words[i + 1] == 0xAFBF00ACu))) {
+          (w0 == 0x27BDFF50u && (words[i + 1] == 0xAFBF00A8u || words[i + 1] == 0xAFBF00ACu ||
+                                  words[i + 1] == 0xAFB700A8u))) {
         if ((i << 2) + 108u <= len) emit(i << 2, 1);
       }
       if ((w0 & 0xFFFFu) == 0x63F3u && (i << 2) + 108u <= len &&

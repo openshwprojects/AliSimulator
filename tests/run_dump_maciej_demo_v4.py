@@ -295,14 +295,32 @@ def read_cell(rgb, x, y):
     return FONT_GLYPHS.get(tuple(rows), "?"), colour
 
 
+_DOT_Y = 2 * np.arange(7)[None, :, None]                  # a cell's 7 x 5 dots, 2 pixels apart
+_DOT_X = 2 * np.arange(5)[None, None, :]
+_ROW_BITS = 0x10 >> np.arange(5)
+_GLYPH_BY_KEY = {sum(row << (5 * i) for i, row in enumerate(g)): ch     # (FONT_GLYPHS by its rows' 35 bits)
+                 for g, ch in FONT_GLYPHS.items() if all(row < 32 for row in g)}
+
+
+def read_chars(rgb, x0, y, n):
+    """The characters of the n cells from (x0, y), 12 pixels apart: read_cell's
+    for each, in one numpy pass (a whole console line in about a millisecond)."""
+    xs = x0 + 12 * np.arange(n)
+    px = rgb[y + _DOT_Y, xs[:, None, None] + _DOT_X]       # (n, 7, 5, 3)
+    bg = rgb[y, xs + 10]                                    # (n, 3): each cell's spacing column
+    lit = np.abs(px - bg[:, None, None, :]).sum(axis=-1) > 60
+    rows = (lit * _ROW_BITS).sum(axis=-1)                   # (n, 7)
+    keys = (rows << (5 * np.arange(7))).sum(axis=-1)
+    return "".join(_GLYPH_BY_KEY.get(int(k), "?") for k in keys)
+
+
 def console_lines(rgb):
     """The console's 42 lines as text (trailing blanks dropped)."""
-    return ["".join(read_cell(rgb, CON_X0 + c * 12, CON_Y0 + r * 16)[0] for c in range(CON_COLS)).rstrip()
-            for r in range(CON_ROWS)]
+    return [read_chars(rgb, CON_X0, CON_Y0 + r * 16, CON_COLS).rstrip() for r in range(CON_ROWS)]
 
 
 def console_title(rgb):
-    return "".join(read_cell(rgb, CON_X0 + c * 12, CON_TITLE_Y)[0] for c in range(CON_COLS)).strip()
+    return read_chars(rgb, CON_X0, CON_TITLE_Y, CON_COLS).strip()
 
 
 def console_rgb(box):
@@ -1889,7 +1907,7 @@ EXP_PATH, EXP_ROW_Y, EXP_ROW_H, EXP_NAME_X, EXP_STATUS_Y = (90, 62), 124, 22, 40
 
 def cells_text(rgb, x, y, n):
     """n of the 12 x 16 cells from (x, y) as text, trailing blanks dropped."""
-    return "".join(read_cell(rgb, x + 12 * c, y)[0] for c in range(n)).rstrip()
+    return read_chars(rgb, x, y, n).rstrip()
 
 
 def explorer_view(box, settle=0.6):

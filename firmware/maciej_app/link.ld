@@ -2,7 +2,7 @@ OUTPUT_ARCH(mips)
 ENTRY(_start)
 
 MEMORY {
-    ram (rwx) : ORIGIN = 0x80000200, LENGTH = 0x007ffe00
+    ram (rwx) : ORIGIN = 0x80000200, LENGTH = 0x008ffe00
 }
 
 SECTIONS {
@@ -21,6 +21,6 @@ SECTIONS {
     _gp = __bss_start + 0x7ff0;
     ASSERT(__bss_start >= ADDR(.bss) && __bss_end == ADDR(.bss) + SIZEOF(.bss), "invalid BSS bounds")
     __stack_top = ORIGIN(ram) + LENGTH(ram);
-    ASSERT(__bss_end < __stack_top - 0x10000, "application overlaps stack")
+    ASSERT(__bss_end < __stack_top - 0x100000, "application overlaps stack")
     /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.note*) *(.eh_frame*) }
 }

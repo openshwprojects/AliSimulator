@@ -25,6 +25,7 @@ from typing import Optional
 from mips16_decoder import MIPS16Decoder
 from tm1650_decoder import GPIO_DO_OFFSETS, GPIO_EXTRA_DO_OFFSETS
 import chips
+import platforms
 
 class ISAMode(Enum):
     """ISA mode enumeration"""
@@ -156,10 +157,14 @@ class AliMipsSimulator:
         self._upper_ram_mapped = bool(share_memory_with._upper_ram_mapped) if share_memory_with is not None else False
         self._upper_ram_pending = None
         self._mapped_ram_size = self.ram_size if self._upper_ram_mapped else min(self.ram_size, 0x0F000000)
+        # The vendor platform (platforms.py): the memory map and the base devices;
+        # loadFile() switches to the loaded image's (a second core: its first core's)
+        self.platform = share_memory_with.platform if share_memory_with is not None else platforms.ALI
+        self._dev_view = self.platform.dev_view     # the device window's kseg1 view (handlers' `address`)
         self.ic_base = ic_base
         self._ic = 0xB8000000 + ic_base     # its status words (+0 / +4) and enables (+8 / +0xC), no side effects
         self._ic_en = self._ic + 8          # (the enables: elsewhere on older chips, set_ic_layout)
-        self.base_addr = 0xAFC00000
+        self.base_addr = self.platform.reset_pc
         self.mu = None
         self._md = None
         self.uart_callback = None
@@ -213,6 +218,11 @@ class AliMipsSimulator:
 
         # CP0 timer (Count == Compare -> Cause.TI / IP7), see "CP0 timer" below.
         self._timer_enabled = True    # property timer_enabled
+        # A Count write that makes Count equal Compare matches at once, as the
+        # MIPS comparator does (the MStar platform's U-Boot starts its tick with
+        # Compare = Count = 0); off, the ALi default the tests were timed with,
+        # the next match is a full wrap of Count later.
+        self.count_eq_match = False
         self.timer_irq_count = 0      # timer interrupts delivered
         self._ti = False              # Cause.TI latched (IP7 pending) until Compare is written
         self._timer_armed = False     # no timer events before the first MTC0 Compare
@@ -221,6 +231,7 @@ class AliMipsSimulator:
         self._count_observed = None   # last Count value the guest read or wrote
         self._uart_ip3 = False        # IP3 asserted by a delivered UART interrupt until ERET
         self._ic_lines = 0            # interrupt-controller inputs driven by modelled devices (see _ic_set_line)
+        self._ext_ip = 0              # Cause IP bits a host-side interrupt controller asserts (set_ext_ip)
         self.doorbell_in = None       # where the other CPU of a dual-CPU chip rings this one (see _doorbell_ip3)
         self.ic_irq_count = 0         # IP3 interrupts taken for those lines and doorbells
         self._ge_status = 0           # graphics engine interrupt status (+8, see _hook_ge_write)
@@ -506,28 +517,11 @@ class AliMipsSimulator:
         self._rom_view = memoryview(self.rom_buffer).cast('B')
         self._spi_status_injected = False
 
-        # Map ROM aliases to the same buffer
-        # Ali SoCs commonly map flash repeatedly within a 16MB window
-        self.log(f"Mapping Shared ROM mirrors in 16MB window for Phys, KSEG0, KSEG1")
-        # 0x0F000000 is the ALi flash window (KSEG0 0x8F..., KSEG1 0xAF...).
-        # 0x1F000000 (KSEG1 0xBF...) holds the MIPS reset/BEV exception vectors
-        # (0xBFC00000 / 0xBFC00380) which the chip also decodes to the flash.
-        # The physical windows the guest uses are read-only: a store to them
-        # (an SPI command trigger / page program data) faults into
+        # The flash's mirrors (the platform's memory map, platforms.py).  The
+        # physical windows the guest uses are read-only: a store to them (an
+        # ALi SPI command trigger / page program data) faults into
         # _hook_flash_write_prot, which emulates it and lets it land.
-        # A flash larger than 4 MB shows its 4 MB segments below the
-        # 0x..C00000 slot (see _flash_offset), so each slot maps its segment.
-        slot = min(self.rom_size, 0x400000)
-        flash_phys = (0x1F000000,) if self._upper_ram_mapped else (0x0F000000, 0x1F000000)
-        for offset in range(0, 0x01000000, slot):
-            for phys in flash_phys:
-                for seg in (0x00000000, 0x80000000, 0xA0000000):
-                    base = seg + phys + offset
-                    try:
-                        self._map_flash_mirror(base, slot)
-                    except Exception as e:
-                        self.log(f"Warning: Failed to map ROM mirror at {hex(base)}: {e}")
-        self._map_flash_linear_tail()
+        self._map_platform_flash()
 
         # Shared RAM Buffer (128MB default, up to 256MB on C3505 boards)
         self.ram_buffer = self._buffer('ram_buffer', self.ram_size)
@@ -551,95 +545,35 @@ class AliMipsSimulator:
         self._site_word_array = None
 
         # Map MMIO: one shared register buffer.  The guest reaches it at the
-        # physical 0x18000000 (from any segment), an mmio_map region whose
-        # callbacks dispatch to the device handlers registered with _mmio_on
-        # and otherwise read / write the buffer like RAM.  0x98000000 /
-        # 0xB8000000 map the same buffer for Python (no side effects).
-        MMIO_SIZE = 0x01000000
-        self.mmio_buffer = self._buffer('mmio_buffer', MMIO_SIZE)
+        # platform's physical window (0x18000000 on ALi chips, from any
+        # segment), an mmio_map region whose callbacks dispatch to the device
+        # handlers registered with _mmio_on and otherwise read / write the
+        # buffer like RAM.  Its kseg0 / kseg1 views (0x98000000 / 0xB8000000)
+        # map the same buffer for Python (no side effects).
+        self.mmio_buffer = self._buffer('mmio_buffer', self.MMIO_SIZE)
         self._mmio_view = memoryview(self.mmio_buffer).cast('B')    # (handlers read it in place: _mmio_word)
         self._mmio_words = self._mmio_view.cast('I') if sys.byteorder == 'little' else None
         self._mmio_halfwords = self._mmio_view.cast('H') if sys.byteorder == 'little' else None
-        mmio_ptr = ctypes.addressof(self.mmio_buffer)
         self._mmio_rd = {}          # offset -> [handler]: reads starting at that offset
         self._mmio_wr = {}          # offset -> [handler]: writes starting at that offset
         self._mmio_observers = []   # add_mmio_hook() callbacks
-        for base, name in [(0x98000000, "KSEG0 view"), (0xB8000000, "KSEG1 view")]:
-            try:
-                self.mu.mem_map_ptr(base, MMIO_SIZE, UC_PROT_ALL, mmio_ptr)
-                self.log(f"Mapped {name} of the peripherals at {hex(base)} (shared)")
-            except UcError as e:
-                self.log(f"Warning: {name} at {hex(base)} - {e}")
-        self.mu.mmio_map(0x18000000, MMIO_SIZE, self._mmio_read, None, self._mmio_write, None)
-
-        # TX is synchronous: both the holding and shift registers are empty.
-        self.mu.mem_write(0xB8018305, b'\x60')
-        # (the chip ID at 0xB8000002 is the chip family's: chips/)
+        self._map_device_window()
 
         # Hooks
         self.mu.hook_add(UC_HOOK_MEM_UNMAPPED | UC_HOOK_MEM_FETCH_PROT | UC_HOOK_MEM_READ_PROT,
                          self._hook_mem_invalid)
         self.mu.hook_add(UC_HOOK_MEM_WRITE_PROT, self._hook_flash_write_prot)
 
-        # Device registers (offsets in the 0x18000000 window, any segment)
-        # UART: THR writes (TX), LSR / URBR / UIIR / URFC reads (RX simulation)
-        self._mmio_on('w', self._hook_uart_write, 0x18300, 0x18305)
-        self._mmio_on('r', self._hook_uart_read, 0x18300, 0x18312)
-        # GPIO DO and DIR writes for I2C / panel decoding, DI reads loop DO back
-        for gpio_off in self._GPIO_DO_OFFSETS:  # 0x054, 0x0D4, 0x0F4, 0x354, 0x454 and 0x0E8
-            self._mmio_on('w', self._hook_gpio_write, gpio_off, gpio_off + 7)
-        for di_off in self._GPIO_DI_TO_DO:      # DO - 4
-            self._mmio_on('r', self._hook_gpio_di_read, di_off, di_off + 3)
-        # Device operations the applications start and then poll for completion
-        # (see _hook_selfcomplete_read): PMU 0x18018D02, VCAP 0x1800F04B
-        for reg in self._SELF_COMPLETING:
-            self._mmio_on('r', self._hook_selfcomplete_read, reg & ~3, reg)
-        # Video engine status words the decoder driver checks after a VE reset
-        for reg in self._VE_STATUS_REGS:
-            self._mmio_on('r', self._hook_ve_status_read, reg, reg + 3)
-        # The chip ID word (0xB8000000, ChipFamily.write_chip_id) is read-only
-        self._mmio_on('w', self._hook_chip_id_store, 0x0000, 0x0003)
-        # Graphics engine command / interrupt status (_hook_ge_write) and the
-        # interrupt controller status the modelled lines show up in
-        self._mmio_on('w', self._hook_ge_write, 0xA004, 0xA00B)
-        self._mmio_on('r', self._hook_ge_read, 0xA008, 0xA00B)
-        self._mmio_on('r', self._hook_ic_status_read, self.ic_base, self.ic_base + 7)
-        # Ethernet MAC ("ETHERNET_MAC_0", 0xB802C000; the Ferguson Ariva T650i's
-        # network driver): bit 3 of +0 is a software reset the driver sets and
-        # polls until the MAC clears it (_hook_mac_reset_read); +0x7C starts an
-        # MDIO (PHY management) access and +0x82 returns its data
-        # (_hook_mac_mdio_read)
-        self._mmio_on('r', self._hook_mac_reset_read, 0x2C000, 0x2C000)
-        self._mmio_on('r', self._hook_mac_mdio_read, 0x2C07C, 0x2C07F)
-        # IR receiver controller: FIFO count +1, interrupt status +7, RLC data +8
-        self._mmio_on('r', self._hook_irc_read, 0x18101, 0x18101)
-        self._mmio_on('r', self._hook_irc_read, 0x18107, 0x18108)
-        self._mmio_on('w', self._hook_irc_write, 0x18107, 0x18107)
-        # SPI flash controller: both register bases, 0xB8000098 (default) and
-        # 0xB802E098 (M3329E rev>=5), each SF_INS(+0x98), SF_FMT(+0x99),
-        # SF_DUM(+0x9A), SF_CFG(+0x9B).  Reads return the bytes stored in
-        # _mmio_view directly (initialised here and kept in sync on writes).
-        for base in (0x00098, 0x2E098):
-            self._mmio_on('w', self._hook_spi_write, base, base + 3)
-            self._mmio_view[base:base + 4] = b'\x03\x0d\x00\x00'
-        # The hardware I2C masters the tuner / EEPROM drivers use (i2c_scb.py):
-        # the slaves are sim.i2c_devices, none answers unless sim.i2c_ack_all
-        # (a second core's are the first one's: one bus, the board's chips on it)
-        import i2c_scb
-        import smc_m36
-        self.i2c_devices = self._shared.i2c_devices if self._shared else {}
-        self.i2c_ack_all = False
-        self._demod_address = None          # where attach_demod put the loaded board's demodulator
-        self._demod_device = None
-        self.i2c_masters = [i2c_scb.I2cMaster(self, base, f"SCB{i}") for i, base in enumerate(self.I2C_SCB_BASES)]
-        self.smc = smc_m36.SmartCard(self)
+        # The platform's base devices (offsets in the device window, any segment;
+        # the chip ID at 0xB8000002 is the chip family's: chips/)
+        self.platform.install(self)
 
         # SPI flash memory-mapped data (SYS_FLASH_BASE_ADDR, the physical
         # 0x0F000000 / 0x1F000000 windows; the firmware uses both 0xAFC00000
         # and 0x0FC00000).  Stores fault into _hook_flash_write_prot; the read
         # hook is only installed around SPI command mode (or with
         # setSPIDump(True, flash_reads=True)), see _update_flash_read_hooks.
-        self._flash_windows = [0x1F000000] if self._upper_ram_mapped else [0x0F000000, 0x1F000000]
+        self._flash_windows = self.platform.flash_windows(self)
         # A chip family's own flash device takes the stores to them instead (a
         # parallel flash: parallel_flash.py)
         self.flash_device = None
@@ -940,7 +874,7 @@ class AliMipsSimulator:
                                 if offset in _rd:
                                     _self._dev_cb_depth += 1
                                     try:
-                                        addr = 0xB8000000 | offset
+                                        addr = _self._dev_view | offset
                                         for h in _rd[offset]:
                                             h(_mu, UC_MEM_READ, addr, sz, 0, None)
                                     except BaseException as e:
@@ -972,7 +906,7 @@ class AliMipsSimulator:
                                     value &= (1 << (8 * sz)) - 1
                                     _self._dev_cb_depth += 1
                                     try:
-                                        addr = 0xB8000000 | offset
+                                        addr = _self._dev_view | offset
                                         for h in _wr[offset]:
                                             stored = h(_mu, UC_MEM_WRITE, addr, sz, value, None)
                                             if stored is not None:
@@ -1460,20 +1394,10 @@ class AliMipsSimulator:
         self._spi_status_injected = False
         self._rom_dirty = []
         self._rom_write(0, self.rom_image)
-        # SPI flash controller back to its power-on state (normal read mode)
-        self._spi_ins, self._spi_fmt, self._spi_dum, self._spi_cfg = 0x03, 0x0D, 0x00, 0x00
-        self._mmio_view[0x00098:0x0009C] = b'\x03\x0d\x00\x00'
-        self._mmio_view[0x2E098:0x2E09C] = b'\x03\x0d\x00\x00'
-        self._spi_status, self._spi_wel = 0x00, False
-        self._spi_response, self._spi_resp_idx, self._last_flash_read_page = [], 0, -1
-        self._update_flash_read_hooks()
-
-        # A dual-CPU chip's SEE back in reset: a SEE core running the last image's program stops
-        if self.chip.see is not None:
-            self.chip.see.reset()
-        # The image's chip family: its boot flow, and its devices if it differs
-        # from the current one (chips/; the class itself: an M3503 is an M3602
-        # and a C3505 an M3821 to isinstance, but their chip IDs and devices differ)
+        # The image's chip family (chips/; the class itself: an M3503 is an M3602
+        # and a C3505 an M3821 to isinstance, but their chip IDs and devices
+        # differ), and its vendor's platform (platforms.py) first: another
+        # vendor's chip has another memory map and other base devices
         if chip is None or (isinstance(chip, str) and chip.lower() in ("", "auto")):
             family = chips.detect(self.rom_image)
         elif isinstance(chip, str):
@@ -1483,12 +1407,21 @@ class AliMipsSimulator:
             family = by_name[chip.upper()]
         else:
             family = chip
+        if family.platform is not self.platform:
+            self._switch_platform(family.platform)
+        # The flash controller back to its power-on state (ALi: normal read mode)
+        self.platform.reset_flash_controller(self)
+        self._update_flash_read_hooks()
+
+        # A dual-CPU chip's SEE back in reset: a SEE core running the last image's program stops
+        if self.chip.see is not None:
+            self.chip.see.reset()
+        # The family's boot flow, and its devices if it differs from the current one
         if type(self.chip) is not family:
             self._switch_family(family)
         else:
             self.chip.write_chip_id()       # (this image's board may read another chip ID)
-        self.attach_demod()                 # (the board's external demodulator, when its sidecar names one)
-        self.attach_gpio_devices()          # (its bit-banged I2C bus, pulled-up inputs)
+        self.platform.attach_board(self)    # (ALi: the board's external demodulator, bit-banged I2C, inputs)
 
         # Re-initialize globals if re-running
         self.instruction_count = 0
@@ -1501,18 +1434,8 @@ class AliMipsSimulator:
         self._timer_next_icount = 0
         self._count_observed = None
         self._uart_ip3 = False
-        while self._ic_lines:                   # (also clears their 0xB8000030 / 34 bits)
-            self._ic_set_line((self._ic_lines & -self._ic_lines).bit_length() - 1, False)
-        self._ge_status = 0
-        self._irc_fifo.clear()
-        self._irc_status = 0
-        self._irc_frames.clear()
-        self._irc_last_vt = -1e9
-        self._ir_key_table = None
+        self.platform.reset_devices(self)
         self.ir_keys_sent = 0
-        for master in self.i2c_masters:
-            master.reset()
-        self.smc.reset()
         self.timer_irq_count = self.ic_irq_count = self.ge_ops = 0
         self.busy_pending = 0.0
         self.lzma_decodes = []
@@ -1565,16 +1488,113 @@ class AliMipsSimulator:
         self.chip = family(self)
         self.chip.install()
 
-    def _map_flash_mirror(self, base, size):
+    # ------------------------------------------------------------------
+    # The platform (platforms.py): memory map and base devices
+    # ------------------------------------------------------------------
+    MMIO_SIZE = 0x01000000          # the device register buffer (every platform's window fits)
+
+    def _map_platform_flash(self):
+        """Map the platform's flash mirrors (platform.flash_maps), remembered
+        for _unmap_platform."""
+        self._platform_flash_maps = []
+        for base, size, *offset in self.platform.flash_maps(self):
+            try:
+                self._map_flash_mirror(base, size, *offset)
+                self._platform_flash_maps.append((base, size))
+            except Exception as e:
+                self.log(f"Warning: Failed to map ROM mirror at {hex(base)}: {e}")
+        if self.platform.ali_spi:
+            self._map_flash_linear_tail()
+
+    def _map_device_window(self):
+        """The device register buffer at the platform's window: its kseg0 /
+        kseg1 views for Python and the guest's window itself (_attach_device_window)."""
+        import ctypes
+        p = self.platform
+        self._dev_view = p.dev_view
+        ptr = ctypes.addressof(self.mmio_buffer)
+        for base in (0x80000000 | p.dev_phys, 0xA0000000 | p.dev_phys):
+            try:
+                self.mu.mem_map_ptr(base, p.dev_size, UC_PROT_ALL, ptr)
+            except UcError as e:
+                self.log(f"Warning: the device registers' view at {hex(base)} - {e}")
+        self._attach_device_window()
+
+    def _attach_device_window(self):
+        """The guest's physical device window (the Unicorn engine: an mmio_map region)."""
+        p = self.platform
+        self.mu.mmio_map(p.dev_phys, p.dev_size, self._mmio_read, None, self._mmio_write, None)
+
+    def _detach_device_window(self):
+        p = self.platform
+        self.mu.mem_unmap(p.dev_phys, p.dev_size)
+
+    def native_byte_log(self, offset, sink):
+        """A write FIFO register's bytes in bulk (simulator_cpp: the C++ core logs
+        them); Unicorn calls the register's handler for each store: False."""
+        return False
+
+    def _install_spi_controller(self, base):
+        """The ALi SPI flash controller's registers at `base` (SF_INS .. SF_CFG).
+        Reads return the bytes stored in _mmio_view directly (initialised here
+        and kept in sync on writes)."""
+        self._mmio_on('w', self._hook_spi_write, base, base + 3)
+        self._mmio_view[base:base + 4] = b'\x03\x0d\x00\x00'
+
+    def _switch_platform(self, platform):
+        """Move the machine to another vendor's platform (platforms.py): the
+        current family gives back what it changed, the flash mirrors and the
+        device window move to the new memory map, the device registers start
+        from zero and only the new platform's base devices are installed (they
+        are the common devices _switch_family starts each family from); the
+        family is a bare placeholder until loadFile installs the image's."""
+        self.chip.uninstall()
+        if self._rom_dirty:
+            self._rom_restore()
+        for h in self._flash_read_hooks:
+            self.mu.hook_del(h)
+        self._flash_read_hooks = []
+        for base, size in self._platform_flash_maps:
+            self.mu.mem_unmap(base, size)
+        if self.platform.ali_spi and self.rom_size > 0x400000:
+            for seg in (0x00000000, 0x80000000, 0xA0000000):
+                self.mu.mem_unmap(seg + 0x10000000, self.rom_size - 0x400000)
+        old = self.platform
+        for base in (0x80000000 | old.dev_phys, 0xA0000000 | old.dev_phys):
+            self.mu.mem_unmap(base, old.dev_size)
+        self._detach_device_window()
+        self._mmio_rd.clear()
+        self._mmio_wr.clear()
+        self.slice_services[:] = []
+        self._mmio_view[:] = bytes(len(self._mmio_view))
+        self.platform = platform
+        self.base_addr = platform.reset_pc
+        self._map_platform_flash()
+        self._map_device_window()
+        self._flash_windows = platform.flash_windows(self)
+        self._sync_flash_windows()
+        self.i2c_masters, self.smc = [], None
+        platform.install(self)
+        self._common_devices = self._device_tables()
+        self.chip = chips.base.ChipFamily(self)
+        self.log(f"[platform] {old.name} -> {platform.name}: device registers at "
+                 f"0x{platform.dev_phys:08X} ({platform.dev_size >> 20} MB)")
+        self._apply_flash_hooks(force=True)
+        self._flush_tb()
+
+    def _map_flash_mirror(self, base, size, offset=None):
         """Map the flash window's mirror over base .. base + size - 1 (base: an
         address of the 0x0F000000 / 0x1F000000 windows in any segment, the
         range inside one 4 MB slot): read-only at the physical address, its
-        bytes the flash's at _flash_offset(base).  _init_unicorn() maps the
-        windows with it, and a chip family that put memory of its own there
-        gives it back with it."""
+        bytes the flash's at _flash_offset(base) -- or at `offset`, for a
+        platform whose windows show the flash linearly.  _init_unicorn() maps
+        the windows with it, and a chip family that put memory of its own
+        there gives it back with it."""
         import ctypes
         perms = (UC_PROT_READ | UC_PROT_EXEC) if base < 0x80000000 else UC_PROT_ALL
-        self.mu.mem_map_ptr(base, size, perms, ctypes.addressof(self.rom_buffer) + self._flash_offset(base))
+        if offset is None:
+            offset = self._flash_offset(base)
+        self.mu.mem_map_ptr(base, size, perms, ctypes.addressof(self.rom_buffer) + offset)
 
     def _map_flash_linear_tail(self):
         """A flash larger than 4 MB also continues linearly above its window's
@@ -1939,7 +1959,7 @@ class AliMipsSimulator:
         return rp
 
     # ------------------------------------------------------------------
-    # Device register window (mmio_map at the physical 0x18000000)
+    # Device register window (mmio_map at the platform's physical window, 0x18000000 on ALi)
     # ------------------------------------------------------------------
     def _mmio_on(self, kind, handler, begin, end):
         """Call handler(uc, access, address, size, value, user_data) -- the
@@ -1965,15 +1985,17 @@ class AliMipsSimulator:
                 if not handlers:
                     del table[off]
 
-    @staticmethod
-    def _mmio_offset(address):
-        """Offset in the 16 MB device window of a physical / kseg0 / kseg1
-        address of it (0x18xxxxxx, 0x98xxxxxx, 0xB8xxxxxx), or of a bare offset."""
-        if address < 0x01000000:
+    def _mmio_offset(self, address):
+        """Offset in the device window of a physical / kseg0 / kseg1 address of
+        it (on ALi chips 0x18xxxxxx, 0x98xxxxxx, 0xB8xxxxxx), or of a bare offset."""
+        p = self.platform
+        if address < p.dev_size:
             return address
-        if (address & 0x1FFFFFFF) >> 24 == 0x18 and (address < 0x20000000 or address >= 0x80000000):
-            return address & 0x00FFFFFF
-        raise ValueError(f"0x{address:08X} is not in the device window (0x18000000-0x18FFFFFF)")
+        off = (address & 0x1FFFFFFF) - p.dev_phys
+        if 0 <= off < p.dev_size and (address < 0x20000000 or address >= 0x80000000):
+            return off
+        raise ValueError(f"0x{address:08X} is not in the device window "
+                         f"(0x{p.dev_phys:08X}-0x{p.dev_phys + p.dev_size - 1:08X})")
 
     def add_mmio_hook(self, kind, callback, begin, end):
         """Observe the guest's device register accesses: kind 'read' or
@@ -2003,7 +2025,7 @@ class AliMipsSimulator:
         self._mmio_observers.remove(handle)
 
     def _mmio_observe(self, uc, write, offset, size, value):
-        address = 0xB8000000 | offset
+        address = self._dev_view | offset
         for w, lo, hi, cb in list(self._mmio_observers):
             if w == write and lo <= offset <= hi:
                 cb(uc, UC_MEM_WRITE if write else UC_MEM_READ, address, size, value, None)
@@ -2022,7 +2044,7 @@ class AliMipsSimulator:
         self._dev_cb_depth += 1
         try:
             if handlers:
-                address = 0xB8000000 | offset
+                address = self._dev_view | offset
                 for h in handlers:
                     h(uc, UC_MEM_READ, address, size, 0, None)
             if size == 1:
@@ -2059,7 +2081,7 @@ class AliMipsSimulator:
             if self._mmio_observers:
                 self._mmio_observe(uc, True, offset, size, value)
             if handlers:
-                address = 0xB8000000 | offset
+                address = self._dev_view | offset
                 for h in handlers:
                     stored = h(uc, UC_MEM_WRITE, address, size, value, None)
                     if stored is not None:
@@ -2079,9 +2101,9 @@ class AliMipsSimulator:
     # mem_write of the physical device window 0x18xxxxxx goes through the
     # mmio_map callbacks (reading URBR pops a UART RX byte, writing THR prints
     # a character, ...); peek / poke use the 0xB8000000 view of it instead.
-    @staticmethod
-    def _quiet_address(address):
-        return address + 0xA0000000 if 0x18000000 <= address < 0x19000000 else address
+    def _quiet_address(self, address):
+        p = self.platform
+        return address + 0xA0000000 if p.dev_phys <= address < p.dev_phys + p.dev_size else address
 
     def peek(self, address, size):
         """Read guest memory (any mapped address) without device side effects."""
@@ -2107,11 +2129,22 @@ class AliMipsSimulator:
             return True
         return self._hook_mem_invalid(uc, access, address, size, value, user_data)
 
+    # The main UART's register stride, as a shift: 16550 register n at its
+    # base + (n << _uart_shift) (ALi: bytes, 0; MStar: every 8 bytes, 3)
+    _uart_shift = 0
+
+    def _uart_reg(self, off):
+        """The main UART's register an offset is the first byte of (0..31 in its
+        block), None for the other bytes of a wider-strided register."""
+        sh = self._uart_shift
+        return None if off & ((1 << sh) - 1) else (off >> sh) & 0x1F
+
     def _hook_uart_write(self, uc, access, address, size, value, user_data):
         self._device_access(uc)
         # the UART's block (0xB8018300; the M3329's 0xB8001300, chips/m3329.py) is
-        # 16-byte aligned: a store to its +0 is THR, in any segment's view
-        if (address & 0xF) == 0:
+        # 16-register aligned: a store to its +0 is THR, in any segment's view
+        sh = self._uart_shift
+        if (address & (0xF << sh | ((1 << sh) - 1))) == 0:
             if self._dev_replay_of(uc, 'thr', address, value) is None:
                 self._uart_log(value)
                 self._dev_note(uc, 'thr', address, value)
@@ -2119,7 +2152,7 @@ class AliMipsSimulator:
             # byte remains pending. Report THRE (bit 5) and TEMT (bit 6), so
             # firmware can drain the UART before resetting or changing baud.
             # LSR is at UART base + 5 (SCI_16550_ULSR = 5).
-            self._mmio_view[(address & 0xFFFFF0) | 5] = 0x60
+            self._mmio_view[(address & 0xFFFFFF & ~(0xF << sh)) | (5 << sh)] = 0x60
 
     def _hook_uart_read(self, uc, access, address, size, value, user_data):
         """Handle reads from UART registers for RX simulation.
@@ -2131,7 +2164,10 @@ class AliMipsSimulator:
           +0x12 URFC  — RX FIFO byte count (read by SDK4.0gc / M3821 ISR)
         """
         self._device_access(uc)
-        reg_offset = (address & 0x1F)  # offset within 32-byte UART block
+        sh = self._uart_shift
+        if address & ((1 << sh) - 1):
+            return                     # (not a register's first byte)
+        reg_offset = (address >> sh) & 0x1F    # register within the 32-register UART block
         off = address & 0xFFFFFF
         if reg_offset == 5:  # ULSR — Line Status Register
             lsr = 0x60  # synchronous TX has empty holding and shift registers
@@ -2374,25 +2410,18 @@ class AliMipsSimulator:
             else:
                 self.ge.run_list(words_view.tolist(), regs_arr.tolist())
 
-    def capture_screen(self, path=None, screen=(1280, 720), include_video=False):
-        """What the TV would show of the OSD: the enabled GMA display layers
+    def capture_screen(self, path=None, screen=None, include_video=False):
+        """What the TV would show of the OSD, as the platform composes it
+        (platforms.py): on ALi chips the enabled GMA display layers
         (registers 0xB8006300 / 0xB8006304: enable, first region head in RAM)
         composited over black (or over the last decoded video frame when
-        include_video=True; see gma_capture.py and video_m36.py), drawn into
-        RAM by the GE model.  Returns an RGB uint8 array (height, width, 3) and
-        writes a PNG if path is given.  Needs numpy (and Pillow or zlib for the
-        PNG)."""
+        include_video=True; see gma_capture.py and video_m36.py) at `screen`
+        (default 1280x720), drawn into RAM by the GE model; on MStar chips the
+        GOP's HD output (mstar/gop.py).  Returns an RGB uint8 array (height,
+        width, 3) and writes a PNG if path is given.  Needs numpy (and Pillow
+        or zlib for the PNG)."""
         import gma_capture
-        np = _get_np()
-        ram = np.frombuffer(self.ram_buffer, dtype=np.uint8, count=self.ram_size)
-        osd = getattr(self.chip, "osd", None)          # (the M3329's OSD layers: their palettes)
-        ve = getattr(self.chip, "video_engine", None)
-        video_rgb = ve.decode_last_frame() if (include_video and ve is not None) else None
-        rgb, _ = gma_capture.capture(ram, self._mmio_view[0:0x10000], screen,
-                                     m3327_palettes=osd.palettes if osd is not None else None,
-                                     video_rgb=video_rgb,
-                                     ycbcr_bit=getattr(self.chip, "gma_ycbcr_bit", 0),
-                                     head_matrix=getattr(self.chip, "gma_head_matrix", False))
+        rgb = self.platform.capture_screen(self, screen=screen, include_video=include_video)
         if path:
             gma_capture.save_png(path, rgb)
         return rgb
@@ -2462,9 +2491,7 @@ class AliMipsSimulator:
         IR receiver.  Thread-safe: it is received at the next slice boundary
         of run(), at least IR_FRAME_GAP_S of emulation time after the previous
         frame and only while the firmware has the controller enabled."""
-        import ir_remote
-        self._irc_frames.append((ir_remote.nec_rlc(address, command, address_hi),
-                                 label or f"NEC 0x{address:02X}/0x{command:02X}"))
+        self.platform.ir_send_nec(self, address, command, label=label, address_hi=address_hi)
 
     def attach_watchdog(self, memory_clock_hz=27_000_000):
         """Model the chip's watchdog's counter (watchdog.Watchdog at
@@ -2793,6 +2820,16 @@ class AliMipsSimulator:
             return False
         offset, shift = self.doorbell_in
         return bool((self._mmio_view[offset] << shift) & self._mmio_view[self.ic_base + 0xF] & 0xC0)
+
+    def set_ext_ip(self, bits):
+        """The Cause IP bits (0x400 IP2 .. 0x4000 IP6) an interrupt controller
+        modelled in Python asserts, level-triggered (the MStar INTC: IRQ on IP2,
+        FIQ on IP3); the CPU takes them as soon as Status lets it."""
+        bits &= 0xFC00
+        if bits != self._ext_ip:
+            self._ext_ip = bits
+            if bits:
+                self._irq_soon()
 
     def _irq_soon(self):
         """A device raised an interrupt from a memory hook.  Fast mode, inside a
@@ -4033,6 +4070,8 @@ class AliMipsSimulator:
             self._timer_anchor = val
             self._count_observed = val
             self._timer_next_icount = 0
+            if self.count_eq_match and self._timer_armed and self._timer_enabled and val == self.cp0_compare:
+                self._ti = True         # (Count written equal to Compare: the comparator matches now)
             return True
         if rd == 11:
             self._write_compare(val)
@@ -4228,7 +4267,7 @@ class AliMipsSimulator:
             v |= 0x40008000             # TI + IP7
         if self._uart_ip3 or self._ic_ip3():
             v |= 0x00000800             # IP3 (ALi interrupt controller)
-        return v
+        return v | self._ext_ip
 
     def _irq_deliverable(self):
         """A timer, software or modelled device (IP3, _ic_set_line) interrupt
@@ -4239,7 +4278,7 @@ class AliMipsSimulator:
         if (s & 0x7) != 0x1:
             return False
         return bool((self._ti and s & 0x8000) or (self.cp0_cause & s & 0x300)
-                    or (s & 0x800 and self._ic_ip3()))
+                    or (s & 0x800 and self._ic_ip3()) or (self._ext_ip & s & 0xFC00))
 
     def _enter_interrupt(self, uc, epc):
         """Take an interrupt exception: EPC (ISA mode in bit 0), Cause.BD and
@@ -5483,6 +5522,12 @@ class AliMipsSimulator:
         "9000b2af8c00b1af8800b0af21b080002198a00021f0c0002188e000cc00b78f"
         "d000b58f0000f28c0000b48c0000a0ac0000e0ac0500422e2300401406000324"
         "2c00a0af2800a0af1800a427c000a58fc400a68f")
+    # Same LZMA SDK 9.x LzmaDecode() in MStar's U-Boot 1.1.6 (the Comsat TE 2040's
+    # MSD7818 "LzmaDec" command, which unpacks the eCos application: $s7 saved first).
+    _LZMA_DECODE_9C_SIG = bytes.fromhex(
+        "50ffbd27a800b7afa400b6af9800b3af9000b1af8c00b0afac00bfafa000b5af"
+        "9c00b4af9400b2af0000f28c0000b48c2188e0000500422e0000a0ac2198a000"
+        "21b88000")
     # MIPS16e build of the same LZMA SDK 4.0x LzmaDecode() in M3329 bootloaders
     # (54 halfwords / 108 bytes up to its first JAL: identical C ABI a0..a3 + sp+16..36).
     _LZMA_DECODE_M16_SIG = bytes.fromhex(
@@ -5516,6 +5561,7 @@ class AliMipsSimulator:
         data = data if isinstance(data, (bytes, bytearray)) else bytes(data)
         for sig, align, head_len in ((self._LZMA_DECODE_SIG, 4, 4), (self._LZMA_DECODE_O2_SIG, 4, 4),
                                      (self._LZMA_DECODE_9_SIG, 4, 4), (self._LZMA_DECODE_9B_SIG, 4, 4),
+                                     (self._LZMA_DECODE_9C_SIG, 4, 4),
                                      (self._LZMA_DECODE_M16_SIG, 2, 12), (self._LZMA_DECODE_9_M16_SIG, 2, 12),
                                      (self._LZMA_DECODE_9B_M16_SIG, 2, 12), (self._LZO1X_DECODE_M16_SIG, 2, 12),
                                      (self._LZMA_DEC_TOBUF_M16_SIG, 2, 12)):
@@ -5675,6 +5721,10 @@ class AliMipsSimulator:
                 sdk9 = True
             elif head12[:8] == self._LZMA_DECODE_9B_SIG[:8]:
                 sig = self._LZMA_DECODE_9B_SIG
+                rate_scale = 0.0
+                sdk9 = True
+            elif head12[:8] == self._LZMA_DECODE_9C_SIG[:8]:
+                sig = self._LZMA_DECODE_9C_SIG
                 rate_scale = 0.0
                 sdk9 = True
             elif head12 == self._LZMA_DECODE_9_M16_SIG[:12]:
@@ -5874,7 +5924,10 @@ class AliMipsSimulator:
             raw_in = self._guest_bytes(in_addr, min(in_size, 1 << 26))
             small_key = (lc, lp, pb, out_size, len(raw_in), zlib.crc32(raw_in)) if len(raw_in) <= 0x40000 and out_size <= 0x40000 else None
             small_cache = self.__dict__.setdefault("_lzma_small_cache", {}) if small_key is not None else None
-            if small_cache is not None and small_key in small_cache:
+            known = chips.base.unpacked_maincode(lc, lp, pb, dict_size, raw_in, out_size) if small_key is None else None
+            if known is not None:
+                out, consumed_len, is_eof = known, len(raw_in), False   # (the decoder stops at out_size: all input taken)
+            elif small_cache is not None and small_key in small_cache:
                 out, consumed_len, is_eof = small_cache[small_key]
             else:
                 dec = lzma.LZMADecompressor(lzma.FORMAT_RAW, filters=[{

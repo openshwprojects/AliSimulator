@@ -259,6 +259,7 @@ void mouse_yield_epd(void);             /* endpoint D to the keyboard: the mouse
 void mouse_retake_epd(void);            /* the keyboard that had endpoint D stopped: the mouse through it again */
 int mouse_moving_on_b(void);            /* moving, read through endpoint B: eth.c reads less often */
 const char *mouse_poll(void);           /* every main loop pass; a line to show, or 0 */
+void mouse_set_report_mode(int on);     /* 1: HID report protocol + descriptor wheel parser; 0: boot protocol */
 void mouse_show_status(void);
 
 /* disk.c: USB mass storage (bulk-only, SCSI), FAT file systems and NTFS (read and written) */
@@ -472,11 +473,15 @@ void ssdp_input(const u8 *src, const u8 *mac, u16 sport, const u8 *data, int len
 const char *ssdp_poll(void);            /* net_poll: announcements, answers */
 int ssdp_description(char *buf, int size);      /* http.c: /ssdp/device.xml */
 void ssdp_status(void);                 /* 'netstat' */
-/* tls.c: TLS for wget's https:// (BearSSL 0.6, ../bearssl) over one tcp.c connection at a time */
+/* tls.c: TLS for wget's and browser's https:// (BearSSL 0.6, ../bearssl) over one tcp.c connection at a time */
 void tls_stir(u32 v);                   /* eth.c: each frame as it arrives (randomness for TLS's keys) */
+void tls_set_poll(int (*fn)(void));     /* optional UI / cancel poll during handshake and reads */
 int tls_begin(int c, const char *host, int check);     /* the handshake (check: the certificate): 1, 0 (said why) */
+int tls_begin_quiet(int c, const char *host, int check, int quiet);
 int tls_write(const void *data, int n); /* all of it: n, -1 (said why) */
 int tls_read(u8 *buf, int max);         /* bytes, 0 the end, -1 (tls_why) */
+int tls_available(void);                /* decrypted bytes already buffered in BearSSL */
+int tls_last_error(void);               /* BearSSL's BR_ERR_* code (0: OK) */
 const char *tls_why(void);
 const char *tls_info(void);             /* "TLS 1.2, ECDHE_RSA_WITH_AES_128_GCM_SHA256" */
 void tls_end(void);                     /* close_notify sent (not waited for); the connection stays the caller's */
@@ -590,7 +595,8 @@ int n64_play(const char *path, u32 frames, const char *script);     /* 'n64': a 
 
 /* view.c: the picture viewer (image.c decodes JPEG, PNG, GIF, BMP) */
 #define IMAGE_WORK_PHYS  0x06900000u      /* the picture as shown, and the decoder's memory (a progressive JPEG's */
-#define IMAGE_WORK_SIZE  0x01600000u      /* coefficients: about 3 bytes a pixel) -- up to 0x07F00000 */
+#define IMAGE_WORK_SIZE  0x015E0000u      /* coefficients: about 3 bytes a pixel) -- up to 0x07EE0000 */
+#define IMAGE_STATE_PHYS 0x07EE0000u      /* image.c's shared JPEG/PNG/inflate scratch (128 KB, cached KSEG0) */
 #define VIEW_LIST_PHYS   0x07F00000u      /* the picture's directory, for the next / the one before (1 MB) */
 #define VIEW_LIST_SIZE   0x00100000u
 /* av.c (the video player, av.h): its decoder's buffers in IMAGE_WORK (0x06900000..0x07F00000: the viewer's,

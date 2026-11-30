@@ -2242,7 +2242,8 @@ int usb_hub_poll(void (*before)(void))
                     return 0;
                 }
                 int again = (up->revived >> up_port) & 1;
-                before();
+                if (before)
+                    before();
                 uprintf("[usb] hub %u (%04x:%04x, on hub %u port %u) has stopped answering%s: forgotten with what "
                         "was behind it, its port %s\n", h->address, h->vid, h->pid, up->address, up_port,
                         again ? " again" : "", again ? "switched off -- replug it" : "reset");
@@ -2269,7 +2270,8 @@ int usb_hub_poll(void (*before)(void))
         if (++silent < 3)
             return 0;
         silent = 0;                     /* the hub was reset behind the demo's back */
-        before();
+        if (before)
+            before();
         uprintf("[usb] hub %u does not answer (%s): setting the bus up again\n", h->address, usb_error_text());
         usb_enumerate_quiet();
         return 1;
@@ -2289,7 +2291,8 @@ int usb_hub_poll(void (*before)(void))
     }
     struct device *d = device_on(h->address, port);
     if (d && (!(status & 1) || (change & 1))) {         /* unplugged (or unplugged and something plugged in) */
-        before();
+        if (before)
+            before();
         uprintf("[usb] hub %u port %u: device removed (%04x:%04x%s%s)\n", h->address, port, d->vid, d->pid,
                 d->product[0] ? " " : "", d->product);
         forget(d);
@@ -2303,7 +2306,7 @@ int usb_hub_poll(void (*before)(void))
             uprintf("[usb] %s\n", text);
     }
     if ((status & 1) && !d && !(h->ignore & (1u << port))) {
-        if (!said)
+        if (!said && before)
             before();
         uprintf("[usb] hub %u port %u: device connected\n", h->address, port);
         delay_ms(100);                                  /* its contacts settle */

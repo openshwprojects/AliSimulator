@@ -29,8 +29,12 @@ static void rx_store(u8 c)
 
 void uart_rx_poll(void)
 {
-    while (UART[5] & 1u)
-        rx_store(UART[0]);
+    u8 lsr;
+    while ((lsr = UART[5]) & 1u) {
+        u8 c = UART[0];
+        if (!(lsr & 0x1cu))             /* drop break / framing / parity noise when UART is unplugged */
+            rx_store(c);
+    }
 }
 
 /* what a telnet client types (net.c) waits here: uart_getc hands it out after
@@ -82,8 +86,11 @@ void uart_putc(char c)
     }
     u8 lsr;
     while (!((lsr = UART[5]) & 0x20u))
-        if (lsr & 1u)
-            rx_store(UART[0]);
+        if (lsr & 1u) {
+            u8 rc = UART[0];
+            if (!(lsr & 0x1cu))
+                rx_store(rc);
+        }
     UART[0] = (u8)c;
     console_putc(c);                    /* the TV's console shows the same */
     telnet_putc(c);                     /* and a telnet client (net.c) */

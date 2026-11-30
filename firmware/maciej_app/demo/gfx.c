@@ -165,26 +165,33 @@ static int clip(int *x, int *y, int *w, int *h)
     return *w > 0 && *h > 0;
 }
 
-/* ---- the mouse pointer: an arrow over the picture ---- */
-#define CUR_W 11
+/* ---- the mouse pointer: an arrow (or pointing hand on clickable items) over the picture ---- */
+#define CUR_W 12
 #define CUR_H 17
 static const char *const arrow[CUR_H] = {
-    "X..........", "XX.........", "XWX........", "XWWX.......", "XWWWX......", "XWWWWX.....",
-    "XWWWWWX....", "XWWWWWWX...", "XWWWWWWWX..", "XWWWWWWWWX.", "XWWWWWXXXXX", "XWWXWWX....",
-    "XWX.XWWX...", "XX..XWWX...", "X....XWWX..", ".....XWWX..", "......XX...",
+    "X...........", "XX..........", "XWX.........", "XWWX........", "XWWWX.......", "XWWWWX......",
+    "XWWWWWX.....", "XWWWWWWX....", "XWWWWWWWX...", "XWWWWWWWWX..", "XWWWWWXXXXX.", "XWWXWWX.....",
+    "XWX.XWWX....", "XX..XWWX....", "X....XWWX...", ".....XWWX...", "......XX....",
+};
+static const char *const hand[CUR_H] = {
+    "...XX.......", "..XWWX......", "..XWWX......", "..XWWX......", "..XWWXXX....", "..XWWXWWXX..",
+    "XXXWWXWWXWX.", "XWWWWWXWWXWX", "XWWWWWWWWWWX", ".XWWWWWWWWWX", ".XWWWWWWWWWX", "..XWWWWWWWWX",
+    "..XWWWWWWWWX", "...XWWWWWWX.", "...XWWWWWWX.", "....XXXXXX..", "............",
 };
 static u16 under[CUR_W * CUR_H];        /* what the pointer covers */
-static int cur_x, cur_y, cur_drawn, cur_wanted;
+static int cur_x, cur_y, cur_drawn, cur_wanted, cur_hand;
+static int drawn_x, drawn_y, drawn_hand;
 
 static void cursor_erase(void)
 {
     if (!cur_drawn)
         return;
+    const char *const *shape = drawn_hand ? hand : arrow;
     volatile u16 *p = shown();
     for (int r = 0; r < CUR_H; r++)
         for (int c = 0; c < CUR_W; c++) {
-            int px = cur_x + c, py = cur_y + r;
-            if (arrow[r][c] != '.' && px < SCREEN_W && py < SCREEN_H)
+            int px = drawn_x + c, py = drawn_y + r;
+            if (shape[r][c] != '.' && px >= 0 && px < SCREEN_W && py >= 0 && py < SCREEN_H)
                 p[py * PITCH_PX + px] = under[r * CUR_W + c];
         }
     cur_drawn = 0;
@@ -192,15 +199,20 @@ static void cursor_erase(void)
 
 static void cursor_draw(void)
 {
+    const char *const *shape = cur_hand ? hand : arrow;
+    int ox = cur_x - (cur_hand ? 4 : 0), oy = cur_y;
     volatile u16 *p = shown();
     for (int r = 0; r < CUR_H; r++)
         for (int c = 0; c < CUR_W; c++) {
-            int px = cur_x + c, py = cur_y + r;
-            if (arrow[r][c] == '.' || px >= SCREEN_W || py >= SCREEN_H)
+            int px = ox + c, py = oy + r;
+            if (shape[r][c] == '.' || px < 0 || px >= SCREEN_W || py < 0 || py >= SCREEN_H)
                 continue;
             under[r * CUR_W + c] = p[py * PITCH_PX + px];
-            p[py * PITCH_PX + px] = arrow[r][c] == 'X' ? RGB(0, 0, 0) : RGB(255, 255, 255);
+            p[py * PITCH_PX + px] = shape[r][c] == 'X' ? RGB(0, 0, 0) : RGB(255, 255, 255);
         }
+    drawn_x = ox;
+    drawn_y = oy;
+    drawn_hand = cur_hand;
     cur_drawn = 1;
 }
 
@@ -208,8 +220,20 @@ static void cursor_draw(void)
    it is over that place of the picture on the TV (the main loop draws it again) */
 static void cursor_clear_of(int x, int y, int w, int h)
 {
-    if (cur_drawn && fb == shown() && x < cur_x + CUR_W && cur_x < x + w && y < cur_y + CUR_H && cur_y < y + h)
+    if (cur_drawn && fb == shown() && x < drawn_x + CUR_W && drawn_x < x + w && y < drawn_y + CUR_H && drawn_y < y + h)
         cursor_erase();
+}
+
+void gfx_cursor_hand(int is_hand);
+void gfx_cursor_hand(int is_hand)
+{
+    is_hand = is_hand ? 1 : 0;
+    if (is_hand == cur_hand)
+        return;
+    cursor_erase();
+    cur_hand = is_hand;
+    if (cur_wanted)
+        cursor_draw();
 }
 
 /* the pointer at (x, y) -- its tip -- shown (on) or not */

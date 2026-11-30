@@ -366,9 +366,11 @@ class TvGui:
     def _to_ppm(self, rgb):
         if rgb.shape[:2] == (720, 1280):
             return self._ppm_header + rgb.view("V3").ravel()[self._flat_idx].tobytes()
-        scaled = np.ascontiguousarray(rgb[self.rows][:, self.cols])
-        h, w = scaled.shape[:2]
-        return b"P6 %d %d 255\n" % (w, h) + scaled.tobytes()
+        # another output size (the MStar GOP's 1920x1080): scaled to the window
+        fh, fw = rgb.shape[:2]
+        rows = (np.arange(self._h) * fh // self._h).astype(int)
+        cols = (np.arange(self._w) * fw // self._w).astype(int)
+        return self._ppm_header + np.ascontiguousarray(rgb[rows][:, cols]).tobytes()
 
     def _show(self, data):
         ppm = data if isinstance(data, (bytes, bytearray)) else self._to_ppm(data)
@@ -496,8 +498,7 @@ class TvGui:
 
         t0 = time.time()
         shown_ops, shown_at, last_ops, note, app = -1, 0.0, 0, "", False
-        chip_id = int.from_bytes(sim._mmio_view[2:4], "little")
-        chip_tag = f"{sim.chip.name} (0x{chip_id:04X})"
+        chip_tag = sim.chip.label()
         while not self.stop and not self._reload_requested:
             w0, v0 = time.time(), sim._vtime()
             try:
@@ -562,7 +563,7 @@ class TvGui:
             last_ops = sim.ge_ops
             app = app or "Application version" in "".join(uart[-400:]) or sim.ge_ops > 0
             phase = "application running" if app else "booting"
-            queued = len(sim._irc_frames)
+            queued = sim.platform.ir_queued(sim)
             ir_sel = self.ir_var.get()
             ir_used = sim.ir_coding if ir_sel == "Auto" else ir_sel
             tinfo = sim.tuner_info()

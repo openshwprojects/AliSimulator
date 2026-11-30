@@ -202,11 +202,10 @@ class MIPSSimulatorGUI:
             self.sim.mu.hook_add(UC_HOOK_CODE, self.hook_printf, begin=0xAFC00494, end=0xAFC00494)
             
             self._prev_regs.clear()
-            chip_id = int.from_bytes(self.sim._mmio_view[2:4], "little")
-            self.root.title(f"MIPS Simulator - {os.path.basename(self.BINARY_FILE)} [{self.sim.chip.name} 0x{chip_id:04X}]")
+            self.root.title(f"MIPS Simulator - {os.path.basename(self.BINARY_FILE)} [{self.sim.chip.label()}]")
             # Initialize GUI displays
             self.update_ui_safe()
-            self.log(f"Initialized {self.BINARY_FILE} as {self.sim.chip.name} (chip ID 0x{chip_id:04X}, ir:{self.sim.ir_coding})")
+            self.log(f"Initialized {self.BINARY_FILE} as {self.sim.chip.label()} (ir:{self.sim.ir_coding})")
             
         except Exception as e:
             messagebox.showerror("Error", f"Failed to initialize simulator: {e}")
@@ -420,10 +419,9 @@ class MIPSSimulatorGUI:
         if not self.sim: return
         try:
             pc = self.sim.mu.reg_read(UC_MIPS_REG_PC)
-            chip_id = int.from_bytes(self.sim._mmio_view[2:4], "little")
             mode = "FAST" if self.fast_mode_var.get() else "EXACT"
             status = (f"PC: 0x{pc:08X} | Insns: {self.sim.instruction_count:,} | "
-                      f"Chip: {self.sim.chip.name} (0x{chip_id:04X}) | GE: {self.sim.ge_ops} | [{mode}]")
+                      f"Chip: {self.sim.chip.label()} | GE: {self.sim.ge_ops} | [{mode}]")
             if self.is_running: status += " | [RUNNING]"
             elif self.paused: status += " | [PAUSED]"
             else: status += " | [STOPPED]"

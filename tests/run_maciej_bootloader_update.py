@@ -45,10 +45,18 @@ class SimulatorTransport:
         self.sent_bytes = 0
         self.wall_timeout = wall_timeout
         self.sim.setUartHandler(self._receive)
+        # The box's bytes in bulk on the C++ engine (its transmit log, the same
+        # emulated time per byte): this transport only looks at them between runs.
+        self.sim.uart_tx_native = True
+        self.sim.uart_bulk_callback = self._receive_bulk
         self.sim.loadFile(str(image))
 
     def _receive(self, chars):
         data = chars.encode("latin-1")
+        self.pending.extend(data)
+        self.received.extend(data)
+
+    def _receive_bulk(self, data):
         self.pending.extend(data)
         self.received.extend(data)
 

@@ -40,6 +40,10 @@ enum : int {
   HOOK_MEM_READ_UNMAPPED = 16, HOOK_MEM_WRITE_UNMAPPED = 32, HOOK_MEM_FETCH_UNMAPPED = 64,
   HOOK_MEM_READ_PROT = 128, HOOK_MEM_WRITE_PROT = 256, HOOK_MEM_FETCH_PROT = 512,
   HOOK_MEM_READ = 1024, HOOK_MEM_WRITE = 2048, HOOK_MEM_FETCH = 4096,
+  // (the core's own, not Unicorn's) an idle loop's head: no callback; the time moves
+  // on to the next event when the instruction there runs with interrupts enabled --
+  // an RTOS idle thread the `b .` / WAIT idle skip cannot see (it counts its passes)
+  HOOK_IDLE = 1 << 28,
 };
 enum : int {
   MEM_READ = 16, MEM_WRITE = 17, MEM_FETCH = 18, MEM_READ_UNMAPPED = 19, MEM_WRITE_UNMAPPED = 20,
@@ -267,6 +271,9 @@ class Core {
   uint64_t count_icount = 0;
   uint64_t cnum = 2, cden = 1;
   bool ti = false, timer_armed = false, timer_enabled = true;
+  // a Count write that makes Count equal Compare matches at once (as the MIPS comparator
+  // and QEMU do; off: the next match is a full wrap later, which the ALi tests were timed with)
+  bool count_eq_match = false;
   uint32_t timer_anchor = 0;
   bool count_observed_valid = false;
   uint32_t count_observed = 0;
@@ -276,6 +283,9 @@ class Core {
 
   // interrupts
   uint64_t ic_lines_ = 0, ic_lines_hi_ = 0;
+  // Cause IP bits (0x400 IP2 .. 0x4000 IP6) a host device model asserts directly, level
+  // triggered: an interrupt controller modelled on the host side (the MStar INTC) drives them
+  uint32_t ext_ip_ = 0;
   uint32_t ic_status_off_ = 0x30, ic_enable_off_ = 0x38, ic_base_ = 0x30;
   int32_t doorbell_off_ = -1, doorbell_shift_ = 0;
   bool uart_ip3 = false;
@@ -397,15 +407,30 @@ class Core {
   UartTxCb utx_cb_ = nullptr;
   void *utx_user_ = nullptr;
   void flush_utx();
+  // A write FIFO register (ali_byte_log: the MStar ISP's WDATA, the flash bytes of an
+  // environment save): its stores land and their low bytes go to the host like the
+  // UART's, in bulk -- the host model only consumes them, nothing reads them back.
+  enum { BLOG_MAX = 65536 };
+  uint8_t blog_[BLOG_MAX];
+  uint32_t blog_n_ = 0;
+  uint32_t blog_off_ = 0xFFFFFFFFu;
+  UartTxCb blog_cb_ = nullptr;
+  void *blog_user_ = nullptr;
+  void flush_blog();
   ALI_INLINE void host_sync() {
     if (ALI_UNLIKELY(gpio_n_ != 0)) flush_gpio();
     if (ALI_UNLIKELY(utx_n_ != 0)) flush_utx();
+    if (ALI_UNLIKELY(blog_n_ != 0)) flush_blog();
   }
   // Before a device callback: as host_sync, but a handler that drains the GPIO log
   // itself (gpio_dev_drains_) gets that log with the call, the UART bytes before it.
   ALI_INLINE void host_sync_dev() {
-    if (!gpio_dev_drains_) host_sync();
-    else if (ALI_UNLIKELY(utx_n_ != 0)) flush_utx();
+    if (!gpio_dev_drains_) {
+      host_sync();
+      return;
+    }
+    if (ALI_UNLIKELY(utx_n_ != 0)) flush_utx();
+    if (ALI_UNLIKELY(blog_n_ != 0)) flush_blog();
   }
   // Which logged GPIO stores the host wants (ali_gpio_watch): with gpio_filter_ on,
   // a bank's store is logged only when it changes a pin some host decoder watches

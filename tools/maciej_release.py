@@ -39,6 +39,11 @@ COMMANDS = {
         "wget": "[-O n:path] [--no-check-certificate] <http(s)://url>: a page over the network link (TCP, "
                 "HTTP/1.0; https:// over TLS 1.2 with BearSSL, the certificate checked against Mozilla's roots and "
                 "the NTP clock; redirections followed): on the console, or saved to a disk",
+        "browser": "[options] [url | path | search]: interactive 1280x720 web browser on the TV (HTTP/1.1 + HTTPS "
+                   "TLS 1.2 with BearSSL + optional --proxy TLS 1.3 gateway, HTML5, CSS3 flexbox/tables/variables, "
+                   "Polish/Latin typography, inline images, ES6 JavaScript + DOM events + fetch + 2D Canvas, Reader "
+                   "Mode, bookmarks, DevTools JS console; driven by USB mouse, USB keyboard, UART/Telnet or IR remote)",
+        "www": "the same as browser",
         "ntp": "[server]: the clock set over the network (pool.ntp.org; also by itself after DHCP)",
         "date": "the date and time: UTC and Polish (CET / CEST)",
         "netstat": "TCP: the ports listened on (21 FTP server, 23 telnet console, 80 web page, 445 SMB file server "
