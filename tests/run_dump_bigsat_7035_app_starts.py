@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import numpy as np
 
-import gma_capture
+from ali import gma_capture
 from front_panel import make_panel
 from simulator import AliMipsSimulator, flash_size_for
 

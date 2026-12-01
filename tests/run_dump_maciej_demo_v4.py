@@ -15,7 +15,7 @@ TV picture (the OSD layer, captured and checked pixel by pixel), the front
 panel's digits, the decoded remote codes with their button names, the USB
 port's state and the controller's set-up (the PHY's as the box's firmware
 writes it), the watchdog (running in reset mode, fed, never overflowing:
-src/watchdog.py's counter model), the
+src/ali/watchdog.py's counter model), the
 experimental display set-up (the Opticum's table, ending with the HDMI
 transmitter's start), the restart through the original bootloader and the UART
 updater's boot capture from the running demo (the same image on the Comsat TE
@@ -51,7 +51,7 @@ from maciej_uart import BootloaderClient, FLASH_SIZE, MAIN_OFFSET, validate_main
 from run_maciej_bootloader_update import APP_BANNER, SimulatorTransport  # noqa: E402
 from front_panel import make_panel                                  # noqa: E402
 from tm1650_decoder import TM1650Decoder                             # noqa: E402
-from usb_host import VirtualHub, VirtualKeyboard, VirtualModem, VirtualMouse, VirtualStick   # noqa: E402
+from ali.usb_host import VirtualHub, VirtualKeyboard, VirtualModem, VirtualMouse, VirtualStick   # noqa: E402
 import report_artifacts                                              # noqa: E402
 
 BIN = ROOT / "firmware/maciej_app/bin"
@@ -219,7 +219,7 @@ class Box:
     def screen(self, name, caption):
         rgb = self.sim.capture_screen()
         path = report_artifacts.path(name)
-        import gma_capture
+        from ali import gma_capture
         gma_capture.save_png(path, rgb)
         report_artifacts.image(path, caption, panel=self.panel.digits, panel_text=self.panel.get_display_text())
         return rgb.astype(int)

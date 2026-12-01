@@ -4,7 +4,7 @@ the original application's own key table (dumps/dump_maciej.bin).
 
 The application maps a received NEC code to a key by its 16-bit table code,
 ((code >> 16) & 0xFF) << 8 | (code & 0xFF) of the 32 bits as its decoder
-shifts them in (src/ir_remote.py: "nec" coding).  Its virtual key numbers are
+shifts them in (src/ali/ir_remote.py: "nec" coding).  Its virtual key numbers are
 the SDK's shifted by two from POWER on (Libcore 8.x; ir_remote.VKEY_FALLBACKS
 lists the shifted values first).  Codes that two keys share get both names.
 
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import ir_remote          # noqa: E402
+from ali import ir_remote          # noqa: E402
 import maciej_image       # noqa: E402
 
 

@@ -1,5 +1,5 @@
 // AliSimulator C++ graphics & GMA rendering kernels (GE_M36F, GE_M3602, GMA capture).
-// Bit-for-bit faithful to src/ge_m36f.py, src/ge_m3602.py, src/gma_capture.py, and
+// Bit-for-bit faithful to src/ali/ge_m36f.py, src/ali/ge_m3602.py, src/ali/gma_capture.py, and
 // tests/screen_regression.py. Any unsupported feature or out-of-bounds edge case
 // returns a fallback status so the Python model records the exact same diagnostics.
 #pragma once
@@ -1422,7 +1422,7 @@ static uint32_t ge_m36f_run_list_cpp(uint8_t *ram, uint32_t ram_size, uint32_t p
 }
 
 // ------------------------------------------------------------------
-// GE_M3602 C++ acceleration (src/ge_m3602.py)
+// GE_M3602 C++ acceleration (src/ali/ge_m3602.py)
 // ------------------------------------------------------------------
 static inline int ge_m3602_bpp(uint32_t fmt) {
   switch (fmt) {

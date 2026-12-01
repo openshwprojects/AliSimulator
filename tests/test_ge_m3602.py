@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The M3602's graphics engine (ge_m3602.py) and display layers
+The M3602's graphics engine (ali/ge_m3602.py) and display layers
 (gma_capture.m3602_layers), without firmware: commands laid out the way the
 SDK's ge_hal_blt builds them are started through the engine's registers --
 a fill and a copy in CLUT8, a scaled copy of a CLUT8 bitmap through its
@@ -14,8 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import numpy as np
 
-import gma_capture
-from ge_m3602 import GeM3602
+from ali import gma_capture
+from ali.ge_m3602 import GeM3602
 
 failures = 0
 

@@ -166,7 +166,7 @@ static void copy_words(u32 *to, const volatile u32 *from, u32 n)
 }
 
 /* ------------------------------------------------------------------ */
-/* SCB: the hardware I2C master (i2c_scb.py in the emulator)          */
+/* SCB: the hardware I2C master (ali/i2c_scb.py in the emulator)          */
 /* ------------------------------------------------------------------ */
 
 /* dump.bin's driver (0x801B0A0C..0x801B11BC) as it runs on the S3811:

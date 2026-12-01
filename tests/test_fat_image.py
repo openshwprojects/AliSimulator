@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 import fat_image                                          # noqa: E402
 from fat_image import Volume                              # noqa: E402
-from usb_host import HALTED, VirtualStick                 # noqa: E402
+from ali.usb_host import HALTED, VirtualStick                 # noqa: E402
 
 failures = []
 

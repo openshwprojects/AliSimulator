@@ -13,10 +13,16 @@ way the guest's loads and stores reach it:
   * the GOP: its sub-bank selector, a window, the capture of the output;
   * the interrupt controller and the IR receiver: a remote frame with the
     customer code decoded into the FIFO, FIQ 27 raising the CPU's IP3 while
-    unmasked and pending, the pop; another remote's frame ignored;
+    unmasked and pending, the pop; another remote's frame ignored; the
+    remote's commands taken from the application's key table in RAM (the
+    TE 2040's and the WIWA remote);
+  * the SAR pins as GPIO: input pins read high (released buttons);
   * the audio DSPs' command / acknowledge mailbox and self-clearing IDMA bits;
   * the MStar detection, and (C++ engine) a Count write equal to Compare
-    matching at once and the eCos idle loop's head being found and skipped.
+    matching at once and the eCos idle loop's head being found and skipped;
+    the WIWA builds' shorter idle loop found too;
+  * MStar USB upgrade files: the flash their spi_wrc lines write, loaded by
+    loadFile as that flash.
 """
 import os
 import struct
@@ -205,6 +211,32 @@ irr.service()
 check(irr.ignored == 1 and not irr.fifo, "IR: a frame with another customer code is not decoded")
 check(r16(sim, ir_mod.STATUS) & 0x0200, "IR: the FIFO reads empty")
 sim._advance_time(1.0)
+# the remote's keys come from the application's key table in RAM ({u16 command,
+# u16 key code}; MSD7818.find_key_table): the TE 2040's remote, then the WIWA one
+TE_KEYS = {0x0B: 0x02, 0x0C: 0x18, 0x0D: 0x04, 0x0E: 0xFF, 0x0F: 0x1D, 0x10: 0x0A, 0x11: 0x07, 0x12: 0x06,
+           0x13: 0x05, **{0x14 + d: c for d, c in enumerate((0x0E, 0x17, 0x16, 0x15, 0x14, 0x13, 0x12, 0x11, 0x10, 0x0F))}}
+WIWA_KEYS = {**TE_KEYS, 0x0B: 0x16, 0x0C: 0x41, 0x0D: 0x54, 0x0F: 0x55, 0x10: 0x1A, 0x11: 0x51, 0x12: 0x13, 0x13: 0x50}
+KEY_TABLE = 0x003B5B2C                              # (physical: where the TE 2040's own table lies)
+
+
+def put_key_table(table):
+    words = np.array([(k << 16) | c for k, c in sorted(table.items())], dtype="<u4")
+    ram[KEY_TABLE:KEY_TABLE + words.nbytes] = words.view(np.uint8)
+    sim.chip.key_table = {}                         # (read again at the next key)
+
+
+ram[:0x00800000] = 0                                # (no application in RAM: an earlier run's would hold one)
+sim.chip.key_table = {}
+try:
+    sim.press_key("MENU")
+    no_table = False
+except RuntimeError:
+    no_table = True
+check(no_table, "remote: no key table in RAM yet -> an error, no frame")
+put_key_table(WIWA_KEYS)
+check(sim.chip.remote_frame("DOWN") == (0x00, 0x1A, 0xFF) and sim.chip.remote_frame("OK") == (0x00, 0x13, 0xFF),
+      "remote: the WIWA table -> DOWN 0x1A, OK 0x13 at the customer code's address")
+put_key_table(TE_KEYS)
 sim.press_key("DOWN")
 irr.service()
 check(list(irr.fifo) == [(0x0A, False)] and not (r16(sim, ir_mod.STATUS) & 0x0200)
@@ -217,6 +249,20 @@ check(sim._ext_ip == 0x0800 and status & (1 << (intc_mod.FIQ_IR & 15)),
 w16(sim, ir_mod.POP, 0x21)
 w16(sim, reg(intc_mod.BANK, 0x6C) + 4 * (intc_mod.FIQ_IR >> 4), 1 << (intc_mod.FIQ_IR & 15))
 check(not irr.fifo and sim._ext_ip == 0, "IR / INTC: the pop empties the FIFO and the acknowledge drops IP3")
+ram[KEY_TABLE:KEY_TABLE + 0x100] = 0
+
+# ---- the GPIO pads of the front panel's buttons: released ones read high ----
+OEN, OUT, IN = (riu_offset(a) for a in (0x1423, 0x1424, 0x1425))       # the SAR pins (pads 18..21)
+sim.mu.mem_write(RIU + OEN, b"\x05")                # pins 0 and 2 inputs
+sim.mu.mem_write(RIU + OUT, b"\x0A")                # pins 1 and 3 driven high
+check(bytes(sim.mu.mem_read(RIU + IN, 1))[0] & 0x0F == 0x0F,
+      "pads: the SAR pins set as inputs read high (buttons released), the driven ones their output")
+sim.mu.mem_write(RIU + OUT, b"\x00")
+check(bytes(sim.mu.mem_read(RIU + IN, 1))[0] & 0x0F == 0x05 and (r16(sim, OUT) >> 8) & 0x0F == 0x05,
+      "pads: driven low reads low; a 16-bit read of the output / input pair sees the same")
+sim.mu.mem_write(RIU + riu_offset(0x0E1F), b"\x02")                      # PM pad 17 an input, 16 driven low
+check(bytes(sim.mu.mem_read(RIU + riu_offset(0x0E23), 1))[0] & 0x03 == 0x02,
+      "pads: PM pad 17 (an input) reads high, pad 16 (driven low) low")
 
 # ---- the audio DSPs' mailbox ----
 from mstar import audio
@@ -246,6 +292,46 @@ if sim.engine == "cpp":
     ram[0x20000:0x20000 + 4 * len(words)] = 0
 else:
     print("  (C++ engine only: the Count == Compare rule and the idle loop hook)")
+
+# the WIWA / KORR builds' idle loop: 6 instructions, the counter's reload in the delay slot
+wiwa = [0x8E0238B8, 0x24420001, 0x00402021, 0x0C000000, 0xAE0238B8, 0x8E222C64, 0x1040FFFA, 0x8E0238B8]
+ram[0x30000:0x30000 + 4 * len(wiwa)] = np.array(wiwa, dtype="<u4").view(np.uint8)
+check(MSD7818.find_idle_loop(ram, limit=0x00100000) == 0x80030004,
+      "idle loop: the 6-instruction build's head (its addiu) is found")
+ram[0x30000 + 4 * 4:0x30000 + 4 * 5] = np.array([0x08000000], dtype="<u4").view(np.uint8)   # a j in the body
+check(MSD7818.find_idle_loop(ram, limit=0x00100000) is None, "idle loop: a loop with a way out is not taken for it")
+ram[0x30000:0x30000 + 4 * len(wiwa)] = 0
+
+# ---- MStar USB upgrade files: the flash they write ----
+import tempfile
+from mstar import upgrade
+payload = te_image[:0x300000]
+text = b"spi_wrc 0x80001000 0 %x \r\nsetenv usb_upgrade 0\r\nsaveenv\r\nreset\r\n" % len(payload)
+upg = text + b"\0" * (0x1000 - len(text)) + payload
+check(upgrade.script(te_image) is None and platforms.flash_from_file(ali_image, 0x400000) is ali_image,
+      "upgrade: a flash image is no upgrade file (loaded as it is)")
+flash = platforms.flash_from_file(upg, 0x400000)
+check(len(flash) == 0x400000 and flash[:len(payload)] == payload and flash[len(payload):] == b"\xFF" * (0x400000 - len(payload)),
+      "upgrade: its spi_wrc puts the payload at flash 0, the rest erased (no cusid line, as the jTab's)")
+text = b"cusid 169b 1 1\r\nspi_wrc 0x80001000 10000 10\r\nspi_wrc 0x80001010 0 10\r\n"
+two = upgrade.flash_image(text + b"\0" * (0x1000 - len(text)) + bytes(range(32)), 0x400000)
+check(two[0x10000:0x10010] == bytes(range(16)) and two[:16] == bytes(range(16, 32)),
+      "upgrade: each spi_wrc's RAM range lands at its own flash offset")
+text = b"spi_wrc 0x80001000 0 100000\r\n"
+try:
+    upgrade.flash_image(text + b"\0" * (0x1000 - len(text)) + b"x", 0x400000)
+    beyond = False
+except ValueError:
+    beyond = True
+check(beyond, "upgrade: a payload beyond the file is an error")
+with tempfile.TemporaryDirectory() as tmp:
+    path = os.path.join(tmp, "usb_upgrade.bin")
+    with open(path, "wb") as f:
+        f.write(upg)
+    sim.loadFile(path)
+    check(sim.chip.name == "MSD7818" and bytes(sim.rom_image[:0x10]) == te_image[:0x10]
+          and bytes(sim.peek(0xB4080000, 4)) == b"\xDE\xAD\xBE\xEF" and bytes(sim.peek(0xB4300000, 4)) == b"\xFF" * 4,
+          "upgrade: loadFile takes the file as the flash it writes (MSD7818, the application at XIU 0x80000)")
 
 if failures:
     print(f"\n[FAIL] {len(failures)} check(s) failed")

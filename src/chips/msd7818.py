@@ -1,13 +1,16 @@
 """
 MStar MSD7818 "Kronus" (the K1 of MStar's Utopia sources): a MIPS 34Kf at
-552 MHz with one DDR2 memory interface (MIU0), DVB-T2 set-top boxes such as
-the Comsat TE 2040 (its board "MSD7818_T02_V1.0").  Not an ALi chip: it runs
-on the MStar platform (platforms.MSTAR -- the RIU register bus at 0x1F000000,
-the serial flash at 0x1FC00000), and its firmware is MStar's own: a boot
-block in the flash's first 64 KB (RIU register tables, the MIU / DDR start-up,
-a memory test), U-Boot 1.1.6 ("MBoot", unpacked to 0x87600000), and the eCos
-application, an LZMA image at flash offset 0x80000 (header 0xDEADBEEF; loaded
-at 0x80000180, entered at 0x80000224).
+552 MHz with one DDR2 memory interface (MIU0), in DVB-T set-top boxes such as
+the Comsat TE 2040 (its board "MSD7818_T02_V1.0"), the Wiwa / Korr ones
+("MSD7818_CL491511") and the Ferguson Ariva T55 / T65.  Not an ALi chip: it
+runs on the MStar platform (platforms.MSTAR -- the RIU register bus at
+0x1F000000, the serial flash at 0x1FC00000), and its firmware is MStar's own:
+a boot block in the flash's first 64 KB (RIU register tables, the MIU / DDR
+start-up, a memory test), U-Boot 1.1.6 ("MBoot", unpacked to 0x87600000), and
+the eCos application, an LZMA image at flash offset 0x80000 (0x90000 on the
+Korr HD128 and the Maximum T-105; header 0xDEADBEEF; loaded at 0x80000180,
+entered at 0x80000224).  The manufacturers' USB upgrade files are loaded as
+the flash they write (mstar/upgrade.py).
 
 What the boot code waits for, all modelled as ready at once (ReadyBits):
   MIU0 (bank 0x1012) register 0x00 bit 15: the DDR initialisation done
@@ -20,6 +23,11 @@ What the boot code waits for, all modelled as ready at once (ReadyBits):
   JPD (bank 0x1017) register 0x18 bit 1: the JPEG decoder's error event, so
     U-Boot gives its boot logo up at once instead of after its 3 s timeout
     (the logo is not decoded)
+Not modelled: the TSP co-processor (bank 0x1015), whose start the 2011
+applications (Overmax OV-TN06, Maximum T-105, jTab FS-815T, Elpio HD2618N)
+wait for in TSP_Init (register 0x7A bit 3 after they set bit 2; a bit that
+merely reads set makes their "Reset TSP CPU" check fail instead), and the
+USB host, on which the Manta DVBT02's U-Boot looks for an upgrade at boot.
 The audio DSPs' command / acknowledge handshake is mstar/audio.py.
 """
 import struct
@@ -49,15 +57,16 @@ def is_mstar_image(image):
     return riu >= 32 and (b"MDrv_PM" in bytes(image[:0x80000]) or b"MIU_U4" in head)
 
 
-# The Comsat's remote: NEC address 0x00 (the IR receiver's customer code 0xFF00),
-# the command byte as the application's key table (0x803B5B28: command -> its
-# key code) has it.  Named keys were each checked on the installation wizard
-# and the main menu; the digits are the ten consecutive key codes 0x14..0x1D.
-REMOTE_ADDRESS = 0x00
-REMOTE = {
-    'POWER': 0x18, 'UP': 0x02, 'DOWN': 0x0A, 'LEFT': 0x05, 'RIGHT': 0x07, 'OK': 0x06,
-    'MENU': 0x04, 'EXIT': 0x1D,
-    '0': 0x0E, '1': 0x17, '2': 0x16, '3': 0x15, '4': 0x14, '5': 0x13, '6': 0x12, '7': 0x11, '8': 0x10, '9': 0x0F,
+# The applications' key codes (MStar's KEY_* numbers; the same in every
+# Kronus build in dumps/, 22 boxes).  Each build maps its own remote's NEC
+# commands to them in a table of {u16 command, u16 key code}
+# (find_key_table) -- six remotes among those boxes: the TE 2040's sends DOWN
+# as 0x0A, the WIWA one as 0x1A, the LV6T's as 0x11.  Named keys were checked
+# on the installation wizards and the main menus; the digits are the ten
+# consecutive codes 0x14..0x1D.
+KEY_CODES = {
+    'UP': 0x0B, 'POWER': 0x0C, 'MENU': 0x0D, 'EXIT': 0x0F, 'DOWN': 0x10, 'RIGHT': 0x11, 'OK': 0x12, 'LEFT': 0x13,
+    **{str(d): 0x14 + d for d in range(10)},
 }
 
 
@@ -67,13 +76,49 @@ class MSD7818(ChipFamily):
 
     def remote_frame(self, key):
         """(address, command, address_hi) of the NEC frame for a key name of
-        REMOTE, or for a raw command byte (an int)."""
+        KEY_CODES on the box's own remote -- the command from the application's
+        key table (read from RAM the first time, so only once the application
+        runs), the address bytes the customer code it gave the IR receiver
+        -- or for a raw command byte (an int)."""
+        from mstar import ir
+        v = self.sim._mmio_view
+        address, address_hi = v[ir.CCODE], v[ir.CCODE + 1]
+        if address_hi == 0 and address == 0:
+            address_hi = None                   # (no code set yet: a standard frame, ~address)
         if isinstance(key, int):
-            return REMOTE_ADDRESS, key & 0xFF, None
+            return address, key & 0xFF, address_hi
         name = key.upper()
-        if name not in REMOTE:
-            raise KeyError(f"key {key!r} is not on the TE 2040's remote map (known: {sorted(REMOTE)})")
-        return REMOTE_ADDRESS, REMOTE[name], None
+        if name not in KEY_CODES:
+            raise KeyError(f"key {key!r} has no MStar key code (known: {sorted(KEY_CODES)})")
+        if not self.key_table:
+            import numpy as np
+            ram = np.frombuffer(self.sim.ram_buffer, dtype=np.uint8, count=self.sim.ram_size)
+            self.key_table = self.find_key_table(ram)
+            if not self.key_table:
+                raise RuntimeError("no remote key table in RAM (has the application started?)")
+        if KEY_CODES[name] not in self.key_table:
+            raise KeyError(f"key {key!r} is not in the application's key table")
+        return address, self.key_table[KEY_CODES[name]], address_hi
+
+    _KEY_SPAN = (KEY_CODES['UP'], KEY_CODES['9'])
+
+    @classmethod
+    def find_key_table(cls, ram, base=0x80000000, limit=0x00800000):
+        """The application's remote key table in RAM (a numpy uint8 view from
+        physical 0): {key code: NEC command}, from its run of {u16 command,
+        u16 key code} entries -- key codes counting up by 1 or 2, a command of
+        0xFF for a key the remote lacks -- that spans UP .. 9; {} if none."""
+        import numpy as np
+        words = ram[:limit & ~3].view('<u4').astype(np.int64)
+        key, cmd = words >> 16, words & 0xFFFF
+        step = key[1:] - key[:-1]
+        chained = (step >= 1) & (step <= 2) & (cmd[1:] <= 0xFF) & (cmd[:-1] <= 0xFF)
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], chained.astype(np.int8), [0]))))
+        lo, hi = cls._KEY_SPAN
+        for first, last in zip(edges[::2], edges[1::2]):        # entries first..last
+            if key[first] <= lo and key[last] >= hi:
+                return {int(k): int(c) for k, c in zip(key[first:last + 1], cmd[first:last + 1]) if c != 0xFF}
+        return {}
 
     @classmethod
     def matches(cls, image):
@@ -83,15 +128,21 @@ class MSD7818(ChipFamily):
         from mstar.audio import AudioDsps
         self.ready = ReadyBits(self.sim, READY)
         self.audio = AudioDsps(self.sim)
-        self.idle_head = None           # the eCos idle thread's loop, once found (find_idle_loop)
         self._idle_hook = None
+        self._forget_application()
         self.sim.slice_services.append(self._idle_service)
 
     def uninstall(self):
         super().uninstall()
+        self._forget_application()
+
+    def _forget_application(self):
+        """What was found in the running application (a new image has its own)."""
         if self._idle_hook is not None:
             self.sim.mu.hook_del(self._idle_hook)
             self._idle_hook = None
+        self.idle_head = None           # the eCos idle thread's loop, once found (find_idle_loop)
+        self.key_table = {}             # the remote's key table, once read (find_key_table)
 
     # The eCos idle thread runs whenever every task waits -- most of the time
     # once the menus are up -- and counts its passes:
@@ -100,8 +151,13 @@ class MSD7818(ChipFamily):
     # take (it stores).  Once the application runs, its loop head is marked as
     # an idle loop for the C++ core (CppUc.add_idle_head): the time moves on to
     # the next event there, one pass per event.  (The Unicorn engine has no such
-    # hook; there the loop just runs.)
-    IDLE_BACK = 0x1040FFF4              # beqz $v0, <12 instructions back>
+    # hook; there the loop just runs.)  The builds compile it differently -- the
+    # TE 2040's in 12 instructions, the WIWA / KORR builds' in 6 with the
+    # counter's reload in the branch's delay slot -- so the loop is found by
+    # its shape: a backward `beqz $v0` over at most 16 straight-line
+    # instructions (calls only) that load a word, add 1 and store it back.
+    _IDLE_MAX = 16
+    _BRANCH_OPS = frozenset((1, 2, 4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17))    # REGIMM, j, beq ... bgtzl
 
     @classmethod
     def find_idle_loop(cls, ram, base=0x80000000, limit=0x01000000):
@@ -109,15 +165,23 @@ class MSD7818(ChipFamily):
         as a kseg0 address, or None."""
         import numpy as np
         words = ram[:limit & ~3].view('<u4')
-        for i in np.flatnonzero(words == cls.IDLE_BACK):
-            h = int(i) - 11                         # the head: 12 instructions before the delay slot
-            if h < 0:
+        for i in np.flatnonzero((words >> 16) == 0x1040):           # beqz $v0, ...
+            i = int(i)
+            back = int(words[i]) & 0xFFFF
+            head = i + 1 + back - 0x10000                           # (its target, when it points back)
+            if not (back & 0x8000 and 4 <= i - head <= cls._IDLE_MAX and head > 0):
                 continue
-            lui, inc = int(words[h]), int(words[h + 3])
-            r = (inc >> 16) & 31
-            if (lui >> 26) == 0x0F and inc == (0x24000001 | (r << 21) | (r << 16)) and \
-                    (int(words[h + 2]) >> 26) == 0x23 and (int(words[h + 4]) >> 26) == 0x2B:
-                return base + 4 * h
+            body = [int(w) for w in words[head:i + 2]]              # (the delay slot too)
+            if not any(w >> 26 == 3 for w in body) or any(w >> 26 in cls._BRANCH_OPS for w in body[:-2]):
+                continue                                            # (a call, and no way out but the beqz)
+            for w in body:
+                r = (w >> 16) & 31
+                if w & 0xFC00FFFF == 0x24000001 and (w >> 21) & 31 == r:           # addiu r, r, 1
+                    stores = {x & 0xFFFF for x in body if x >> 26 == 0x2B and (x >> 16) & 31 == r}
+                    loads = {x & 0xFFFF for x in body + [int(words[head - 1])]
+                             if x >> 26 == 0x23 and (x >> 16) & 31 == r}
+                    if stores & loads:                              # the same word: the pass counter
+                        return base + 4 * head
         return None
 
     def _idle_service(self):
@@ -147,13 +211,17 @@ class MSD7818(ChipFamily):
         return [(0x875F0000, 0x00200000)]
 
     def start(self):
+        self._forget_application()      # (loadFile of another MSD7818 image keeps this chip object)
         self.sim.mu.reg_write(UC_MIPS_REG_PC, self.platform.reset_pc)
 
     @staticmethod
     def app_header(image):
-        """The eCos application's header at flash offset 0x80000: (load address,
-        entry, compressed offset, compressed size) or None."""
-        if len(image) < 0x80020 or bytes(image[0x80000:0x80004]) != b"\xDE\xAD\xBE\xEF":
-            return None
-        size, load, entry, offset = struct.unpack_from(">IIII", image, 0x80004)
-        return load, entry, offset, size
+        """The eCos application's header (DEADBEEF), on a 64 KB boundary from
+        flash offset 0x80000 (the TE 2040's and the WIWA boxes'; 0x90000 on the
+        KORR HD128): (load address, entry, compressed offset, compressed size)
+        or None."""
+        for at in range(0x80000, min(len(image), 0x200000), 0x10000):
+            if bytes(image[at:at + 4]) == b"\xDE\xAD\xBE\xEF":
+                size, load, entry, offset = struct.unpack_from(">IIII", image, at + 4)
+                return load, entry, offset, size
+        return None

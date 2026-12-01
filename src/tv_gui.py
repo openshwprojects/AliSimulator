@@ -41,7 +41,7 @@ key event, the firmware repeats a key for every poll it is held).
 
 The keys go through the emulated M6303 IR receiver as NEC frames: the
 firmware's own interrupt handler, NEC decoder and key table turn them into
-UI key messages (see ir_remote.py and AliMipsSimulator.press_key).  The
+UI key messages (see ali/ir_remote.py and AliMipsSimulator.press_key).  The
 remote works once the application is up (dump_maciej: the first screen is
 drawn about 3 minutes after the start).
 
@@ -71,7 +71,7 @@ import numpy as np
 
 import chips
 import dump_catalog
-import ir_remote
+from ali import ir_remote
 from front_panel import SEG_POLYS, make_panel
 from simulator import DUMPS_DIR, AliMipsSimulator, flash_size_for, resolve_dump
 import usb_stick_ui

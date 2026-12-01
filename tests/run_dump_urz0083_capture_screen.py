@@ -5,7 +5,7 @@ its board reads, 0x3603 (its sidecar's device.chipId; the bootloader then
 reads the flash with the quad I/O read 0xEB), into its application, which
 first decodes its boot logo from the flash: the MPEG decoder programs the
 video engine, which finishes each picture at once, and waits until the video
-output's field interrupts have had the first picture shown (video_m36.py).
+output's field interrupts have had the first picture shown (ali/video_m36.py).
 Some 85 M instructions in -- after a byte-by-byte scan of a flash area -- it
 draws its first-install wizard in Polish ("Welcome": Region Poland, Język
 polski, Typ 1080i_25, Wymiary 4:3LB, Tak), which is compared with

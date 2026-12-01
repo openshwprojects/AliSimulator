@@ -1,5 +1,5 @@
 """
-Tuner chip models for the hardware I2C masters (i2c_scb.py): what a
+Tuner chip models for the hardware I2C masters (ali/i2c_scb.py): what a
 firmware's tuner driver sees of a real tuner that takes its settings and
 locks.  Which chip a box has, and at which 7-bit address, is its dump
 sidecar's device.tunerModel (dump_catalog.py); sim.attach_tuner() puts that
@@ -38,7 +38,7 @@ chip to from those registers (None before the first tune):
 """
 import collections
 
-from ir_remote import bitrev8
+from ali.ir_remote import bitrev8
 
 
 class MaxLinear:

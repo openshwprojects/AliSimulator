@@ -1,0 +1,43 @@
+{
+  "file": "usb_upgrade_app.bin",
+  "device": {
+    "brand": "Manta",
+    "model": "DVBT02",
+    "type": "DVB-T HD receiver",
+    "board": null,
+    "soc": "MStar MSD7818 \"Kronus\" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board \"MSTAR KRNOUS\"; not an ALi chip)",
+    "family": "MSD7818 (MStar platform)",
+    "demod": "the chip's own DVB-T demodulator (not modelled)",
+    "tuner": null,
+    "flash": "4 MB SPI",
+    "panel": null,
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "update",
+    "version": "manta_dvbt02 (application built Oct 26 2011, U-Boot 1.1.6 of Aug 16 2011)",
+    "date": "2011-10-26",
+    "size": 3076888,
+    "sha1": "742af0b689f57d7e98d48ea317c3acd037370e2f",
+    "layout": "an MStar USB upgrade file: a U-Boot script (`cusid 169b 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x2EE314 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x26E2F5 bytes, 7188980 unpacked, loaded at 0x80000180, entered at 0x80000224)"
+  },
+  "source": {
+    "url": "https://www.gutek.com.pl/pobierz/softy/manta_dvbt02.rar",
+    "site": "gutek.com.pl",
+    "author": "Manta, mirrored by Gutek",
+    "date": "2026-11-30",
+    "login": false,
+    "note": "Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive manta_dvbt02.rar; downloaded on 2026-11-30"
+  },
+  "simulator": {
+    "boots": true,
+    "application": false,
+    "display": false,
+    "panelText": null,
+    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot runs (its boot logo's JPEG handed to the JPEG decoder, \"GFX init\") and stops at \"Check USB port[0]:\": it looks for an upgrade on a USB stick at every boot, and the MStar USB host is not modelled, so it waits for good; the application is never started."
+  },
+  "desc": [
+    "Manta DVBT02: a DVB-T receiver on MStar's MSD7818 (\"Kronus\"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.",
+    "Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 0x16, LEFT 0x1B, RIGHT 0x5A, OK 0x1A, MENU 0x05, EXIT 0x45, POWER 0x59."
+  ]
+}

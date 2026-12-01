@@ -261,7 +261,10 @@ DUMPS = [("dump_maciej.bin", "dump_maciej.bin"), ("dump.bin", "dump.bin"),
          ("HD506", "Opticum HD 506"),
          ("opticum_hd506", "Opticum HD 506"),
          ("ali_sdk.bin", "ali_sdk.bin"),
-         ("te2040", "Comsat TE 2040 (MStar)")]
+         ("te2040", "Comsat TE 2040 (MStar)"),
+         ("WIWA HD90", "Wiwa HD90 (MStar)"), ("WIWA HD80/", "Wiwa HD80 NEW! (MStar)"),
+         ("WIWA HD100", "Wiwa HD100 NEW! (MStar)"), ("KORR HD128", "Korr HD128 (MStar)"),
+         ("LV6T BOXHD", "Not Only TV LV6T BOXHD V2 (MStar)"), ("FERGUSON ARIVA T65/", "Ferguson Ariva T65 (MStar)")]
 SLOW_TESTS = ("run_dump_maciej_to_main_app.py", "run_dump_maciej_capture_screen.py",
               "run_dump_maciej_custom_app.py", "run_dump_maciej_uart_bundle.py",
               "run_dump_maciej_app_restart.py", "run_flash_survey_sample.py",

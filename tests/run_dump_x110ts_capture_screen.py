@@ -3,7 +3,7 @@ Screen regression for the Opticum X110TS / X110TSE official update 1.4.0C
 PVR (slow, about 4 minutes): an M3606 twin-tuner satellite PVR, whose SEE
 co-processor's program runs on the second core (chips/see.py) and draws
 the OSD the application asks for -- through the same M36F GMA layers as the
-M3801's (gma_capture.py).  The application shows the banner of its first
+M3801's (ali/gma_capture.py).  The application shows the banner of its first
 channel ("TVP 1 (13.0E Hotbird13)") and then, with no signal, a red "No
 Signal!" box; that screen is captured and compared with x110ts_screen.png.
 Its chip, a C3603, reads a product with the DVB-S2 demodulator and has its

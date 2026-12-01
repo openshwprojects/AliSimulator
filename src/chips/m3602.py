@@ -27,8 +27,8 @@ first word: the RAM shows up again above its size here, as on a controller
 that ignores the upper address bits.  It knows its 4 MB flash only by the
 electronic ID of the 0xAB read (simulator._spi_command_response); with that
 answered it starts its application, which draws with the M3602's own
-graphics engine at 0xB800C000 (ge_m3602.py) and drives an HD and an SD video
-output (video_m36.py) -- its first screen is its installation wizard.
+graphics engine at 0xB800C000 (ali/ge_m3602.py) and drives an HD and an SD video
+output (ali/video_m36.py) -- its first screen is its installation wizard.
 
 The M3606 (URZ0086 / KM0186, the X110TS) has a SEE co-processor, which its
 bootloader starts and waits for: see.py runs the SEE's boot code for that
@@ -38,7 +38,7 @@ on a second core (see.SeeCore) and answers the application's remote calls.
 The M3601E boxes decode a boot logo from the flash before anything else and
 wait until their MPEG decoder reports the first picture shown: the video
 engine's completion and the video output's field interrupts are
-video_m36.py's.
+ali/video_m36.py's.
 
 The chip ID 0x3603 is the SDK's C3603, whose product -- bits 8..11 of the
 chip ID word -- picks a row of its feature table (product_feature); byte 4
@@ -130,12 +130,12 @@ class M3602(ChipFamily):
         self.dma = DmaRings(sim, base=0xF200, start_codes=True)
         # The M3606's SEE co-processor: its start handshake (see.py)
         self.see = SeeStart(sim)
-        # the transport-stream demultiplexer DMX0 at 0xB8022000, as on the M3801 (dmx_m36.py)
-        from dmx_m36 import Demux
+        # the transport-stream demultiplexer DMX0 at 0xB8022000, as on the M3801 (ali/dmx_m36.py)
+        from ali.dmx_m36 import Demux
         self.dmx = Demux(sim)
         # the video engine's completion and the HD and SD video outputs' field interrupts: a boot
-        # logo gets decoded and shown (video_m36.py); on the M3606 the SEE drives them
-        from video_m36 import DEO_FIELD_BIT, DEO_INT, DEO_LINE, VideoEngine, VideoOutput
+        # logo gets decoded and shown (ali/video_m36.py); on the M3606 the SEE drives them
+        from ali.video_m36 import DEO_FIELD_BIT, DEO_INT, DEO_LINE, VideoEngine, VideoOutput
         self.video_engine = VideoEngine(sim, reset=(0x80, 0x02))    # (0xB8000080 bit 1 resets it)
         self.video_output = VideoOutput(sim)
         self.sd_output = VideoOutput(sim, DEO_INT, DEO_LINE, DEO_FIELD_BIT)
@@ -147,7 +147,7 @@ class M3602(ChipFamily):
         # OS IRQ 27 -- so nothing differs; raising line 12 instead sends its
         # dispatcher to its fatal path at the first GE command.)  The T50's
         # driver is the older one of the M3602's own engine at 0xB800C000:
-        from ge_m3602 import GeM3602
+        from ali.ge_m3602 import GeM3602
         self.ge = GeM3602(sim)
 
     def default_chip_id(self):

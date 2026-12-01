@@ -1376,11 +1376,12 @@ class AliMipsSimulator:
         filename = resolve_dump(filename)
         self.dump_path = filename
         self.log(f"Loading {filename}...")
-        import ir_remote
+        from ali import ir_remote
         self.ir_coding = ir_remote.coding_for(filename)
         with open(filename, "rb") as f:
             code = f.read()
-        
+        code = platforms.flash_from_file(code, self.rom_size)   # (an update file: the flash it writes)
+
         if len(code) > self.rom_size:
             # Reallocation would break the multiple mem_map_ptr calls we did in _init_unicorn,
             # so for now we'll issue a strong warning and truncate if needed.
@@ -2361,7 +2362,7 @@ class AliMipsSimulator:
 
     # Graphics engine (GE_M36F, registers at 0xB800A000).  A command written to
     # +4 is executed at once by the ge_m36f model (it draws into RAM, see
-    # ge_m36f.py; ge_render = False only completes it) and sets its bit in the
+    # ali/ge_m36f.py; ge_render = False only completes it) and sets its bit in the
     # interrupt status +8 (write 1 to clear), which drives interrupt-controller
     # line 4.  The driver's ISR acks +8 and wakes the drawing task through an
     # event flag; without the interrupt every operation ended in its timeout
@@ -2394,7 +2395,7 @@ class AliMipsSimulator:
         if np is None:
             return
         if self.ge is None:
-            import ge_m36f
+            from ali import ge_m36f
             ram = np.frombuffer(self.ram_buffer, dtype=np.uint8, count=self.ram_size)
             self.ge = ge_m36f.GeM36F(ram, log=self.log)
         regs_arr = np.frombuffer(self._mmio_view[0xA000:0xA100], dtype='<u4')
@@ -2415,12 +2416,12 @@ class AliMipsSimulator:
         (platforms.py): on ALi chips the enabled GMA display layers
         (registers 0xB8006300 / 0xB8006304: enable, first region head in RAM)
         composited over black (or over the last decoded video frame when
-        include_video=True; see gma_capture.py and video_m36.py) at `screen`
+        include_video=True; see ali/gma_capture.py and ali/video_m36.py) at `screen`
         (default 1280x720), drawn into RAM by the GE model; on MStar chips the
         GOP's HD output (mstar/gop.py).  Returns an RGB uint8 array (height,
         width, 3) and writes a PNG if path is given.  Needs numpy (and Pillow
         or zlib for the PNG)."""
-        import gma_capture
+        from ali import gma_capture
         rgb = self.platform.capture_screen(self, screen=screen, include_video=include_video)
         if path:
             gma_capture.save_png(path, rgb)
@@ -2430,7 +2431,7 @@ class AliMipsSimulator:
         self._device_access(uc)
         self._mmio_write_word((address & ~0xFFF) | 0x008, self._ge_status)
 
-    # IR receiver (M6303 IRC, registers at 0xB8018100, see ir_remote.py).  A
+    # IR receiver (M6303 IRC, registers at 0xB8018100, see ali/ir_remote.py).  A
     # frame from ir_send_nec() is put into the run-length FIFO at once and
     # signalled as the idle timeout (status bit 1): the firmware's ISR
     # (irc_m6303irc_lsr) reads the FIFO count (+1) and drains the bytes (+8)
@@ -2439,7 +2440,7 @@ class AliMipsSimulator:
     # interrupt-controller line 19 (OS IRQ 27) while enabled in IER (+6).
     _IC_IRC = 19
     IR_FRAME_GAP_S = 0.25            # emulation time between two frames (NEC repeats every 108 ms)
-    I2C_SCB_BASES = (0x18200, 0x18700, 0x18B00)  # the hardware I2C masters (i2c_scb.py; the M3801's
+    I2C_SCB_BASES = (0x18200, 0x18700, 0x18B00)  # the hardware I2C masters (ali/i2c_scb.py; the M3801's
                                                  # SCB0 / SCB1 and the M3821's), window offsets
 
     def _hook_irc_read(self, uc, access, address, size, value, user_data):
@@ -2499,7 +2500,7 @@ class AliMipsSimulator:
         memory_clock_hz / 2^(5+n) (27 MHz: as measured on a real S3811) and
         records every overflow in reset mode (.overflows), but does not reset
         the machine.  Returns the model (also self.watchdog)."""
-        import watchdog
+        from ali import watchdog
         wd = getattr(self, "watchdog", None)
         if wd is None or wd._read not in self._mmio_rd.get(wd.base, ()):   # (a family switch dropped it)
             self.watchdog = watchdog.Watchdog(self, memory_clock_hz=memory_clock_hz)
@@ -2510,7 +2511,7 @@ class AliMipsSimulator:
         S3811's at 0xB8032000, interrupt-controller line 29) -- opt-in, after
         loadFile; .attach(speed) / .detach() plug a device in and out.
         Returns the model (also self.usb)."""
-        import usb_host
+        from ali import usb_host
         usb = getattr(self, "usb", None)
         if usb is None or usb._read not in self._mmio_rd.get(usb.base, ()):  # (a family switch dropped it)
             self.usb = usb_host.UsbHost(self, base, line)
@@ -2716,7 +2717,7 @@ class AliMipsSimulator:
         time (so only after the application has started).  Returns the
         (address, command) sent.  A chip family whose firmware keeps another
         kind of table (the M3329's) gives the frame itself: remote_frame()."""
-        import ir_remote
+        from ali import ir_remote
         frame = self.chip.remote_frame(key) if hasattr(self.chip, "remote_frame") else None
         if frame is not None:
             address, command, address_hi = frame

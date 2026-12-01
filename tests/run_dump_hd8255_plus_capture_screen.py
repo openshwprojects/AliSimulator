@@ -4,11 +4,11 @@ Screen regression for the Amiko HD8255+ firmware v1.3.88 EMU (System ID
 M3529A / C3505 SoC with 256 MB DDR3 and an 8 MB SPI flash (chips/c3505.py).  Its
 boot-ROM bootloader runs in boot SRAM at 0x9FE00800, copies itself to
 0x81000000, sets 0xB8000220 bit 24 to remap physical 0x0F000000..0x0FFFFFFF to
-the top 16 MB of DDR, shows the boot logo through VideoOutputM36F (video_m36.py),
+the top 16 MB of DDR, shows the boot logo through VideoOutputM36F (ali/video_m36.py),
 unpacks seecode ("M3606 SEE") to 0xAE000200 and maincode(AV) to 0x80000200, and
 starts both cores.  The application drives its CH455 4-digit LED panel on GPIO
 107 / 108 (" ON " -> " on "), completes 2,136 SEE RPC calls (including DSC
-Command Queue operations in crypto_engine.py), and renders its 1280 x 720
+Command Queue operations in ali/crypto_engine.py), and renders its 1280 x 720
 ARGB8888 OSD dialog through the display engine at 0xB8006900, captured and
 compared with hd8255_plus_screen.png.
 

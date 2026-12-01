@@ -4,12 +4,12 @@ M3529A / C3505 with 256 MB DDR3 and 8 MB SPI flash, chips/c3505.py) boots
 through the boot-ROM path in boot SRAM at 0x9FE00800, copies its bootloader to
 0x81000000, sets 0xB8000220 bit 24 to remap physical 0x0F000000..0x0FFFFFFF to
 the top 16 MB of DDR, shows its boot logo through VideoOutputM36F
-(video_m36.py, VSync interrupts on IC line 2), unpacks seecode ("M3606 SEE" at
+(ali/video_m36.py, VSync interrupts on IC line 2), unpacks seecode ("M3606 SEE" at
 0x3F0000) to 0xAE000200 and maincode(AV) (at 0x060000) to 0x80000200, and
 starts both cores (main EBase 0x80002000, SEE EBase 0x8E002001).  The
 application attaches its CH455 front panel ("---led 455 attach OK--") on GPIO
 107 / 108 and exchanges remote calls with the SEE co-processor (including DSC
-Command Queue operations in crypto_engine.py).
+Command Queue operations in ali/crypto_engine.py).
 """
 import see_regression
 from front_panel import make_panel

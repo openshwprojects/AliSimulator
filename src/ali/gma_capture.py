@@ -15,7 +15,7 @@ gma_m36f_init_head / gma_fill_hw_head) is:
   +14  b0-7 global alpha, b8-11 palette alpha level, b16-29 pitch in bytes
   +18  next head (physical; the chain ends at a head pointing to itself / 0)
   +1C  bitmap address (physical)
-The GE (ge_m36f.py) draws the bitmaps; this module only reads them.
+The GE (ali/ge_m36f.py) draws the bitmaps; this module only reads them.
 A layer's colours are RGB, as the original applications' palettes are.  On
 a revision-1 S3811 (the chip word's low byte non-zero; capture's
 head_matrix, chips/m3801.py) a head is a 0x280-byte block whose words at
@@ -77,7 +77,7 @@ import struct
 
 import numpy as np
 
-import ge_m36f
+from ali import ge_m36f
 
 try:
     import cpp_core as _cpp_core

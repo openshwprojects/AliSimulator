@@ -41,7 +41,7 @@ import run_dump_maciej_demo_v4 as v4                                 # noqa: E40
 from run_dump_maciej_demo_v4 import (BIN, BT709_MATRIX, HEAD_PHYS, PROMPT, STEM, APP_BANNER, Box,  # noqa: E402
                                      check, check_head_block, check_keyboard_basics, check_usb_setup,
                                      check_video_state, check_watchdog_running, mmio, near, shown, type_on)
-from usb_host import VirtualKeyboard                                 # noqa: E402
+from ali.usb_host import VirtualKeyboard                                 # noqa: E402
 
 PINS = (1 << 31) | (1 << 9)
 C_DIM = shown(120, 120, 140)

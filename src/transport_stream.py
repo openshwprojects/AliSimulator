@@ -8,7 +8,7 @@ service to play or to find in a channel search.  This module builds the tables o
 a small multiplex (Mux) -- PAT, PMT per service, SDT with the service names,
 NIT, TDT with the clock -- as MPEG-2 private sections and packs them into
 188-byte TS packets with continuity counters, so the demultiplexer model
-(dmx_m36.py) can feed them to the firmware's section filters.  Everything is
+(ali/dmx_m36.py) can feed them to the firmware's section filters.  Everything is
 plain ISO 13818-1 / ETSI EN 300 468 syntax: long-form sections with a
 CRC-32 (the MPEG-2 polynomial, no reflection), one section per packet run,
 a pointer field of 0 on the first packet and 0xFF padding on the last.

@@ -1,14 +1,14 @@
 """The virtual USB stick of the C350x chips for the GUIs (tv_gui.py, gui_simulator.py).
 
-The EHCI (ehci_host.py) exists on the C3503 / C3505 / C3507 (chips/c3503.py, chips/c3505.py)
+The EHCI (ali/ehci_host.py) exists on the C3503 / C3505 / C3507 (chips/c3503.py, chips/c3505.py)
 only; elsewhere these helpers do nothing.  A stick is a FAT32 disk (128 MB, the default) or a
 raw disk image file, writable in memory.
 """
 import os
 
-import ehci_host
+from ali import ehci_host
 import fat_image
-from usb_host import VirtualStick
+from ali.usb_host import VirtualStick
 
 FILES = {"FILM.TXT": b"AliSimulator virtual stick\n", "MUZYKA/SONG.MP3": b"\0" * 5000}
 KINDS = ("FAT32", "Disk image file")

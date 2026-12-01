@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-dump_maciej's own USB host driver against the USB model (usb_host.py): boot
+dump_maciej's own USB host driver against the USB model (ali/usb_host.py): boot
 the original firmware, plug the model's high-speed mass-storage stick into
 the emulated port (0xB8032000, interrupt-controller line 29) and watch the
 SDK's hc_s3602 / hcd_s3602 code do what it does with a real stick: enable

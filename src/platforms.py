@@ -51,6 +51,12 @@ class Platform:
         (stores there are flash commands), [] without it."""
         return []
 
+    def flash_from_file(self, data, size):
+        """loadFile, before the family is detected: the `size`-byte flash a file
+        of this platform's update format leaves, or None for any other file
+        (a flash image is loaded as it is)."""
+        return None
+
     def install(self, sim):
         """The base devices: register handlers every chip of the platform has."""
 
@@ -152,11 +158,11 @@ class AliPlatform(Platform):
         # SF_DUM(+0x9A), SF_CFG(+0x9B)
         for base in (0x00098, 0x2E098):
             sim._install_spi_controller(base)
-        # The hardware I2C masters the tuner / EEPROM drivers use (i2c_scb.py):
+        # The hardware I2C masters the tuner / EEPROM drivers use (ali/i2c_scb.py):
         # the slaves are sim.i2c_devices, none answers unless sim.i2c_ack_all
         # (a second core's are the first one's: one bus, the board's chips on it)
-        import i2c_scb
-        import smc_m36
+        from ali import i2c_scb
+        from ali import smc_m36
         sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
         sim.i2c_ack_all = False
         sim._demod_address = None          # where attach_demod put the loaded board's demodulator
@@ -179,10 +185,10 @@ class AliPlatform(Platform):
     def capture_screen(self, sim, screen=None, include_video=False):
         """The enabled GMA display layers (registers 0xB8006300 / 0xB8006304:
         enable, first region head in RAM) composited over black (or over the
-        last decoded video frame when include_video=True; see gma_capture.py
-        and video_m36.py) at `screen` (default 1280x720), drawn into RAM by
+        last decoded video frame when include_video=True; see ali/gma_capture.py
+        and ali/video_m36.py) at `screen` (default 1280x720), drawn into RAM by
         the GE model."""
-        import gma_capture
+        from ali import gma_capture
         import numpy as np
         ram = np.frombuffer(sim.ram_buffer, dtype=np.uint8, count=sim.ram_size)
         osd = getattr(sim.chip, "osd", None)          # (the M3329's OSD layers: their palettes)
@@ -209,7 +215,7 @@ class AliPlatform(Platform):
         sim.smc.reset()
 
     def describe_output(self, sim):
-        import gma_capture
+        from ali import gma_capture
         lines, size = gma_capture.output_mode(bytes(sim.mmio_buffer[0:0x10000]))
         mode = f"{size[0]}x{size[1]} ({lines} lines)" if size else f"{lines} lines"
         return f"display engine output: {mode}; the capture shows the OSD at its own 1280x720"
@@ -223,7 +229,7 @@ class AliPlatform(Platform):
 
     def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
         # the M6303 IRC's run-length FIFO, received at a slice boundary (sim._irc_service)
-        import ir_remote
+        from ali import ir_remote
         sim._irc_frames.append((ir_remote.nec_rlc(address, command, address_hi),
                                 label or f"NEC 0x{address:02X}/0x{command:02X}"))
 
@@ -236,6 +242,10 @@ class MStarPlatform(Platform):
 
     UART = 0x201300                 # UART0: RIU bank 0x1009, register 0x40; 16550 registers 8 bytes apart
 
+    def flash_from_file(self, data, size):
+        from mstar import upgrade
+        return upgrade.flash_image(data, size)     # (a USB upgrade file: its spi_wrc writes)
+
     def flash_maps(self, sim):
         # the boot window at the reset vector (its first 4 MB), and the whole
         # part read through the XIU at 0x14000000 (U-Boot reads its environment there)
@@ -244,7 +254,7 @@ class MStarPlatform(Platform):
                 [(seg + 0x14000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)])
 
     def install(self, sim):
-        from mstar import ge, gop, intc, ir, isp
+        from mstar import ge, gop, gpio, intc, ir, isp
         sim.count_eq_match = True                   # (U-Boot starts its tick with Compare = Count = 0)
         # UART0, the console: the simulator's main UART (TX to the UART handler,
         # RX from setUartReceiveData) with its registers every 8 bytes
@@ -261,7 +271,8 @@ class MStarPlatform(Platform):
         sim.mstar_ge = ge.Ge(sim)                   # the 2D engine the OSD is drawn with
         sim.mstar_gop = gop.Gop(sim)                # the OSD planes that show its buffers
         sim.mstar_ir = ir.IrReceiver(sim, sim.mstar_intc)   # the remote control
-        sim.mstar_devices = (sim.mstar_intc, sim.mstar_isp, sim.mstar_ge, sim.mstar_gop, sim.mstar_ir)
+        sim.mstar_pads = gpio.PadInputs(sim)        # the front-panel buttons' pads: released
+        sim.mstar_devices = (sim.mstar_intc, sim.mstar_isp, sim.mstar_ge, sim.mstar_gop, sim.mstar_ir, sim.mstar_pads)
 
     def reset_devices(self, sim):
         for device in sim.mstar_devices:
@@ -297,3 +308,14 @@ class MStarPlatform(Platform):
 
 ALI = AliPlatform()
 MSTAR = MStarPlatform()
+PLATFORMS = (ALI, MSTAR)
+
+
+def flash_from_file(data, size):
+    """The flash a file stands for: what its platform's update format writes
+    (Platform.flash_from_file), else the file itself."""
+    for platform in PLATFORMS:
+        image = platform.flash_from_file(data, size)
+        if image is not None:
+            return image
+    return data

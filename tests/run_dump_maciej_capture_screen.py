@@ -3,8 +3,8 @@ Screen regression for dump_maciej.bin, the Opticum STB HD N2 (slow, about 1
 minute): boots the firmware into its application, whose first-install wizard
 draws its first page with some 350 GE commands (rectangle fills, palette and
 RLE bitmap blits, anti-aliased 4-bit font glyphs, executed into RAM by
-ge_m36f.py) about 45 s in and then leaves it alone; that screen, read through
-the display layer's base-address register (gma_capture.py: a 1280x720 ARGB1555
+ali/ge_m36f.py) about 45 s in and then leaves it alone; that screen, read through
+the display layer's base-address register (ali/gma_capture.py: a 1280x720 ARGB1555
 surface), is compared pixel by pixel with dump_maciej_screen.png.  The TM1650
 front panel is decoded alongside.
 

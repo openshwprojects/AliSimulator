@@ -3,7 +3,7 @@ The M3602's graphics engine (registers at 0xB800C000), which the Ferguson
 Ariva T50 draws its OSD with.  Its driver is the SDK's ge_hal.c in
 libcore_hd.a (the T50's ge_hal_blt is the same 0xCF8 bytes): it builds a
 command in RAM and starts the engine on it -- an older engine than the
-M3801's GE_M36F (ge_m36f.py), which the other M36xx boards' firmwares use at
+M3801's GE_M36F (ali/ge_m36f.py), which the other M36xx boards' firmwares use at
 0xB800A000.
 
   +0x00  control: the driver writes 0x10, then 2 (start), then 0

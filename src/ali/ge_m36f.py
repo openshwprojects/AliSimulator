@@ -7,7 +7,7 @@ to a command list in RAM that the engine fetches between the HQ / LQ
 start / end pointers (write 2 / 3 to +4).  The engine renders into RAM
 surfaces (rectangle fills, frames, bitmap blits with pixel-format
 conversion and palette lookup, font glyphs, alpha blending).  The display
-layer (GMA, see gma_capture.py) scans one of those surfaces out.  Nothing is
+layer (GMA, see ali/gma_capture.py) scans one of those surfaces out.  Nothing is
 drawn by the CPU writing pixels to a fixed framebuffer address.
 
 Register file (byte offsets; the driver's ge_m36f_lld.o / ge.h):

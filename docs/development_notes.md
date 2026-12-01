@@ -17,9 +17,9 @@ M3503).
 ## Layout
 
 * `src/` -- the simulator (`simulator.py`, `mips16_decoder.py`, the slice
-  stopper and clocks) and the device models (`ge_m36f.py`, `ge_m3602.py`, `gma_capture.py`,
-  `crypto_engine.py`, `parallel_flash.py`,
-  the panel decoders, `front_panel.py`, `ir_remote.py`, `i2c_scb.py`), plus the two GUIs:
+  stopper and clocks) and the device models (`ali/ge_m36f.py`, `ali/ge_m3602.py`, `ali/gma_capture.py`,
+  `ali/crypto_engine.py`, `parallel_flash.py`,
+  the panel decoders, `front_panel.py`, `ali/ir_remote.py`, `ali/i2c_scb.py`), plus the two GUIs:
   `python src/tv_gui.py [<dump>] [--family <name>] [--json <sidecar>]` (the TV: OSD,
   panel, remote, with a toolbar to pick any of the repo's 174 dumps or browse a file,
   override the chip family, sidecar JSON and IR coding, and toggle live signal + TS) and
@@ -56,18 +56,18 @@ M3503).
   0xAB read (0x15), which the simulator answers as the real part does now:
   before, its flash driver attached no device and the bootloader rebooted
   before the application. Its application draws with the M3602's own
-  graphics engine at 0xB800C000 (`ge_m3602.py`, the SDK's `ge_hal.c`: command
+  graphics engine at 0xB800C000 (`ali/ge_m3602.py`, the SDK's `ge_hal.c`: command
   lists in RAM; fills, copies and scaled copies through a palette) into a
   912 x 640 CLUT8 screen, which the engine scales into the AYCbCr8888 layer of
   its PAL output (0xB80061A0..AC, `gma_capture.m3602_layers`), and its UI
   waits for its boot logo: its decoder, driving an HD and an SD output,
   reports the first picture shown only once both outputs' field handlers
   have asked for it -- the SD output's (the DEO at 0xB8020000) interrupt,
-  with its field at bit 19, is `video_m36.py`'s too, as is the HD output's
+  with its field at bit 19, is `ali/video_m36.py`'s too, as is the HD output's
   status bit 0 the driver polls before it switches TV systems. It then shows
   its "Welcome" installation wizard (`run_dump_t50_capture_screen.py`). The
   M3601E boxes (URZ0083, KM0183, THT501) decode
-  a boot logo first and wait until it is shown: `video_m36.py` finishes the
+  a boot logo first and wait until it is shown: `ali/video_m36.py` finishes the
   video engine's pictures at once and raises the video output's field
   interrupts, whose field bit must alternate for the driver to move on. All
   14 of their images then draw their first-install wizard
@@ -133,7 +133,7 @@ M3503).
   its chip ID registers answer the S3501's ID (`InternalDemod`). Before it
   goes on, the application asks the SEE (HLD_DSC.16) to hash its own code
   with the crypto engine at 0xB8034000 -- the DMA feeding its SHA-256 unit,
-  whose done bit interrupts the SEE on line 44 (`crypto_engine.py`); without
+  whose done bit interrupts the SEE on line 44 (`ali/crypto_engine.py`); without
   that engine the call never returned and nothing was drawn. Both images of
   the 1.3.5 pack then draw: the SmartHD one its main menu, the Reta one its
   first-install wizard (`run_dump_hdxs2_capture_screen.py`,
@@ -143,7 +143,7 @@ M3503).
   the chip ID 0x3503 -- and its single-CPU application draws its Quick Setup
   menu once that demodulator answers: a task of it kept the OSD layer off
   until the NIM device reported an S3501's chip ID
-  (`run_dump_esr250_capture_screen.py`). The Amiko HD8260+ (`dumps/AMIKO HD8260+/`, bootloader "M3516A 1.2.1", 16 MB SPI flash) is the 256 MB DDR3 dual-tuner sibling of this family: its XIP bootloader sets 0xB8000220 bit 24 to remap physical 0x0F000000..0x0FFFFFFF to the top 16 MB of DDR, unpacks its "M3606 SEE" program to 0xAE000200, and runs an application that configures an Availink AVL6762 DVB-T2/C demodulator (`demods.AVL6762`, ChipID 0x0E) at I2C 0x14 over bit-banged GPIO 7 / 8 (`AVL6862.read` auto-incrementing its 24-bit register pointer across `GpioI2cBus`'s byte-by-byte reads), an Airoha AV2012 DVB-S2 tuner at 0x61 on SCB0, and a CH455 panel on GPIO 135 / 134, then draws a Full HD 1920 x 1080 1:1 CLUT8 OSD layer (`gma_capture.py` resamples 1:1 1920 x 1080 GMA heads onto the 1280 x 720 canvas); `M3503.variant()` reports silicon revision B (`0xB8000000 = 0x35030001`) for "M3516" bootloaders so `sys_ic_get_rev_id()` returns 0x20002 instead of revision A 0x20001, under which the SDK's capability task cleared bit 0 of GMA layer 0 control 0xB8006300 (`run_dump_hd8260_app_starts.py`, `run_dump_hd8260_capture_screen.py`). The 256 MB rev-B path also boots the Opticum XS65 Combo (`M3515`, AV2011 + FD650K on GPIO 135 / 134, `run_dump_xs65_combo_app_starts.py`), the Opticum XS65 Twin (`M3511`, second S3501 demodulator on bit-banged GPIO 6 / 7, `run_dump_xs65_twin_app_starts.py`) and the Amiko X-Finder 2 (`M3516A`, 16 MB SPI flash, Lemontree meter MCU on GPIO 135 / 134, `run_dump_xfinder2_app_starts.py`) and Amiko X-Finder+ (`M3516F`, 16 MB SPI flash, CH455 keypad and LED controller on GPIO 135 / 134, `run_dump_xfinder_plus_app_starts.py`) handheld satellite/terrestrial meters, while the 128 MB rev-B `M3510B` / `M3511A` / `M3511D` path boots the Amiko Impulse SAT, Amiko Mini HD RE and Amiko HD8150 (`run_dump_impulse_sat_app_starts.py`, `run_dump_minihd_re_app_starts.py`, `run_dump_hd8150_app_starts.py`).
+  (`run_dump_esr250_capture_screen.py`). The Amiko HD8260+ (`dumps/AMIKO HD8260+/`, bootloader "M3516A 1.2.1", 16 MB SPI flash) is the 256 MB DDR3 dual-tuner sibling of this family: its XIP bootloader sets 0xB8000220 bit 24 to remap physical 0x0F000000..0x0FFFFFFF to the top 16 MB of DDR, unpacks its "M3606 SEE" program to 0xAE000200, and runs an application that configures an Availink AVL6762 DVB-T2/C demodulator (`demods.AVL6762`, ChipID 0x0E) at I2C 0x14 over bit-banged GPIO 7 / 8 (`AVL6862.read` auto-incrementing its 24-bit register pointer across `GpioI2cBus`'s byte-by-byte reads), an Airoha AV2012 DVB-S2 tuner at 0x61 on SCB0, and a CH455 panel on GPIO 135 / 134, then draws a Full HD 1920 x 1080 1:1 CLUT8 OSD layer (`ali/gma_capture.py` resamples 1:1 1920 x 1080 GMA heads onto the 1280 x 720 canvas); `M3503.variant()` reports silicon revision B (`0xB8000000 = 0x35030001`) for "M3516" bootloaders so `sys_ic_get_rev_id()` returns 0x20002 instead of revision A 0x20001, under which the SDK's capability task cleared bit 0 of GMA layer 0 control 0xB8006300 (`run_dump_hd8260_app_starts.py`, `run_dump_hd8260_capture_screen.py`). The 256 MB rev-B path also boots the Opticum XS65 Combo (`M3515`, AV2011 + FD650K on GPIO 135 / 134, `run_dump_xs65_combo_app_starts.py`), the Opticum XS65 Twin (`M3511`, second S3501 demodulator on bit-banged GPIO 6 / 7, `run_dump_xs65_twin_app_starts.py`) and the Amiko X-Finder 2 (`M3516A`, 16 MB SPI flash, Lemontree meter MCU on GPIO 135 / 134, `run_dump_xfinder2_app_starts.py`) and Amiko X-Finder+ (`M3516F`, 16 MB SPI flash, CH455 keypad and LED controller on GPIO 135 / 134, `run_dump_xfinder_plus_app_starts.py`) handheld satellite/terrestrial meters, while the 128 MB rev-B `M3510B` / `M3511A` / `M3511D` path boots the Amiko Impulse SAT, Amiko Mini HD RE and Amiko HD8150 (`run_dump_impulse_sat_app_starts.py`, `run_dump_minihd_re_app_starts.py`, `run_dump_hd8150_app_starts.py`).
   The C3505 (`chips/c3505.py`, the Ferguson Ariva T760i, 104, 154 Combo,
   204 and 254 Combo update images) is the
   M3821's boot-ROM path with its own chip ID 0x3505 and one more ready bit
@@ -225,7 +225,7 @@ M3503).
   identifies with the AMD autoselect command (`parallel_flash.py`: an
   MX29LV400B; the probe stores its reset in a branch delay slot, see "Things
   learned"). Its video decoder and output interrupt are the M36xx's
-  (`video_m36.py`, line 9), its IR receiver the later chips' at 0xB8001100
+  (`ali/video_m36.py`, line 9), its IR receiver the later chips' at 0xB8001100
   (line 7; the remote's codes come from the firmware's own table,
   `M3329.remote_frame`), and its OSD (OSD_M3327C) is drawn by the CPU into
   bitmaps that chains of region headers in RAM place on its PAL output, through
@@ -472,7 +472,7 @@ sits next to it differ.
   Unicorn engine charged the handler's CPU time). A run is the same every
   time, whatever the host's load. Timer interrupts are taken inside a slice
   (a slice is up to `batch_timeout_us` of emulation time); a slice service
-  that needs its time -- the video output's fields, `video_m36.py` -- has a
+  that needs its time -- the video output's fields, `ali/video_m36.py` -- has a
   `due()`, and the slice ends there.
 * **Checked against Unicorn**: `tools/cpp_lockstep.py` (register by register,
   instruction by instruction), `tools/cpp_bisect.py` (N instructions from
@@ -636,7 +636,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   buttons. The Cabletech firmwares scan their flash database for 12-17 minutes
   (about 90k timer ticks) before the first screen.
 
-* **I2C masters** (`i2c_scb.py`, the SDK's "SCB": 0xB8018200 and 0xB8018700
+* **I2C masters** (`ali/i2c_scb.py`, the SDK's "SCB": 0xB8018200 and 0xB8018700
   on the M3801, 0xB8018B00 on the M3821; the tuner and the other board chips
   hang on them, the LED driver does not). A transfer completes at once and its
   slave is looked up in `sim.i2c_devices` ({7-bit address: device};
@@ -695,7 +695,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   page shows 100 % signal strength and 30 % quality instead of 0 % and 0 %
   (`run_dump_r265lite_signal_capture_screen.py`, which then adds the stream
   below and runs the search).
-* **Demultiplexer and transport stream** (`dmx_m36.py`, `transport_stream.py`):
+* **Demultiplexer and transport stream** (`ali/dmx_m36.py`, `transport_stream.py`):
   a lock alone is not a channel: after a tune the firmware filters the
   programme tables (PAT, PMT, SDT, EIT ...) and shows what they carry.
   `dmx_m36.Demux` models the DMX0
@@ -761,7 +761,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   above), which makes those screens too timing-dependent for a regression.
   `sim.dmx_info()` sums it up for the report; `screen_regression.run(...,
   mux=True)` boots a test with it.
-* **Real-time clock** (`rtc_m36.py`, 0xB8018A00): the SDK's RTC driver
+* **Real-time clock** (`ali/rtc_m36.py`, 0xB8018A00): the SDK's RTC driver
   loads the time with a word store to +00 (bit 31, then the year's two low
   bits, month, day, weekday, hour, minute, second) and reads the running
   time at +04 in the same layout; the S3811's later revision has the block
@@ -802,7 +802,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   from +0x82, what a bus without a PHY returns. Without them the driver spun
   on the reset bit forever, and then waited a second of firmware time for
   every PHY register it probed, holding the UI back for minutes.
-* **USB host** (`usb_host.py`, opt-in: `sim.attach_usb_host()` after
+* **USB host** (`ali/usb_host.py`, opt-in: `sim.attach_usb_host()` after
   `loadFile`): the S3811's controller (the SDK's `hc_s3602`) at 0xB8032000
   on interrupt-controller line 29 -- the port (connection, the device's
   speed, a bus reset completed after 10 ms), endpoint 0's control transfers
@@ -868,7 +868,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   modelled. The register map, the PHY's
   set-up per chip revision included, is in
   [maciej_bootloader.md](maciej_bootloader.md#usb).
-* **Watchdog counter** (`watchdog.py`, opt-in: `sim.attach_watchdog()` after
+* **Watchdog counter** (`ali/watchdog.py`, opt-in: `sim.attach_watchdog()` after
   `loadFile`): the SDK's `dog_m3327e` at 0xB8018500 -- a 32-bit counter at +0
   counting up at 27 MHz / 2^(5+n) (the rate measured on a real S3811) while
   bit 2 of the control byte at +4 is set; overflows in reset mode (0x60) are
@@ -919,7 +919,7 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   entry's) red, green and blue fields as Cr, Y and Cb -- dark RGB colours
   come out green; bit 18 and 0x63B8 made no visible difference; the enable
   register reads 0 after a reset. The family's `gma_head_matrix` /
-  `gma_ycbcr_bit` (`chips/m3801.py`) make `gma_capture.py` show both;
+  `gma_ycbcr_bit` (`chips/m3801.py`) make `ali/gma_capture.py` show both;
   revision 0 shows the RGB as it is. The display engine's background colour
   0xB8006188 (YCbCr; the originals write 0x00108080) shows where the layer
   is transparent or switched off.
@@ -1275,7 +1275,7 @@ expected screen is remade with `--make-expected`; its waits -- the settling
 after the OSD appears and after each navigation step, `("wait", s)` -- are in
 the firmware's own time, `sim._vtime()`, so the firmware's banners and timeouts
 come out the same whatever the host's load and however much time the simulator
-skips; `gma_capture.py` composites the GMA layers' regions --
+skips; `ali/gma_capture.py` composites the GMA layers' regions --
 and the layers of the newer display engine at 0xB8006900 / 6B00 the T750i's
 drivers use, which no CPU store sets: the drivers hand the display engine
 register lists in RAM (0xB8006080 / 90 / A0 / B0: the list, +4 load enable),

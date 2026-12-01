@@ -3,7 +3,7 @@
    0xB8032000).  Register meanings from the SDK's accessor functions and
    interrupt handlers (refs/MainCode/ddk/libcore_v40b.a) and from the box's
    own firmware, whose driver was traced in the emulator (dump.bin and
-   dump_maciej.bin; src/usb_host.py lists the registers).
+   dump_maciej.bin; src/ali/usb_host.py lists the registers).
 
    The demo polls (CPU interrupts stay off).  It sets the controller up the
    way the box's firmware does for the chip's revision -- the USB block's

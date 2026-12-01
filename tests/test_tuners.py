@@ -1,6 +1,6 @@
 """
 The tuner chip models (tuners.py) on the hardware I2C master model
-(i2c_scb.py), driven register by register the way the firmwares' driver does
+(ali/i2c_scb.py), driven register by register the way the firmwares' driver does
 (dump.bin's application, 0x801B0A0C..): slave address at +4, bytes into the
 FIFO at +0x10, the length at +C, a start at +0 (0x41 write, 0x45 read), the
 result flags at +3 and the received bytes popped from +0x10.  Checks what
@@ -17,7 +17,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
 import demods
-import i2c_scb
+from ali import i2c_scb
 import tuners
 
 BASE = 0x18200

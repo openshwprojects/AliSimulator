@@ -1,6 +1,6 @@
 """
-Unit test (fast): the GE_M36F graphics-engine model (ge_m36f.py) and the GMA
-display capture (gma_capture.py) on a small synthetic RAM image, with the
+Unit test (fast): the GE_M36F graphics-engine model (ali/ge_m36f.py) and the GMA
+display capture (ali/gma_capture.py) on a small synthetic RAM image, with the
 register layouts the dump_maciej firmware uses:
 
   1. a command list (0x81 base-register header + 0x02 group header) runs a
@@ -27,8 +27,8 @@ import time
 
 import numpy as np
 
-import ge_m36f
-import gma_capture
+from ali import ge_m36f
+from ali import gma_capture
 import report_artifacts
 
 fails = []

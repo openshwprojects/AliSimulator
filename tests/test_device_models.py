@@ -102,7 +102,7 @@ def scenario_ve(mode, fails):
 
 
 def scenario_ve_reset(mode, fails):
-    """The M36xx's video engine (M3602 family, video_m36.py): +0x228 is the
+    """The M36xx's video engine (M3602 family, ali/video_m36.py): +0x228 is the
     VLD's bit offset there -- written values read back --, and the device
     reset's bit 1 (0xB8000080), pulsed as the S60's decoder driver does at a
     channel change, puts it back to 0, which that driver then checks."""

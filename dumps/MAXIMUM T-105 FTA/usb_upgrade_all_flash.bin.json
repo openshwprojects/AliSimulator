@@ -1,0 +1,43 @@
+{
+  "file": "usb_upgrade_all_flash.bin",
+  "device": {
+    "brand": "Maximum",
+    "model": "T-105 FTA PVR",
+    "type": "DVB-T HD receiver",
+    "board": null,
+    "soc": "MStar MSD7818 \"Kronus\" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board \"MSTAR KRNOUS\"; not an ALi chip)",
+    "family": "MSD7818 (MStar platform)",
+    "demod": "the chip's own DVB-T demodulator (not modelled)",
+    "tuner": null,
+    "flash": "4 MB SPI",
+    "panel": null,
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "update",
+    "version": "t105fta_430585.120809.1 (application built Aug  9 2012, U-Boot 1.1.6 of Sep 19 2011)",
+    "date": "2012-08-09",
+    "size": 3159500,
+    "sha1": "4c01e16bd6bcbebf8006100c905302d6af8a78e6",
+    "layout": "an MStar USB upgrade file: a U-Boot script (`cusid 169b 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x3025C8 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x090000: LZMA at 0x09001C, 0x2725A9 bytes, 7277428 unpacked, loaded at 0x80000180, entered at 0x80000224)"
+  },
+  "source": {
+    "url": "https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar",
+    "site": "gutek.com.pl",
+    "author": "Maximum, mirrored by Gutek",
+    "date": "2026-11-30",
+    "login": false,
+    "note": "Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive t105fta_430585.120809.1.rar; downloaded on 2026-11-30"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": false,
+    "panelText": null,
+    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its application sits at flash 0x90000; U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its \"Reset TSP CPU\" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank)."
+  },
+  "desc": [
+    "Maximum T-105 FTA PVR: a DVB-T receiver on MStar's MSD7818 (\"Kronus\"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.",
+    "Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 0x16, LEFT 0x1B, RIGHT 0x5A, OK 0x1A, MENU 0x05, EXIT 0x45, POWER 0x59."
+  ]
+}

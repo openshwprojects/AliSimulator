@@ -18,11 +18,11 @@ the C3503 / C3505, 33 on the C3507 (chip ID 0x3507, whose lines are laid out dif
 
 The controller walks the guest's asynchronous and periodic schedules (QH / qTD
 in RAM) between emulation slices and executes the transfers against the
-virtual USB devices of usb_host.py (VirtualStick, VirtualHub, ...).
+virtual USB devices of ali/usb_host.py (VirtualStick, VirtualHub, ...).
 """
 import ctypes
 
-from usb_host import HALTED, VirtualHub, VirtualStick
+from ali.usb_host import HALTED, VirtualHub, VirtualStick
 
 CAP = 0x100                   # offset of the capability block inside the window
 CAPLENGTH = 0x10

@@ -7,7 +7,7 @@ DVB-S2 demodulator on the I2C bus at 0x33 (device.demodModel) and pulls GPIO
 25 up (device.gpioPullUps, the USB power switch's fault line).  The
 bootloader reads the 2 MB flash with the quad I/O read 0xEB and starts the
 application (Libcore 4.0.0@SDK4.0ba.4.0_20110115), which decodes its boot
-logo (video_m36.py) and, with no signal, shows its "No Signal!" message,
+logo (ali/video_m36.py) and, with no signal, shows its "No Signal!" message,
 captured and compared with s50_screen.png.  The remote's OK opens the channel
 list "All Satellites" and DOWN moves the highlight to the next channel
 (s50_nav.png), using the "necfirst" IR coding.

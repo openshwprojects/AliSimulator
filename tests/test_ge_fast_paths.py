@@ -1,5 +1,5 @@
 """
-Test (fast): the GE_M36F model's fast paths (ge_m36f.py: fast_paths) draw the
+Test (fast): the GE_M36F model's fast paths (ali/ge_m36f.py: fast_paths) draw the
 same pixels as its general path, which decodes every pixel to float ARGB and
 encodes it again.  Random commands run on two copies of a random RAM image,
 one model with the fast paths and one without, and the images must stay equal
@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import numpy as np
 
-import ge_m36f
+from ali import ge_m36f
 
 RAM = 1 << 20
 fails = []

@@ -5,7 +5,7 @@ boots "URZ0086_V1.2.1.abs" with the chip ID its board reads, 0x3603 (its
 sidecar's device.chipId; the bootloader then reads the flash with the quad
 I/O read 0xEB).  The application starts the SEE's program on the second core
 (see.SeeCore), whose video drivers decode the boot logo -- the video engine
-and the video output's field interrupts (video_m36.py) are wired onto the SEE
+and the video output's field interrupts (ali/video_m36.py) are wired onto the SEE
 core and interrupt it, not the main CPU --, and the SEE's OSD driver draws
 the first-install wizard in Polish ("Witaj": Region Poland, Język polski,
 Tryb wyświetlania 576i, Tryb proporcji 4:3LB, Tak) through the GE within 230 M

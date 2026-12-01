@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 
 import fat_image  # noqa: E402
 import run_dump_maciej_demo_v4 as v4  # noqa: E402
-from usb_host import VirtualKeyboard, VirtualStick  # noqa: E402
+from ali.usb_host import VirtualKeyboard, VirtualStick  # noqa: E402
 
 
 def parse_perf(out: str):

@@ -3,7 +3,7 @@ Screen regression for the Edision Piccollino S2 firmware v.1375 (System ID
 6B000100, slow): a Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi
 M3521A / C3505 SoC with 128 MB DDR3 and an 8 MB SPI flash (chips/c3505.py).  Its
 boot-ROM bootloader runs in boot SRAM at 0x9FE00800, copies itself to
-0x81000000, shows the boot logo through VideoOutputM36F (video_m36.py), unpacks
+0x81000000, shows the boot logo through VideoOutputM36F (ali/video_m36.py), unpacks
 seecode ("M3606 SEE") to 0xA6000200 and maincode(AV) to 0x80000200, and starts
 both cores.  The application drives its CH455 4-digit LED panel on GPIO 107 /
 110 (" ON " -> " on ") and renders its 1280 x 720 ARGB8888 OSD dialog through

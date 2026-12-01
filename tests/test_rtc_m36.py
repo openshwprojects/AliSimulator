@@ -1,5 +1,5 @@
 """
-Fast check of the M3801's real-time clock model (rtc_m36.py), no firmware:
+Fast check of the M3801's real-time clock model (ali/rtc_m36.py), no firmware:
 
 The SDK's RTC driver loads the time with a word store to 0xB8018A00 (bit 31
 set, then the year's two low bits, month, day, weekday, hour, minute,
@@ -19,8 +19,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from test_cp0_timer_interrupt import ZERO, T1, T2, T3, S0, S6, S7, ERET, NOP, addiu, sw, beq, li, make_sim, run_until
 from unicorn.mips_const import UC_MIPS_REG_S0, UC_MIPS_REG_S6, UC_MIPS_REG_S7
 
-import rtc_m36
-from rtc_m36 import advance, pack, unpack
+from ali import rtc_m36
+from ali.rtc_m36 import advance, pack, unpack
 
 S5 = 21
 ok = True
@@ -35,7 +35,7 @@ def check(cond, msg):
     ok &= bool(cond)
 
 
-print("=== Test: real-time clock 0xB8018A00 (rtc_m36.py) ===")
+print("=== Test: real-time clock 0xB8018A00 (ali/rtc_m36.py) ===")
 t = (2, 10, 10, 6, 12, 34, 56)                  # 10/10 (year % 4 = 2, Saturday) 12:34:56
 check(unpack(pack(*t)) == t and pack(*t) == (2 << 29) | (10 << 25) | (10 << 20) | (6 << 17) | (12 << 12) | (34 << 6) | 56,
       f"pack / unpack: 0x{pack(*t):08X}")

@@ -1,5 +1,5 @@
 """
-External demodulator chip models for the hardware I2C masters (i2c_scb.py):
+External demodulator chip models for the hardware I2C masters (ali/i2c_scb.py):
 what a firmware's NIM driver sees of the demodulator its board carries, so
 that the driver's start-up finds the chip.  Which chip a board has, and at
 which 7-bit address, is its dump sidecar's device.demodModel
@@ -29,7 +29,7 @@ which 7-bit address, is its dump sidecar's device.demodModel
     0x110840, core ready word 0x5AA57FF7 at 0x0000A0, and idle command mailbox
     0x0000 at 0x000200 so AVL_Init completes without a 50-poll timeout.
 """
-from i2c_scb import RegisterSlave
+from ali.i2c_scb import RegisterSlave
 
 
 class S3501(RegisterSlave):

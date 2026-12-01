@@ -2,7 +2,7 @@
 """
 The GTMedia V9 Prime firmware V163 (ALi M3507 / C3507, the chip-ID-0x3507 variant of
 chips/c3503.py) with a USB stick in its EHCI port: the same controller at 0xB803A000 as the
-C3503 / C3505 (ehci_host.py), but on interrupt-controller line 33, not 36 -- the C3507 lays its
+C3503 / C3505 (ali/ehci_host.py), but on interrupt-controller line 33, not 36 -- the C3507 lays its
 lines out differently (its GE is line 76, its IR receiver 12).  About 98 s after power-on the
 application's USB task enables line 33 and starts the controller; the driver gives the stick
 address 2 and configures it, the mass-storage driver reads it and the PVR code runs its disk

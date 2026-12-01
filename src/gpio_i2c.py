@@ -3,7 +3,7 @@ I2C buses a firmware bit-bangs over two GPIO pins (the SDK's i2c_gpio
 driver) to board chips the simulator models: the Cabletech URZ0086's tuner,
 a MaxLinear at 0x60, hangs on SCL = GPIO 44, SDA = GPIO 43, which its
 application drives open-drain.  The slaves are the hardware masters'
-(i2c_scb.py, sim.i2c_devices: device.write(data) -> ACK, device.read(n) ->
+(ali/i2c_scb.py, sim.i2c_devices: device.write(data) -> ACK, device.read(n) ->
 bytes or None), so a tuner model attached with sim.attach_tuner() answers on
 either kind of bus.
 
@@ -23,7 +23,7 @@ On the C++ engine the state machine below runs in the core instead
 there and calls native_slave() per address, write transaction and read byte;
 on_gpio_write is then not called and di_override asks the core.
 """
-from i2c_scb import AckAll
+from ali.i2c_scb import AckAll
 from tm1650_decoder import PanelDecoder
 
 

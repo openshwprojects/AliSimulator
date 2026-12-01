@@ -309,7 +309,7 @@ class UpperRamMixin:
     remapped_flash_base = "0xBFC00000"
 
     def _install_upper_ram_and_scb3(self):
-        import i2c_scb
+        from ali import i2c_scb
         self.scb3 = i2c_scb.I2cMaster(self.sim, 0x18D00, "SCB3")
         self.sim.i2c_masters.append(self.scb3)
         self.sim._mmio_on('w', self._write_remap_ctrl, REMAP_CTRL, REMAP_CTRL + 3)

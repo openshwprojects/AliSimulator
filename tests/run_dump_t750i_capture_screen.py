@@ -3,7 +3,7 @@ Screen regression for the Ferguson Ariva T750i firmware V1.20B2 (slow, about
 2 minutes): an M3821 with the SDK's dual-CPU build, whose SEE program runs on
 the second core (chips/see.py).  Its OSD is not the M36F GMA's but a layer
 of the newer display engine at 0xB8006900, which the drivers set up through
-register lists in RAM the display engine loads every frame (gma_capture.py:
+register lists in RAM the display engine loads every frame (ali/gma_capture.py:
 de_registers / de_layers) -- an ARGB1555 bitmap of 1280 x 720.  The
 application, with its empty channel database, opens its first-install
 wizard ("Witamy": region, language, display mode, aspect ratio, free-to-air

@@ -1172,7 +1172,7 @@ masked, everything polled) for the same bootloader. It prints the same banner an
   chip through the watchdog, as the M3801 loaders' own `reboot` does
   (0xB8018500 = 0xFFFFF000, then 0x67 at +4: the SDK's `dog_m3327e`), so the
   bootloader starts as at power-on; only when no reset comes within about
-  0.3 s -- in the emulator, which has no chip reset (`src/watchdog.py`, opt-in,
+  0.3 s -- in the emulator, which has no chip reset (`src/ali/watchdog.py`, opt-in,
   counts and records the overflows only) -- does it stop the watchdog, switch
   the OSD layer off and jump into the loader's warm restart (`$s8` =
   0xdeadbead) as before.
@@ -1265,7 +1265,7 @@ AT+HTTPREAD's OK --, `at` and `cu` through IN tokens spoilt on the bus
 (UTMI errors), the module losing its configuration and its hub port alone
 set up again by `at` (the stick next to it untouched), unplugged), the
 watchdog (running in reset mode from the start, fed every
-0.1 s, never overflowing through all of it; the model in `src/watchdog.py`),
+0.1 s, never overflowing through all of it; the model in `src/ali/watchdog.py`),
 `video init` (the Opticum's table: 720p timing, the HDMI
 transmitter out of reset and unmuted, the board's own TV encoder values),
 `reboot` / `/restart` (arming the watchdog first), `bootloader` with a held c key, the updater's
@@ -1381,7 +1381,7 @@ demo screen, the colour bars, black, greys, white and red, checked through
 the camera.
 `info` reads 0xB8006300 as 0 when the demo starts after a reset, so the
 chip does not set bit 19 itself. The emulator now shows what the box
-showed (`gma_capture.py`, `chips/m3801.py`): a revision-1 head's colours go
+showed (`ali/gma_capture.py`, `chips/m3801.py`): a revision-1 head's colours go
 through its matrix -- all zero, black -- and bit 19 makes them YCbCr;
 `run_dump_maciej_demo_v4_comsat.py` zeroes the matrix and sets the bit.
 
@@ -1434,7 +1434,7 @@ pulse (`mw` putting 7 into +0xF2 with a 32-bit store) left it silent until it
 was switched off, so `usb reg` refuses the PHY's registers and only `usb
 init` touches them, the way the firmware does.
 
-`src/usb_host.py` models the port, endpoint 0's control transfers,
+`src/ali/usb_host.py` models the port, endpoint 0's control transfers,
 endpoint B's IN with DMA -- one packet into RAM, the token again every
 millisecond while the device answers NAK, the data toggle, "no response",
 the FIFO reset that ends it: all as measured on the box, below --

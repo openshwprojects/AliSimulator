@@ -5,7 +5,7 @@ sim.set_signal(True) -- its sidecar's tuner model (the MxL603 family's
 protocol for the board's MxL608, tuners.py) on the I2C bus and the M3821's
 internal demodulator reporting lock (chips/m3821.py: register 0x1D bit 6 for
 DVB-T, the T2 state in 0x67 / 0x11D) -- and a transport stream behind it
-(sim.attach_mux: the demultiplexer model at 0xB8022000, dmx_m36.py, whose PID
+(sim.attach_mux: the demultiplexer model at 0xB8022000, ali/dmx_m36.py, whose PID
 filters this driver writes as single entries; one service, "AliSimulator
 TV").  The home menu is the same as without a signal (compared with
 r265lite_signal_screen.png); then the remote opens "Skan kanałów" (RIGHT,

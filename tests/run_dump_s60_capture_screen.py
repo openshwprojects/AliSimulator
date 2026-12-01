@@ -6,7 +6,7 @@ sidecar's device.chipId): under the family's own 0x3602 its application's
 USB host attach gave its controller no base and the host's start ran into its
 assertion.  As a C3603 it reads a product with the DVB-S2 demodulator, whose
 S3501 answers at I2C 0x33; its bootloader reads the flash with the quad I/O
-read 0xEB, and its application decodes its boot logo (video_m36.py) and,
+read 0xEB, and its application decodes its boot logo (ali/video_m36.py) and,
 with no signal, shows its "No Signal!" message, which is captured and
 compared with s60_screen.png.  GPIO 25 is pulled up (the sidecar's
 device.gpioPullUps): the USB power switch's fault flag -- while it read

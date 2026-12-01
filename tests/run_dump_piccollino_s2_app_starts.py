@@ -2,7 +2,7 @@
 """The Edision Piccollino S2 firmware v.1375 (System ID 6B000100, ALi M3521A /
 C3505 with 128 MB DDR3 and 8 MB SPI flash, chips/c3505.py) boots through the
 boot-ROM path in boot SRAM at 0x9FE00800, copies its bootloader to 0x81000000,
-shows its boot logo through VideoOutputM36F (video_m36.py, VSync interrupts on
+shows its boot logo through VideoOutputM36F (ali/video_m36.py, VSync interrupts on
 IC line 2), unpacks seecode ("M3606 SEE" at 0x3F0000) to 0xA6000200 and
 maincode(AV) (at 0x060000) to 0x80000200, and starts both cores (main EBase
 0x80002000, SEE EBase 0x86002001).  The application drives its CH455 front panel

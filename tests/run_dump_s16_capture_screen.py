@@ -5,7 +5,7 @@ family, chips/m3602.py), whose board reads the chip ID 0x3603 (its sidecar's
 device.chipId) and has its S3501 DVB-S2 demodulator on the I2C bus at 0x33
 (device.demodModel).  Its bootloader reads the 4 MB flash with the quad I/O
 read 0xEB and starts the application (Application 1.0.0@SDK4.0ba.7.1_SAB_S2),
-which decodes its boot logo (video_m36.py), drives its TM1650-compatible front
+which decodes its boot logo (ali/video_m36.py), drives its TM1650-compatible front
 panel on GPIO 62 / 63 (" on ", "Strt", "OOO1"), and shows the channel banner
 of its first channel ("1 $无线新闻台(新天11号)", 12 GE commands, 935 colours),
 captured and compared with s16_screen.png.  Then the remote's OK opens the

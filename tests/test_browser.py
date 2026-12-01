@@ -40,7 +40,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import fat_image  # noqa: E402
 import https_gateway  # noqa: E402
 import run_dump_maciej_demo_v4 as v4  # noqa: E402
-from usb_host import VirtualEthernet, VirtualHub, VirtualKeyboard, VirtualStick  # noqa: E402
+from ali.usb_host import VirtualEthernet, VirtualHub, VirtualKeyboard, VirtualStick  # noqa: E402
 
 # Self-signed RSA-2048 certificate & key for 'sec.test' (valid 2026..2040) for offline TLS 1.2 testing
 TEST_TLS_PEM = """-----BEGIN CERTIFICATE-----

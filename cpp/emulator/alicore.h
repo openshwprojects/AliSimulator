@@ -606,7 +606,7 @@ class Core {
   uint64_t trng_state_ = 0x5EEACE5512345678ull;
   uint32_t osd_pal_[2][256];
 
-  // Hardware I2C Master blocks (SCB0..SCB3 at 0x18200, 0x18700, 0x18B00, 0x18D00: i2c_scb.py)
+  // Hardware I2C Master blocks (SCB0..SCB3 at 0x18200, 0x18700, 0x18B00, 0x18D00: ali/i2c_scb.py)
   struct ScbI2c {
     uint8_t ic_line = 0xFF;
     uint8_t control = 0, status = 0, ier = 0, flags = 0, slave = 0;

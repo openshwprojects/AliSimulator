@@ -1,6 +1,6 @@
 """
 Unit test (fast): the transport stream the demultiplexer model feeds a locked
-channel (transport_stream.py, dmx_m36.py).  Checks the table builders -- the
+channel (transport_stream.py, ali/dmx_m36.py).  Checks the table builders -- the
 MPEG-2 CRC-32, the section lengths, the TS packetisation with continuity
 counters -- and the demultiplexer register model on a booted-but-not-run
 dump.bin: the filter RAM write port (mask / value as the driver's
@@ -248,7 +248,7 @@ check(apdu_resp[0] == 0x26 and apdu_resp[-2:] == b"\x98\x08",
       f"Conax init APDU returns procedure byte 0x26 and SW 98 08 (8 bytes available)")
 
 # MPEG-2 Video Engine slice decoding & video background compositing
-import video_m36
+from ali import video_m36
 slices = video_m36.encode_dc_iframe_slices([[80, 200], [160, 40]], cb_mb=96, cr_mb=176)
 decoded = video_m36.decode_mpeg2_slices(slices, 2, 2)
 check(decoded is not None and decoded.shape == (32, 32, 3) and int(decoded[0, 16, 0]) > int(decoded[0, 0, 0]),

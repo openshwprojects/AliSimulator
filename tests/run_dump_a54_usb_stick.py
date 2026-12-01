@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 The Ferguson Ariva 54 firmware V1.3B1 (ALi C3503D) with a USB stick in its EHCI port
-(ehci_host.py: the C3503 / C3505 / C3507 controller at 0xB803A000, interrupt-controller line 36
+(ali/ehci_host.py: the C3503 / C3505 / C3507 controller at 0xB803A000, interrupt-controller line 36
 here; usb_stick_ui.attach plugs in a 128 MB FAT32 VirtualStick, as the GUIs do).  About 39 s after
 power-on the application's USB task starts the controller: the glue writes HCSPARAMS (0x13) and
 HCCPARAMS (0), which land, it enables line 36 and resets the OHCI companion, whose reset bit

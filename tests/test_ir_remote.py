@@ -1,5 +1,5 @@
 """
-Fast checks of the IR remote support (ir_remote.py), no firmware boot:
+Fast checks of the IR remote support (ali/ir_remote.py), no firmware boot:
 
 1. nec_rlc() frames decode to the right key code with a Python copy of the
    firmware's receive path: generate_code() run-length grouping (8 us ticks,
@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import numpy as np
 
-import ir_remote
+from ali import ir_remote
 
 UNIT, PREC = 530, 280
 INVALID = 0xFFFFFFFF
@@ -228,7 +228,7 @@ def main():
             m3329.remote_frame('OK') != (0x01, 0x12, 0xFE)):
         print("[FAIL] M3329 8-byte {nec32, vkey} remote_frame mapping")
         ok = False
-    from video_m36 import VideoOutput
+    from ali.video_m36 import VideoOutput
     vpo = VideoOutput(sim, register=0xB8004004, line=9, field_bit=0, reset=(0x60, 0x08))
     sim.poke(sim._ic_en, (1 << 9).to_bytes(4, 'little'))
     sim._mmio_write(sim.mu, 0x4004, 4, 0x14, None)

@@ -15,7 +15,7 @@ max_diff_pct.
 
 A `navigation` sequence then drives the UI: each step is a remote-control key
 name (sent through the emulated IR receiver and the firmware's own key table,
-see ir_remote.py), ("panel", code) for a front-panel key (answered by the
+see ali/ir_remote.py), ("panel", code) for a front-panel key (answered by the
 panel decoder's key reads: 2 of them see it pressed, ("panel", code, reads)
 another number) or ("wait", seconds) for no key -- the firmware
 goes on by itself for that long --, with the least number of pixels the step
@@ -38,7 +38,7 @@ import numpy as np
 from uc_const import UC_MIPS_REG_PC
 
 import dump_catalog
-import gma_capture
+from ali import gma_capture
 import report_artifacts
 from front_panel import make_panel
 from simulator import AliMipsSimulator, default_engine, flash_size_for

@@ -151,7 +151,7 @@ class M3503(UpperRamMixin, M3602):
         self.nim = self.demod = InternalDemod(sim)
         self._install_upper_ram_and_scb3()
         # the crypto engine's DMA and SHA unit, which the SEE's program hashes the application with
-        from crypto_engine import CryptoEngine
+        from ali.crypto_engine import CryptoEngine
         self.ce = CryptoEngine(sim)
         self.core_devices = self.core_devices + (self.ce,)
 

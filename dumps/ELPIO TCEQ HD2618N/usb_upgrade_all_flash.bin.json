@@ -1,0 +1,43 @@
+{
+  "file": "usb_upgrade_all_flash.bin",
+  "device": {
+    "brand": "Elpio",
+    "model": "tc'eq HD2618N",
+    "type": "DVB-T HD receiver",
+    "board": null,
+    "soc": "MStar MSD7818 \"Kronus\" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board \"MSTAR KRNOUS\"; not an ALi chip)",
+    "family": "MSD7818 (MStar platform)",
+    "demod": "the chip's own DVB-T demodulator (not modelled)",
+    "tuner": null,
+    "flash": "4 MB SPI",
+    "panel": null,
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "update",
+    "version": "tceq_hd2618n_2011-11-24 (application built Nov 24 2011, U-Boot 1.1.6 of Nov 23 2011)",
+    "date": "2011-11-24",
+    "size": 3034232,
+    "sha1": "6bfb98a759846856824d5d6c2d163b0504374708",
+    "layout": "an MStar USB upgrade file: a U-Boot script (`cusid 4d5354 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x2E3C74 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x263C55 bytes, 7245236 unpacked, loaded at 0x80000180, entered at 0x80000224)"
+  },
+  "source": {
+    "url": "https://www.gutek.com.pl/pobierz/softy/tceq_hd2618n/tceq_hd2618n_2011-11-24.rar",
+    "site": "gutek.com.pl",
+    "author": "Elpio, mirrored by Gutek",
+    "date": "2026-11-30",
+    "login": false,
+    "note": "Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive tceq_hd2618n_2011-11-24.rar; downloaded on 2026-11-30"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": false,
+    "panelText": null,
+    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its \"Reset TSP CPU\" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank)."
+  },
+  "desc": [
+    "Elpio tc'eq HD2618N: a DVB-T receiver on MStar's MSD7818 (\"Kronus\"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 4d5354 1 1), which U-Boot runs from a USB stick.",
+    "Its remote (the application's key table, MSD7818.find_key_table): UP 0x44, DOWN 0x48, LEFT 0x40, RIGHT 0x4C, OK 0x06, MENU 0x03, EXIT 0x0F, POWER 0x0C."
+  ]
+}

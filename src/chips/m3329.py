@@ -30,7 +30,7 @@ bootloader, the "userdb(64+64)" chunk in the last two 64 KB sectors.
 Its interrupt controller has its status word at 0xB8000038 and its enables
 at 0xB800003C (lines 0..16, on IP3: simulator.set_ic_layout).  The video
 decoder (0xB8004200) and the video output's interrupt (0xB8004004: enables
-bits 0..4, status bits 8..12) are the M36xx's (video_m36.py), both on line 9;
+bits 0..4, status bits 8..12) are the M36xx's (ali/video_m36.py), both on line 9;
 the IR receiver is the later chips' controller at 0xB8001100 on line 7.  Its
 remote (the table at 0x8003E0CC: command byte and complement per key, the
 customer code 0x205D from 0x8003B644) is NEC address 0x04 / 0xBA, received
@@ -89,7 +89,7 @@ GLOBO_M3329_KEYS = {
 KEY_CONFIG = 0x8003B640
 
 
-from ir_remote import bitrev8 as _rev8
+from ali.ir_remote import bitrev8 as _rev8
 
 
 class Uart16550:
@@ -311,7 +311,7 @@ class M3329(ChipFamily):
         self.uart2 = Uart16550(sim)
         self._configure_flash()
         sim.set_ic_layout(IC_STATUS, IC_ENABLE)
-        from video_m36 import VideoEngine, VideoOutput
+        from ali.video_m36 import VideoEngine, VideoOutput
         self._ve = VideoEngine(sim, line=VIDEO_LINE, reset=(0x60, 0x04))
         self._ve_e = VideoEngine(sim, line=12, reset=(0x60, 0x04), base=0xB8013200)
         self.video_output = VideoOutput(sim, register=VPO_INT, line=VIDEO_LINE, field_bit=0, reset=(0x60, 0x08))
@@ -324,7 +324,7 @@ class M3329(ChipFamily):
         self.osd = Osd(sim)
         # M3329E (Opticum 7300 PVR) integrates GE_M36 at 0xB800E000 and polls
         # SND_M3327 reset-completion bits at 0xB80020E3 / 0xB80020E4 bit 0.
-        from ge_m3602 import GeM3602
+        from ali.ge_m3602 import GeM3602
         self.ge = GeM3602(sim, base=0xE000)
         self.snd_ready = ReadyBits(sim, {0x20E3: 0x01, 0x20E4: 0x01})
         self._ir_usr_code = None
@@ -449,7 +449,7 @@ class M3329(ChipFamily):
                 b0, b1, k, _ = sim.peek(a, 4)
                 if b0 ^ b1 == 0xFF and k == code:
                     return _rev8(customer >> 8), _rev8(b1), _rev8(customer & 0xFF)
-        import ir_remote
+        from ali import ir_remote
         import numpy as np
         if not sim._ir_key_table:
             ram = np.frombuffer(sim.ram_buffer, dtype=np.uint8, count=min(sim.ram_size, 0x2000000))

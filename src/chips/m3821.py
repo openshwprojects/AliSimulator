@@ -29,8 +29,8 @@ M3801 driver's SF_INS command register.  Its start-up runs its large
 memory copies through an 8-channel descriptor-ring DMA engine (DmaRings)
 and fills the sound engine's PCM ring, whose read index must follow the
 write index (MirrorRegisters); then it draws its OSD through the same
-graphics engine (0xB800A000, ge_m36f.py) and display layer (0xB8006300,
-gma_capture.py) as the M3801 boxes, so nothing of the display is this
+graphics engine (0xB800A000, ali/ge_m36f.py) and display layer (0xB8006300,
+ali/gma_capture.py) as the M3801 boxes, so nothing of the display is this
 family's own.  Firmware 1.2.0's application also waits, before it draws,
 for a start bit it sets in the block at 0xB802A000 to clear (install(); most
 likely the HDMI transmitter's DDC reading the TV's EDID: the block's +0x08
@@ -541,9 +541,9 @@ class M3821(ChipFamily):
         self.spi = SpiStream(sim)
         self.dma = DmaRings(sim)
         self.demod = Demodulator(sim)
-        # the transport-stream demultiplexer DMX0 at 0xB8022000, the M3801's block (dmx_m36.py),
+        # the transport-stream demultiplexer DMX0 at 0xB8022000, the M3801's block (ali/dmx_m36.py),
         # whose PID filters this generation's driver writes as single entries; it polls the ring
-        from dmx_m36 import Demux
+        from ali.dmx_m36 import Demux
         self.dmx = Demux(sim, pid_entries=True)
         # the OTP memory, with what the board's sidecar says its chip holds
         import dump_catalog

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-The crypto engine's DMA and SHA unit (crypto_engine.py), without firmware: a
+The crypto engine's DMA and SHA unit (ali/crypto_engine.py), without firmware: a
 DMA job feeding the SHA unit hashes its source with SHA-256, the digest's
 words read through the index register, the job's done bit interrupts on
 line 44 while its enable is set and the acknowledge (write 1 to clear) drops
@@ -12,7 +12,7 @@ import struct
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
-from crypto_engine import CE, CryptoEngine
+from ali.crypto_engine import CE, CryptoEngine
 
 failures = 0
 

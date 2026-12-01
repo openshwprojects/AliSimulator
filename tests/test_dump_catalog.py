@@ -18,7 +18,7 @@ import chips
 import dump_catalog
 import dump_table
 import front_panel
-import ir_remote
+from ali import ir_remote
 import tuners
 
 print("=== Test: every firmware image has a correct sidecar (dump_catalog.py) ===")

@@ -9,7 +9,7 @@ NIT, its video / audio PIDs and the EIT, and the model answers every one:
 the PMT with the programme number of the channel read from the dump's own
 channel database ("TVP Opole", programme 0x11 on PID 0x6A5; "Polsat Sport
 News", 0x1A on 0x321).  The TDT's time, 10/10 12:00 UTC, goes into the
-chip's real-time clock (rtc_m36.py), whose time plus its time zone (+1 h)
+chip's real-time clock (ali/rtc_m36.py), whose time plus its time zone (+1 h)
 the UI shows: the channel banner reads "10/10 13:00" and carries the
 multiplex's EIT -- "Next: 14:00-15:00 TVP Opole next" under "TVP3 Opole" /
 0009, above it "Now: 13:00-14:00 TVP Opole now" or, when the banner comes

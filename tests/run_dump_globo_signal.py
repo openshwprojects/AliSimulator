@@ -19,7 +19,7 @@ import time
 
 import numpy as np
 
-import gma_capture
+from ali import gma_capture
 import report_artifacts
 from front_panel import make_panel
 from simulator import AliMipsSimulator, flash_size_for

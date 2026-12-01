@@ -42,7 +42,7 @@ def survey_one(path, budget_m, out_dir):
     """Boot one image (in this process) and print its result as one JSON line."""
     import numpy as np
     from unicorn.mips_const import UC_MIPS_REG_PC
-    import gma_capture
+    from ali import gma_capture
     from front_panel import make_panel
     from simulator import AliMipsSimulator, flash_size_for
 

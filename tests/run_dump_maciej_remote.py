@@ -7,7 +7,7 @@ The keys travel the real path: sim.press_key() looks the key up in the UI's
 own key table in RAM, encodes it as an NEC frame and feeds it to the emulated
 M6303 IR receiver (run-length FIFO + interrupt line 19); the firmware's ISR,
 NEC decoder, pan buffer and key task turn it into a UI key message, and the
-redraw goes through the GE model (see ir_remote.py, ge_m36f.py).
+redraw goes through the GE model (see ali/ir_remote.py, ali/ge_m36f.py).
 
   DOWN  -> the language highlight moves (and the UI switches language)
   OK    -> the wizard goes to its step 2, the aspect-ratio list

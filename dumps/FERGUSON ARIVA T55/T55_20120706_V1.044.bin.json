@@ -1,0 +1,43 @@
+{
+  "file": "T55_20120706_V1.044.bin",
+  "device": {
+    "brand": "Ferguson",
+    "model": "Ariva T55",
+    "type": "DVB-T HD receiver",
+    "board": null,
+    "soc": "MStar MSD7818 \"Kronus\" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board \"MSTAR KRNOUS\"; not an ALi chip)",
+    "family": "MSD7818 (MStar platform)",
+    "demod": "the chip's own DVB-T demodulator (not modelled)",
+    "tuner": null,
+    "flash": "4 MB SPI",
+    "panel": null,
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "update",
+    "version": "T55_20120706_V1.044 (application built Jul  6 2012, U-Boot 1.1.6 of Feb 21 2012)",
+    "date": "2012-07-06",
+    "size": 3086476,
+    "sha1": "f35b77f04d3cf70aa3d13249dbc0994f2a278eee",
+    "layout": "an MStar USB upgrade file: a U-Boot script (`cusid 169b 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x2F0888 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x27086B bytes, 7353012 unpacked, loaded at 0x80000180, entered at 0x80000224)"
+  },
+  "source": {
+    "url": "https://www.gutek.com.pl/pobierz/softy/ferguson_t55/ferguson_t55_v1044.rar",
+    "site": "gutek.com.pl",
+    "author": "Ferguson, mirrored by Gutek",
+    "date": "2026-11-30",
+    "login": false,
+    "note": "Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive ferguson_t55_v1044.rar; downloaded on 2026-11-30"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": null,
+    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): draws its first-installation wizard at 1280x720, which starts the channel search by itself when its countdown (\"Start OK(4 sec.)\") runs out; the search (\"Channel Search\": DTV 000 / Radio 000, 474.0MHz/8MHz, a progress bar; BACK EXIT, MENU Skip) stays on its first frequency: the chip's demodulator is not modelled, so it waits for a lock.  The remote's frames reach the application (customer code 0xFC01; its keys are decoded and taken from the IR FIFO) but the search does not act on them."
+  },
+  "desc": [
+    "Ferguson Ariva T55: a DVB-T receiver on MStar's MSD7818 (\"Kronus\"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.",
+    "Its remote (the application's key table, MSD7818.find_key_table): UP 0x17, DOWN 0x1A, LEFT 0x41, RIGHT 0x42, OK 0x15, MENU 0x16, EXIT 0x5B, POWER 0x01."
+  ]
+}

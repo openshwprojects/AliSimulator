@@ -788,7 +788,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
         if np is None:
             return
         if self.ge is None:
-            import ge_m36f
+            from ali import ge_m36f
             ram = np.frombuffer(self.ram_buffer, dtype=np.uint8, count=self.ram_size)
             self.ge = ge_m36f.GeM36F(ram, log=self.log)
         L, h = cpp_core.lib(), self._core.handle
