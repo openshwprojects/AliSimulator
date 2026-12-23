@@ -5,7 +5,8 @@ The Cabletech URZ0083Q's panel driver talks to its TM1628-class LED driver
 over STB / CLK / DIO (GPIO 11 / 31 / 9, bank 0: DO 0x054, DI 0x050): STB low,
 bytes LSB first (set DIO, CLK high, CLK low), STB high.  A key read sends the
 command 0x42 and then clocks 40 bits in, reading the GPIO DI register while
-CLK is low before each rising edge.  The decoder follows the DO writes and,
+CLK is low before each rising edge; the Openbox S9's driver and the Ariva T50's
+read it after the edge.  The decoder follows the DO writes and,
 through di_override(), drives DIO with the key bytes it answers: all zero (no
 key) by default, press_key(code) -> that key's bit for hold_reads reads.
 
@@ -54,8 +55,8 @@ class BitBang:
             self.write_byte(b)
         self.set(STB, 1)
 
-    def read_keys(self):
-        """0x42 then 5 bytes clocked in like the firmware: read DI with CLK low."""
+    def read_keys(self, after_edge=False):
+        """0x42 then 5 bytes clocked in like the firmware: read DI with CLK low, or after its rising edge."""
         self.set(STB, 0)
         self.write_byte(0x42)
         self.dir &= ~(1 << DIO)                     # DIO becomes an input
@@ -63,8 +64,11 @@ class BitBang:
         for _ in range(5):
             v = 0
             for i in range(8):
-                v |= self.read_dio() << i
+                if not after_edge:
+                    v |= self.read_dio() << i
                 self.set(CLK, 1)
+                if after_edge:
+                    v |= self.read_dio() << i
                 self.set(CLK, 0)
             out.append(v)
         self.dir |= 1 << DIO
@@ -128,6 +132,10 @@ def main():
     dec.press_key(TM1628Decoder.key_code(9, 1))      # KS9 / K1: byte 4, bit 0
     check(cpu.read_keys() == [0, 0, 0, 0, 0x01], "KS9/K1 lands in the last byte, bit 0")
     check(cpu.read_keys() == [0, 0, 0, 0, 0], "one read by default")
+    for code, want in ((0, [1, 0, 0, 0, 0]), (7, [0x80, 0, 0, 0, 0]), (12, [0, 0x10, 0, 0, 0]), (39, [0, 0, 0, 0, 0x80])):
+        dec.press_key(code, hold_reads=2)
+        got = cpu.read_keys(after_edge=True), cpu.read_keys()
+        check(got == (want, want), f"key bit {code}, read after the clock's rising edge and before it: {got}")
     # a click in tv_gui.py's window, press_key() without a number: these boards take a key at its second read
     for dump, name in (("CABLETECH URZ0083Q/Cabletech URZ0083Q/EN25Q32B.bin", "▼"), ("CABLETECH_urz0194s_v1_0_8.bin", "◀"),
                        ("srt8115.BIN", "▲")):                    # (KS9 / K1 on all three)
@@ -136,7 +144,7 @@ def main():
         board.press_key(dict(keys)[name])
         got = [bcpu.read_keys()[4] for _ in range(6)]
         check(got == [1, 1, 1, 0, 0, 0], f"{dump}: a click is seen by three reads: {got}")
-    check(dec.key_reads_answered == 6 and dec.key_read_count == 6, "every key read answered and counted")
+    check(dec.key_reads_answered == 14 and dec.key_read_count == 14, "every key read answered and counted")
     cpu.frame(0x44)
     cpu.frame(0xC0, 0x7F)                            # display writes still work after key reads
     check(dec.ram[0] == 0x7F, "display write after key reads")

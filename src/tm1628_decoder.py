@@ -11,8 +11,9 @@ command byte plus its data bytes:
   0x40       data command: write display RAM, auto-increment address
   0x44       data command: write display RAM at a fixed address
   0x42       data command: read the key matrix (the chip then shifts out 5
-             bytes; the CPU switches DIO to input and reads it after each
-             CLK falling edge, i.e. before the next rising edge)
+             bytes, a bit at each CLK falling edge; the CPU switches DIO to
+             input and reads it before the next rising edge, or, as the
+             Openbox S9 does, after it)
   0xC0+addr  display RAM address (0..13), followed by the data bytes
   0x80-0x8F  display control: bit 3 on/off, bits 0-2 brightness
 
@@ -76,7 +77,7 @@ class TM1628Decoder(PanelDecoder):
         self.frame = None                   # bytes of the frame in progress (None: STB high)
         self.bits = []                      # bits of the byte in progress (LSB first)
         self._key_read = False              # after a 0x42 command: the chip drives DIO
-        self._rises = 0                     # CLK rising edges since the key command byte
+        self._rises = 0                     # CLK rising edges since the key command byte (dio_in)
 
         # Chip state
         self.ram = [0x00] * self.RAM_SIZE
@@ -172,7 +173,7 @@ class TM1628Decoder(PanelDecoder):
             clk = (value >> self.clk_bit) & 1
             if clk and self.frame is not None:
                 if self._key_read:
-                    self._rises += 1                # the chip shifts the next key bit out
+                    self._rises += 1
                 else:
                     dio = (self._prev_reg_values.get(self.dio_offset, 0) >> self.dio_bit) & 1
                     self.bits.append(dio)
@@ -278,9 +279,8 @@ class TM1628Decoder(PanelDecoder):
             self.native_press(self.key_bytes, hold_reads)
 
     def dio_in(self):
-        """Level the chip drives on DIO now: during a key read the bit the CPU
-        is clocking in (it reads DI while CLK is low, before the rising edge
-        that shifts the next bit; LSB first, 5 bytes), else 0."""
+        """Level the chip drives on DIO now: during a key read the bit it put
+        there as CLK fell last (LSB first, 5 bytes), else 0."""
         if self.native is not None:
             return self.native(0)
         if not self._key_read or self.frame is None:
@@ -293,7 +293,7 @@ class TM1628Decoder(PanelDecoder):
                 self._press_reads_left -= 1
                 if self._press_reads_left == 0:
                     self.key_bytes = [0x00] * self.KEY_BYTES    # released from the next read on
-        n = self._rises
+        n = max(0, self._rises - self.prev_clk)         # (CLK high: the next bit comes as it falls)
         if n >= 8 * self.KEY_BYTES:
             return 0
         return (self._answer[n // 8] >> (n % 8)) & 1

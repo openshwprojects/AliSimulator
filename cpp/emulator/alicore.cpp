@@ -1278,7 +1278,7 @@ int Core::tm1628_dio_in() {
       if (--t.key_hold == 0) memset(t.key_bytes, 0, 5);
     }
   }
-  uint32_t n = t.rises;
+  uint32_t n = t.rises && t.prev_clk ? t.rises - 1 : t.rises;   // the chip puts the next bit out as CLK falls
   if (n >= 40) return 0;
   return (t.answer[n >> 3] >> (n & 7)) & 1;
 }
