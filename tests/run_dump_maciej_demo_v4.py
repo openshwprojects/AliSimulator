@@ -2,7 +2,9 @@
 """The Maciej demo v4 on the original Opticum HD N2 bootloader, in the emulator.
 
 Boots the shipped v4 flash image (firmware/maciej_app/bin: dump_maciej.bin
-with the demo as its main code, started by the original bootloader) and
+with the demo as its main code, started by the original bootloader; the demo's
+source is its own repository, AliApp, and the two of its headers this test
+reads are pinned in tests/data/maciej_v4/) and
 drives it only through its inputs -- UART bytes, IR frames into the remote
 control receiver, front-panel key presses on the TM1650, a USB stick, a USB
 keyboard, a USB mouse, a USB hub with devices behind it and an LTE module
@@ -20,9 +22,10 @@ experimental display set-up (the Opticum's table, ending with the HDMI
 transmitter's start), the restart through the original bootloader and the UART
 updater's boot capture from the running demo (the same image on the Comsat TE
 1050 HD's board, no TM1650 but two buttons: run_dump_maciej_demo_v4_comsat.py).
-When a MIPS GCC is found the demo is also rebuilt from source and compared
-with the shipped application byte for byte.  No guest register, RAM or flash
-is patched.
+With ALIAPP_DIR set to an AliApp checkout (and a MIPS GCC) the demo is also
+rebuilt from that source and compared with the shipped application byte for
+byte (equal for the source of this release only; AliApp's later sources
+differ).  No guest register, RAM or flash is patched.
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ from pathlib import Path
 import re
 import shutil
 import struct
+import subprocess
 import sys
 import time
 import zipfile
@@ -55,6 +59,8 @@ from ali.usb_host import VirtualHub, VirtualKeyboard, VirtualModem, VirtualMouse
 import report_artifacts                                              # noqa: E402
 
 BIN = ROOT / "firmware/maciej_app/bin"
+# the shipped v4's video_init.h and font5x7.h (now AliApp's src/drivers/ and src/core/), pinned with the binary
+V4_DATA = ROOT / "tests/data/maciej_v4"
 STEM = "elektroda_ali_m3801_maciej_v4"
 PROMPT = b"m3801> "
 FB_PHYS = 0x02000000                 # the demo's picture (hw.h)
@@ -96,7 +102,7 @@ def nec_for(table_code):
 def video_table(key, rev=0):
     """The (offset, size, value) entries of a board's table for a chip revision in video_init.h
     (size 0: a wait)."""
-    text = (ROOT / "firmware/maciej_app/demo/video_init.h").read_text(encoding="utf-8")
+    text = (V4_DATA / "video_init.h").read_text(encoding="utf-8")
     body = text[text.index(f"video_init_{key}_rev{rev}["):]
     body = body[:body.index("};")]
     return [(int(o, 16), int(n), int(v, 16)) for o, n, v in
@@ -162,8 +168,19 @@ def check_artifacts():
 
 
 def check_rebuild(application, require):
+    """The demo rebuilt from an AliApp checkout (ALIAPP_DIR) equals the shipped one -- only when asked:
+    its source moves on in its own repository while this test keeps the released image."""
+    source = os.environ.get("ALIAPP_DIR")
+    if not source:
+        print("  [NOT APPLICABLE] rebuild from source: the demo's source is in AliApp; set ALIAPP_DIR to its "
+              "checkout to rebuild it and compare", flush=True)
+        return
+    builder = Path(source).resolve() / "build.py"
+    if not builder.is_file():
+        check(False, f"ALIAPP_DIR holds the demo's build.py ({builder})")
+        return
     try:
-        from firmware.maciej_app.build import DEMO_SOURCES, build, find_prefix
+        from firmware.maciej_app.build import find_prefix
         prefix = find_prefix(None)
     except SystemExit as exc:
         if require:
@@ -175,8 +192,10 @@ def check_rebuild(application, require):
         check(False, "complete MIPS toolchain (gcc, objcopy, objdump)")
         return
     out = ROOT / "build/maciej_app/selftest/demo_v4_rebuild"
-    built = build(out, "v4", prefix, sources=DEMO_SOURCES).read_bytes()
-    check(built == application, f"demo rebuilt from firmware/maciej_app/demo is byte for byte the shipped one "
+    subprocess.run([sys.executable, str(builder), "--version", "v4", "--demo", "--no-disasm",
+                    "--cross-prefix", prefix, "--output", str(out)], check=True)
+    built = (out / "app.bin").read_bytes()
+    check(built == application, f"demo rebuilt from {builder.parent} is byte for byte the shipped one "
                                 f"({len(built)} bytes)")
 
 
@@ -268,7 +287,7 @@ CON_COLS, CON_ROWS, CON_X0, CON_Y0, CON_TITLE_Y = 105, 42, 10, 32, 5
 
 def _font():
     rows = [tuple(int(v, 16) for v in re.findall(r"0x([0-9a-f]{2})", line))
-            for line in (ROOT / "firmware/maciej_app/demo/font5x7.h").read_text().splitlines()
+            for line in (V4_DATA / "font5x7.h").read_text().splitlines()
             if line.strip().startswith("{0x")]
     glyphs = {}
     for i, g in enumerate(rows):

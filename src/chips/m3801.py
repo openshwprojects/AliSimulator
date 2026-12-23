@@ -6,9 +6,40 @@ firmware identifies the silicon as an S3811 (chip ID 0x3811).  Nearly
 everything simulator.py models by default is this family's; what is added
 here is the internal COFDM demodulator's lock status (Demodulator), the
 transport-stream demultiplexer (ali/dmx_m36.py) and the real-time clock
-(ali/rtc_m36.py).
+(ali/rtc_m36.py).  The display output's interrupt is there on request
+(display_interrupt): the originals' SD output -- the SCART -- runs from it.
 """
 from .base import ChipFamily, DemodulatorLock
+
+# Bit 19 of 0xB8006004 (bit 3 of the status field vou_hal_get_status reads, bits 16..20)
+DISPLAY_FRAME_BIT = 1 << 19
+
+
+def display_interrupt(sim):
+    """The S3811's display output interrupt, as the M3602's (ali/video_m36.py's
+    VideoOutput: 0xB8006004, enables in bits 0..5, pending in bits 8..13,
+    interrupt-controller line 2), with bits 18 and 19 of the status flipping
+    every field.  Not installed by default: the boot and screen tests of the
+    M3801 dumps run without it.
+
+    The originals' SD output -- what the SCART shows next to the 720p HDMI
+    picture -- is the HD picture captured by VCAP (0xB8007000, the SDK's
+    VCAP_M36F: +0x04 bit 0 capture on, +0x10 the address of its 0x600-byte
+    filter table in RAM, +0x20 / +0x24 the frame it writes, +0x30.. +0x3C the
+    sizes in and out (1280 x 720 -> 720 x 288 a field), +0x00 bit 30 held
+    while those change, bit 8 = hand the frames to the display by itself)
+    and shown by the SD display at 0xB8007800 (+0x40 / +0x44 read 719 / 575
+    after a reset on a real chip; +0x00 = 3 switches it on).  The drivers'
+    set-up does all that but the capture: their line-meet handler (the SDK's
+    vp_isr_sdhd_linemeet; dump.bin calls the capture's start at 0x802BD00C,
+    dump_maciej.bin likewise) switches VCAP on, and gives
+    it the next of its four 720 x 576 frames (0xCF000 bytes apart) every
+    second field, only when bit 19 of the status is set -- without the
+    interrupt, or with only the M3602's field bit 18 flipping, VCAP stays off.
+    Which of the two bits a real chip flips for a 720p output is not known;
+    the handler reads only bit 19."""
+    from ali.video_m36 import VPO_FIELD_BIT, VideoOutput
+    return VideoOutput(sim, field_bit=VPO_FIELD_BIT | DISPLAY_FRAME_BIT)
 
 
 class Demodulator(DemodulatorLock):

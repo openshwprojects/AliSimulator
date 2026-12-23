@@ -461,6 +461,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `CABLETECH URZ0083/URZ0083_V1.2.3.abs` | Cabletech URZ0083 | ALi M3601E | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0083/v123.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `CABLETECH URZ0083/URZ0083_V1.2.5.abs` | Cabletech URZ0083 | ALi M3601E | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0083/v125.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `CABLETECH URZ0083Q/Cabletech URZ0083Q/EN25Q32B.bin` | Cabletech URZ0083Q | ALi M3801 | MaxLinear MxL603 family at I2C 0x60 on the first hardware... | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic2842886.html#13677891), Fairgrounds |
+| `CABLETECH URZ0083Q/jarekgol_20261203.bin` | Cabletech URZ0083Q | ALi M3801 | MaxLinear MxL603 family at I2C 0x60 on the first hardware... | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | yes / yes / yes | not recorded |
 | `CABLETECH URZ0086/URZ0086_V1.0.7.abs` | Cabletech URZ0086 | ALi M3606 | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/urz0086_v107.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `CABLETECH URZ0086/URZ0086_v1.1.0.abs` | Cabletech URZ0086 | ALi M3606 | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/urz0086_v110.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `CABLETECH URZ0086/URZ0086_v1.1.1.abs` | Cabletech URZ0086 | ALi M3606 | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/urz0086_v111.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
@@ -9961,6 +9962,29 @@ Gutek's review of the URZ0083 and URZ0086 (https://www.gutek.com.pl/tunery_cable
 Cabletech URZ0083Q DVB-T receiver on the ALi M3801 (PCB 6390-M3801-VER1.0), read from a working decoder.
 
 INFO.txt in the same folder gives the flash part and the PCB marking.
+
+
+## `CABLETECH URZ0083Q/jarekgol_20261203.bin`
+
+* **Box:** Cabletech URZ0083Q
+* **Type:** DVB-T receiver
+* **Board:** MC6390-VER1.0
+* **SoC:** ALi M3801 (M3801)
+* **Demodulator:** internal (NIM_S3811)
+* **Tuner:** MaxLinear MxL603 family at I2C 0x60 on the first hardware I2C master, like the 2013-4-2 URZ0083Q image: the application drives the MxL603 model to 474 MHz at start, then to 522 MHz for its channel 1
+* **Flash:** 4 MB SPI (part not recorded)
+* **Front panel:** TM1628-class 3-wire (CLK 31, DIO 9, STB 11)
+* **IR coding:** necfirst
+* **Image:** dump, DVB-T HD V1.1.2 (maincode "URZ0083Q" 2013-10-8), 2013-10-08, 4194304 bytes, SHA-1 dfa9e5795c025f50bddfc8659db8b1e1f1ee5fa2
+* **Layout:** bootloader 0x000000 (byte for byte the 2013-4-2 URZ0083Q dump's), HDCPKey 0x01FE00 ("Demo M3801"), maincode 0x020000 (LZO1X, 3.0 MB -> 6.99 MB), Radioback 0x320000, defaultdb 0x330000, userdb 0x34FF80 (24 channels) -- the dump.bin layout
+* **Source:** not recorded (2026-12-03). Given by the user on 2026-12-03 as jarekgol_20261203.bin (the name of the person who read it, by the file name); where it was published is not recorded.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> '----' -> 'OOO1'. Read from a box that was in use: its userdb holds 24 channels, so the application skips the first-install wizard (and the long flash database scan the 2013-4-2 image makes without channels) and tunes channel 1, TVP1 HD at 522 MHz, 3 s after start on the C++ core; without a signal it draws "Brak sygnału!" (no signal), the panel showing the channel number (0001, which the TM1628 decoder writes "OOO1").  The remote takes the URZ0083Q's "necfirst" coding: OK opens the channel list (All TV), UP / DOWN on live TV change channel and show the channel banner ("TVP2 HD", "Brak informacji", its clock at 07/12 01:01), MENU opens the main menu (Edycja Kanałów, Instalacja, Ustawienia Systemu, Narzędzia, games, media), and Narzędzia > Informacja shows HW_Module M3801, HW_Version MC6390-VER1.0, SW_Module URZ0083Q, SW_Version DVB-T HD V1.1.2, Date Oct 08 2013 (run_dump_urz0083q_2013_10_capture_screen.py, 2026-12-03).  This firmware's virtual-key numbers are shifted from TIMER onward like the other Libcore 8.x builds: a CH+ sent as VKEYS' 32 opened its timer list.
+
+A newer Cabletech URZ0083Q firmware than EN25Q32B.bin in the Cabletech URZ0083Q folder: application DVB-T HD V1.1.2 of Oct 08 2013 (Libcore 8.1j.0@SDK4.0bd.8.1j_20130424, iris.chen, Apr 24 2013 -- the URZ0194S's Libcore; application 1.0.0@SDK4.0bd.8.0_20120511byUSER) against V1.0.9 of Apr 02 2013 (Libcore 8.1h).  Its bootloader, HDCPKey and Radioback chunks are byte for byte that image's, its defaultdb differs in 9 bytes (the date), and both name the board MC6390-VER1.0.
+
+UART log in the simulator: APP init! / bl_panel_init! / bl_flash_init! / bl_verify_sw / success! / MC: APP init ok / << SDK4.0ba.4.0_20101217 >> / Libcore version 8.1j.0@SDK4.0bd.8.1j_20130424(gcc version 3.4.4 mipssde-6.06.01-20070420)(iris.chen@ Wed Apr 24 14:46:38 2013) / Application version 1.0.0@SDK4.0bd.8.0_20120511byUSER.
+
+The channel list (All TV, by the box's LCN order): 522 MHz -- 1 TVP1 HD, 2 TVP2 HD, 3 TVP Warszawa, 15 TVP Rozrywka, 16 TVP Kultura, 17 TVP Historia, 18 TVP Polonia, 19 TVP Info; 690 MHz -- 4 Polsat, 5 TVN, 6 TV4, 7 TV Puls, 8 TVN Siedem, 9 PULS 2, 10 TV6, 11 Polsat Sport News; 770 MHz -- 12 ESKA TV, 13 TTV, 14 POLO TV, 20 TV Trwam, 22 ATM Rozrywka, 23 TVP ABC, 24 Stopklatka TV; 730 MHz -- 21 TVN HD.  The regional TVP Warszawa places the scan in the Warsaw area; the 2013-era DVB-T multiplexes it lists no longer exist since Poland's DVB-T2 switch.
 
 
 ## `CABLETECH URZ0086/URZ0086_V1.0.7.abs`

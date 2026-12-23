@@ -899,9 +899,10 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   bytes +0x0A..+0x0F are 02 92 24 49 82 21, the display engine comes up with
   a PAL timing, the TV encoder with dozens of values -- and the drivers
   change single bits of them; values read on the box after a watchdog reset
-  are in `firmware/maciej_app/demo/s3811_rev1_reset_values.json`
-  (`gen_video_init.py` presets them; without them the replayed set-up gave
-  the TV no signal).
+  are in AliApp's `src/drivers/s3811_rev1_reset_values.json` (the v4 demo's
+  own repository; `src/drivers/gen_video_init.py` there presets them,
+  recording in this emulator; without them the replayed set-up gave the TV
+  no signal).
 * **GMA colours on the S3811** (layer enable 0xB8006300 / 0xB8006380):
   on revision 1 a region head is a 0x280-byte block -- the 40-byte head, a
   scaling filter table at +0x40 and, at +0x240, the matrix the layer's RGB

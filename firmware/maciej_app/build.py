@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Build the RAM application with a MIPS little-endian GCC cross toolchain."""
+"""Build the small RAM test applications (app.c: the v1-v3 releases; hello.c:
+the flash survey's) with a MIPS little-endian GCC cross toolchain, for the
+emulator's bootloader tests.
+
+The v4 demo (command line, TV picture, USB, the players) is its own repository
+now, AliApp (W:/GIT/AliApp locally); its released images stay in bin/ here
+for the tests that boot them."""
 import argparse
 import concurrent.futures
 import hashlib
@@ -28,54 +34,6 @@ def find_prefix(explicit=None):
 
 
 DEFAULT_LOAD_ADDRESS = 0x80000200
-# the v4 demo (demo/: command line, TV picture, front panel, remote, USB port)
-DEMO_SOURCES = ("demo/main.c", "demo/time.c", "demo/uart.c", "demo/gfx.c",
-                "demo/panel.c", "demo/ir.c", "demo/usb.c", "demo/kbd.c", "demo/dog.c", "demo/disk.c",
-                "demo/mouse.c", "demo/console.c", "demo/serial.c", "demo/eth.c",
-                "demo/tcp.c", "demo/net.c", "demo/explorer.c", "demo/ftp.c", "demo/smb.c", "demo/nes.c", "demo/gb.c",
-                "demo/play.c",
-                "demo/image.c", "demo/view.c", "demo/http.c", "demo/web.S", "demo/rf.c", "demo/snd.c",
-                "demo/z80.c", "demo/sms.c", "demo/zx.c", "demo/a26.c", "demo/c64.c", "demo/amiga.c", "demo/dos.c",
-                "demo/av.c", "demo/avc.c", "demo/mp2.c", "demo/md.c", "demo/zip.c", "demo/tls.c",
-                "demo/tls_anchors.S", "demo/ssdp.c", "demo/jpeghw.c", "demo/pce.c", "demo/col.c", "demo/msx.c",
-                "demo/ws.c", "demo/snes.c", "demo/neo.c", "demo/gba.c", "demo/a78.c", "demo/lnx.c", "demo/vec.c",
-                "demo/o2.c", "demo/intv.c", "demo/ngp.c", "demo/psx.c", "demo/cps.c", "demo/st.c", "demo/s16.c",
-                "demo/a8.c", "demo/sv.c", "demo/chip8.c", "demo/channelf.c", "demo/pokemini.c",
-                "demo/cpc.c", "demo/vic20.c", "demo/apple2.c", "demo/coco.c", "demo/cvm5.c",
-                "demo/z80con.c", "demo/arcadia.c", "demo/scv.c", "demo/vb.c", "demo/segacd.c",
-                "demo/bbc.c", "demo/ti99.c", "demo/oric.c", "demo/ted81.c", "demo/jp8bit.c",
-                "demo/s32x.c", "demo/cd32.c", "demo/arcade.c", "demo/x68k.c", "demo/threedo.c", "demo/pc98.c",
-                "demo/konami.c", "demo/williams.c", "demo/irem.c", "demo/taito.c", "demo/pico8.c",
-                "demo/jaguar.c", "demo/pcfx.c", "demo/n64.c",
-                "demo/web_fetch.c", "demo/html_dom.c", "demo/css_layout.c", "demo/js_engine.c", "demo/browser.c",
-                "demo/prof.c", "demo/web_font.c", "demo/svg_render.c")
-BEARSSL = HERE / "bearssl"                      # BearSSL 0.6's files a TLS client needs (bearssl/README.txt)
-# flags of single files after the common ones: the PlayStation player, whose rasterizer and GTE are the box's
-# busiest code, for the S3811's own CPU (a MIPS 24KEc: MIPS32 release 2's ext / ins / seb / seh, and the 24K's
-# pipeline for scheduling; its recompiler emits release-2 code already)
-FILE_FLAGS = {"demo/psx.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/dos.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/x68k.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/threedo.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/pc98.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/konami.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/williams.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/irem.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/taito.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/jaguar.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/pcfx.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/n64.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/gfx.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/image.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/zip.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/tls.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/web_fetch.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/html_dom.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/svg_render.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/css_layout.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/js_engine.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/web_font.c": ["-march=mips32r2", "-mtune=24kc"],
-              "demo/browser.c": ["-march=mips32r2", "-mtune=24kc"]}
 
 
 def _tree_digest(paths):
@@ -84,41 +42,6 @@ def _tree_digest(paths):
         h.update(str(p.name).encode("utf-8") + b"\0")
         h.update(p.read_bytes() + b"\0")
     return h.hexdigest()
-
-
-def build_bearssl(prefix, arch_flags, output):
-    """BearSSL's sources (bearssl/src/**/*.c, in name order) compiled into OUTPUT/bearssl/libbearssl.a
-    (deterministic: the same files give the same bytes); its path."""
-    objects = output / "bearssl"
-    objects.mkdir(parents=True, exist_ok=True)
-    sources = sorted(BEARSSL.glob("src/**/*.c"), key=lambda p: p.relative_to(BEARSSL).as_posix())
-    headers = sorted([*BEARSSL.glob("inc/*.h"), *BEARSSL.glob("src/*.h"), *BEARSSL.glob("shim/*.h")],
-                     key=lambda p: p.relative_to(BEARSSL).as_posix())
-    bssl_arch = [f for f in arch_flags if not f.startswith("-march=")]
-    flags = [*bssl_arch, "-march=mips32r2", "-mtune=24kc", "-w",
-             "-DBR_USE_URANDOM=0", "-DBR_USE_WIN32_RAND=0", "-DBR_USE_UNIX_TIME=0",
-             "-DBR_USE_WIN32_TIME=0", "-DBR_RDRAND=0", "-DBR_64=0", "-DBR_LOMUL=0",
-             "-I" + str(BEARSSL / "shim"), "-I" + str(BEARSSL / "inc"), "-I" + str(BEARSSL / "src")]
-    library = objects / "libbearssl.a"
-    stamp = objects / "bearssl.stamp"
-    want_stamp = hashlib.sha256((prefix + "\0" + "\0".join(flags) + "\0" +
-                                 _tree_digest([*sources, *headers])).encode("utf-8")).hexdigest()
-    if library.exists() and stamp.exists() and stamp.read_text(encoding="utf-8").strip() == want_stamp:
-        return library
-
-    def compile_one(src):
-        obj = objects / (src.stem + ".o")
-        subprocess.run([prefix + "gcc", *flags, "-c", str(src), "-o", str(obj)], check=True, cwd=objects)
-        return src.stem + ".o"
-
-    workers = min(8, max(2, os.cpu_count() or 4))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
-        names = list(pool.map(compile_one, sources))
-    if library.exists():
-        library.unlink()
-    subprocess.run([prefix + "ar", "rcsD", str(library), *names], check=True, cwd=objects)
-    stamp.write_text(want_stamp + "\n", encoding="utf-8")
-    return library
 
 
 def build(output, version="v1", cross_prefix=None, *, sources=("app.c",),
@@ -154,13 +77,7 @@ def build(output, version="v1", cross_prefix=None, *, sources=("app.c",),
              # Linux cross GCC may default to PIE even with -fno-pie on the
              # compile step. The bootloader supplies no dynamic ELF loader.
              "-static", "-no-pie",
-             "-Wall", "-Wextra", "-Werror", f'-DAPP_VERSION="{version}"',
-             # web.S's and tls_anchors.S's .incbin find their files in the demo's folder
-             "-Wa,-I" + str(HERE / "demo")]
-    libraries = []
-    if "demo/tls.c" in sources:                 # (wget's https://: BearSSL, its headers for tls.c)
-        libraries.append(str(build_bearssl(prefix, arch_flags, output)))
-        flags += ["-I" + str(BEARSSL / "shim"), "-I" + str(BEARSSL / "inc")]
+             "-Wall", "-Wextra", "-Werror", f'-DAPP_VERSION="{version}"']
     for name, value in (defines or {}).items():
         if not re.fullmatch(r"[A-Z_][A-Z0-9_]*", name):
             raise ValueError(f"invalid define name {name!r}")
@@ -168,12 +85,10 @@ def build(output, version="v1", cross_prefix=None, *, sources=("app.c",),
     all_sources = [start, *sources]
     obj_dir = output / "objs"
     obj_dir.mkdir(parents=True, exist_ok=True)
-    shared_deps = sorted([*HERE.glob("*.h"), *(HERE / "demo").glob("*.h"), *(HERE / "demo").glob("*.inc"),
-                          *(HERE / "demo").glob("*.html"), *(HERE / "demo").glob("*.bin")],
-                         key=lambda p: p.relative_to(HERE).as_posix())
+    shared_deps = sorted(HERE.glob("*.h"), key=lambda p: p.relative_to(HERE).as_posix())
     asm_deps_hash = _tree_digest(shared_deps)
     inc_re = re.compile(r'^\s*#\s*include\s*"([^"]+)"', re.MULTILINE)
-    search_dirs = (HERE / "demo", HERE)
+    search_dirs = (HERE,)
 
     def unit_deps_digest(src_path: Path) -> str:
         if src_path.suffix.lower() != ".c":
@@ -201,11 +116,7 @@ def build(output, version="v1", cross_prefix=None, *, sources=("app.c",),
         src_path = HERE / rel
         obj_path = obj_dir / f"{idx:03d}_{src_path.stem}.o"
         stamp_path = obj_dir / f"{idx:03d}_{src_path.stem}.stamp"
-        extra = FILE_FLAGS.get(rel, ())
-        has_march = any(e.startswith("-march=") for e in extra)
-        has_opt = any(e.startswith("-O") for e in extra)
-        unit_flags = [f for f in flags if not ((f.startswith("-march=") and has_march) or (f == "-Os" and has_opt))]
-        unit_flags += extra
+        unit_flags = flags
         u_deps = unit_deps_digest(src_path)
         unit_key = hashlib.sha256((prefix + "\0" + "\0".join(unit_flags) + "\0" + u_deps + "\0" +
                                    rel + "\0").encode("utf-8") + src_path.read_bytes()).hexdigest()
@@ -220,7 +131,7 @@ def build(output, version="v1", cross_prefix=None, *, sources=("app.c",),
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
         obj_files = list(pool.map(compile_unit, enumerate(all_sources)))
 
-    command = [prefix + "gcc", *flags, *obj_files, *libraries,
+    command = [prefix + "gcc", *flags, *obj_files,
                "-Wl,--build-id=none", "-Wl,-T," + str(linker_script),
                "-Wl,-Map," + str(output / "app.map"), "-o", str(elf)]
     subprocess.run(command, check=True)
@@ -244,13 +155,11 @@ def main():
     parser.add_argument("--cross-prefix", help="compiler prefix, including the final dash")
     parser.add_argument("--version", default="v1")
     parser.add_argument("--output", type=Path)
-    parser.add_argument("--demo", action="store_true",
-                        help="build the v4 demo (demo/*.c) instead of the small app.c")
     parser.add_argument("--no-disasm", action="store_true",
                         help="skip writing app.disasm for faster iterative builds")
     args = parser.parse_args()
     build(args.output or ROOT / "build" / "maciej_app" / args.version, args.version, args.cross_prefix,
-          sources=DEMO_SOURCES if args.demo else ("app.c",), disasm=not args.no_disasm)
+          disasm=not args.no_disasm)
 
 
 if __name__ == "__main__":

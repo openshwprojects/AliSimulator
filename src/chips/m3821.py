@@ -290,7 +290,8 @@ class DmaRings:
     descriptor submitted written to +0x28 + ch, and the index the engine has
     reached read back from +0x30 + ch, which the firmware polls (with 100 us
     delays) until it equals what it submitted; +0x48 / +0x4A hold the channels'
-    enable bits.  (The block the M3801 SDK calls VCAP_M36F: bit 0 of its +0x4B
+    enable bits.  (The M3801's DMA controller too -- once taken for VCAP_M36F,
+    which is at 0xB8007000 on the S3811: bit 0 of its +0x4B
     is the self-clearing reset the simulator answers for every chip,
     _SELF_COMPLETING.)  The simulator copies a descriptor's bytes the moment it
     is submitted.

@@ -2279,9 +2279,11 @@ class AliMipsSimulator:
     #    minutes in the simulator; the failure is then ignored).  The 13-bit
     #    calibration value read afterwards (+1, +2[4:0]) is only used on
     #    another chip revision and stays 0.
-    #  * VCAP_M36F (0xB800F000), opened by the video output: the driver sets
-    #    bit 0 of +0x4B and spins, without a timeout, until the hardware clears
-    #    it again.
+    #  * The S3811's DMA controller (0xB800F000; the M36F SDK's dma_s3601 --
+    #    taken for VCAP_M36F here before, which is at 0xB8007000, see
+    #    chips/m3801.display_interrupt), opened with VCAP (dma_open(7)): the
+    #    driver sets bit 0 of +0x4B and spins, without a timeout, until the
+    #    hardware clears it again.
     #  * The M36xx's DMA controller (dma_s3601, 0xB800F200), which the SEE's
     #    video output opens (the URZ0086's vpo_open): dma_dma_start sets bit 0
     #    of +0x4B the same way (bit 2 stops it, bit 7 reads busy).
