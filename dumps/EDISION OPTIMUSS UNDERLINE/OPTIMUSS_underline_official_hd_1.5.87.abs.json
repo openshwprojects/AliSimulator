@@ -39,10 +39,10 @@
     "application": true,
     "display": true,
     "panelText": [],
-    "note": "Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 7.9 MB maincode into RAM and starts it.  The application starts the SEE co-processor (\"M3606 SEE\"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays \"SW is not designed for this HW, please change back to official SW! -----0a070800 00000000\").  Its 39-key remote table (0x99xx) uses the \"necfirst\" coding."
+    "note": "Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 7.9 MB maincode into RAM and starts it.  The application starts the SEE co-processor (\"M3606 SEE\"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays \"SW is not designed for this HW, please change back to official SW! -----0a070800 00000000\").  Its 50-key remote table (0x80xx) uses the \"necfirst\" coding."
   },
   "desc": [
     "Edision Optimuss Underline official HD firmware 1.5.87 (2013-11-12) for the compact ALi M3606 / C3603 DVB-S2 satellite receiver on an 8 MB SPI flash.",
-    "Uses the dual-core M3606 SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) and an Edision remote at address 0x99xx (necfirst coding); silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup."
+    "Uses the dual-core M3606 SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) and a remote at address 0x80xx (necfirst coding); silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup."
   ]
 }

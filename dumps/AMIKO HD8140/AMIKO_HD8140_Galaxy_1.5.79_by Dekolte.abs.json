@@ -53,6 +53,6 @@
   },
   "desc": [
     "Amiko HD8140 (System ID 0E020A00) Galaxy firmware v1.5.79 by Dekolte on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) Full HD satellite receiver.",
-    "Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (\" ON \" -> \"-ON-\"), and the 60-key 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (\" ON \" -> \"-ON-\"), and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

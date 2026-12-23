@@ -90,6 +90,15 @@ def _v9_super():
                 labels={(1, 1): "PWR", (2, 1): "MENU", (3, 1): "▲", (4, 1): "▼", (5, 1): "◀", (6, 1): "▶", (7, 1): "OK"})
 
 
+def _openbox_s9():
+    """Openbox S9 and S10, Skybox S12 (M3602): a TM1628-class 3-wire LED controller (PAN_PT_0) on CLK = GPIO 171
+    (0x0E8 bit 11), DIO = GPIO 62 (0x0D4 bit 30), STB = GPIO 170 (0x0E8 bit 10); behind it on the same wires the
+    microcontroller with the box's power switch (panel_mcu.py).  The keys are the driver's seven (S9: 0x805B52BC)
+    as the UI's key map has them (0x80394A18)."""
+    return dict(chip="tm1628", clk=171, dio=62, stb=170, digit_addrs=(4, 6, 2, 8), seg_map=(0, 4, 7, 5, 6, 1, 3, 2),
+                labels={(1, 1): "▲", (5, 1): "▼", (4, 1): "◀", (2, 1): "▶", (7, 1): "OK", (6, 1): "MENU", (3, 1): "PWR"})
+
+
 def _x110(hold_reads=1):
     return dict(chip="tm1650", scl=9, sda=8, labels={(1, 4): "▼", (2, 4): "PWR", (3, 4): "▲"}, hold_reads=hold_reads)
 
@@ -148,16 +157,17 @@ PANELS = [
     # controller on CLK = GPIO 135, DIO = GPIO 134, STB = GPIO 19 ("LoAd" -> "L000".."L099").
     ("OPENBOX_V8S", dict(chip="tm1628", clk=135, dio=134, stb=19, digit_addrs=(4, 6, 2, 8),
                          seg_map=(0, 4, 7, 5, 6, 1, 3, 2), labels={})),
-    # Openbox S9 HD PVR (M3602, bootloader "HACK S9"): PAN_PT_0 TM1628-class 3-wire LED controller on
-    # CLK = GPIO 171 (0x0E8 bit 11), DIO = GPIO 62 (0x0D4 bit 30), STB = GPIO 170 (0x0E8 bit 10)
-    # ("    " -> "AHAH" -> "1N1t" -> "OOO2").
-    ("HDS2_S9", dict(chip="tm1628", clk=171, dio=62, stb=170, digit_addrs=(4, 6, 2, 8),
-                     seg_map=(0, 4, 7, 5, 6, 1, 3, 2), labels={})),
-    # Skybox S12 (M3602, bootloader "SMT---1.0.0"): PAN_PT_0 TM1628-class 3-wire LED controller on
-    # CLK = GPIO 171 (0x0E8 bit 11), DIO = GPIO 62 (0x0D4 bit 30), STB = GPIO 170 (0x0E8 bit 10)
-    # ("boot" -> "Strt" -> "OOO7").
-    ("skybox s12", dict(chip="tm1628", clk=171, dio=62, stb=170, digit_addrs=(4, 6, 2, 8),
-                        seg_map=(0, 4, 7, 5, 6, 1, 3, 2), labels={})),
+    # Openbox S9 HD PVR (bootloader "HACK S9"): "    " -> "AHAH" -> "1N1t" -> "OOO2"
+    ("HDS2_S9", _openbox_s9()),
+    # Openbox S10 and Skybox S12 (bootloader "SMT---1.0.0"): "boot" -> "Strt" -> "NoCH" or "OOO7"
+    ("C2HS2", _openbox_s9()),
+    ("skybox s12", _openbox_s9()),
+    # Ferguson Ariva T50 (M3602): the same three wires, CLK and DIO the other way round, and digits of two bytes
+    # (its font: 0x804465C0): " ON " -> "Strt" while its first-install menu is up.  The driver's eight keys are at
+    # 0x804466A4.  (Not "T50" alone: the Thomson THT501 has that in its name too.)
+    ("ArivaT50", dict(chip="tm1628", clk=62, dio=171, stb=170, digit_addrs=(4, 6, 2, 8), seg_map=(0, 4, 9, 5, 8, 1, 3, 2),
+                      labels={(1, 1): "▲", (2, 1): "▼", (5, 1): "◀", (4, 1): "▶", (6, 1): "OK", (10, 1): "MENU",
+                              (9, 1): "EXIT", (3, 1): "PWR"})),
     # Skybox F4 GPRS / Openbox X3 (M3601E / M3602, bootloader "DVBS2---0.1.0"): PAN_PT_0 TM1628-class
     # 3-wire LED controller driven open-drain on CLK = GPIO 62, DIO = GPIO 63, STB = GPIO 64 ("LoAd" -> "LOO1".."LO93").
     ("SKYBOX F4", dict(chip="tm1628", clk=62, dio=63, stb=64, digit_addrs=(4, 6, 2, 8),
@@ -276,6 +286,9 @@ PANELS = [
     ("AMIKO_MiniHD_RE", dict(chip="tm1650", scl=135, sda=134, labels={})),
     ("AMIKO_MiniHD_SE", dict(chip="tm1650", scl=135, sda=134, labels={})),
     ("AMIKO_XFinder_Plus", dict(chip="tm1650", scl=135, sda=134, labels={})),
+    # AB CryptoBox 600HD Mini and Opticum AX 300, the same pins ("boot" -> " on ")
+    ("600HD_Mini", dict(chip="tm1650", scl=135, sda=134, labels={})),
+    ("AX_300_", dict(chip="tm1650", scl=135, sda=134, labels={})),
     # Opticum HD X4 220 (M3602B "Lemontree"): external front-panel and EuP standby MCU at I2C 0x28
     # on SCL = GPIO 62 (0x0D4 bit 30), SDA = GPIO 171 (legacy third bank 0x0E8 bit 11), speaking
     # 8-byte CRC-16/XMODEM frames (" ON " -> "    " -> " on " -> "tUnE")
@@ -293,6 +306,7 @@ PANELS = [
     ("synaps_dynavision", dict(chip="lemontree", scl=62, sda=171, labels={})),
     ("lemontree_proton", dict(chip="lemontree", scl=62, sda=171, labels={})),
     ("iltv_1.5.", dict(chip="lemontree", scl=62, sda=171, labels={})),
+    ("ILTV_SD_1.5.", dict(chip="lemontree", scl=62, sda=171, labels={})),
     ("AMIKO_STHD-8800", dict(chip="lemontree", scl=62, sda=171, labels={})),
     ("AMIKO_SHD-7900-8000", dict(chip="lemontree", scl=62, sda=171, labels={})),
     ("amiko_220_", dict(chip="lemontree", scl=62, sda=171, labels={})),
@@ -347,9 +361,9 @@ PANELS = [
     ("_S60_", dict(chip="tm1650", scl=62, sda=63, labels={(1, 4): "▲", (2, 4): "PWR", (3, 4): "▼"})),
     # Openbox S16 (all its images): the S60's pins, but all seven DIG4 positions are keys, and other ones: each was
     # pressed on three of the images and gave the screen of that key of the remote
-    ("S16_", dict(chip="tm1650", scl=62, sda=63,
+    *[(name, dict(chip="tm1650", scl=62, sda=63,
                   labels={(1, 4): "MENU", (2, 4): "▼", (3, 4): "▲", (4, 4): "◀", (5, 4): "▶", (6, 4): "OK",
-                          (7, 4): "PWR"})),
+                          (7, 4): "PWR"})) for name in ("S16_", "S16-PATCH")],
     # Strong Prima VIII (MC6501-M3801, the GD25Q32B flash dump): two buttons straight on GPIO 31
     # and 9, polled by its application, which sends them on as the panel keys 0xFFFF0001 / 0002
     # (its CH455 driver, "PAN_CH455_0", sits on a software I2C bus with no pins: GPIO 127)

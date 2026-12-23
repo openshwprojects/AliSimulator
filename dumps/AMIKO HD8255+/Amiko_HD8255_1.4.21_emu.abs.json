@@ -46,6 +46,6 @@
   },
   "desc": [
     "Amiko HD8255+ (System ID 6C000A00) firmware v1.4.21 EMU (2020-5-12) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.",
-    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (\" ON \" -> \" on \") and a 60-entry 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (\" ON \" -> \" on \") and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

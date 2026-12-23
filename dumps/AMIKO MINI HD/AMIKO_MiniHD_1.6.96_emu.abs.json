@@ -43,6 +43,6 @@
   },
   "desc": [
     "Amiko Mini HD (System ID 0A070A00) firmware v1.6.96 EMU (2016-01-05) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.",
-    "Uses a dual-CPU \"M3606 SEE\" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table (\"necfirst\" coding)."
+    "Uses a dual-CPU \"M3606 SEE\" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

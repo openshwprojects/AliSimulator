@@ -11,7 +11,13 @@ tuner (I2C 0x60 on SCB3), drives its CH455 front panel on GPIO 107 / 108
 (" ON " -> " on "), populates its blank userdb(64+64) partition from
 defaultdb(PRC) over SPI, and renders its 1280 x 720 ARGB8888 OSD dialog through
 the display engine at 0xB8006900, captured and compared with
-hd8265_v1515_screen.png.
+hd8265_v1515_screen.png: its hardware check's message.
+
+Unlike the older builds this one goes on by itself half a minute later, to the
+first-install language list, as the Mini HD265's v.1515 does
+(run_dump_mini_hd265_v1515_capture_screen.py).  The remote's DOWN and UP choose
+there, OK takes German, MENU opens the main menu, and RIGHT and DOWN go to
+"Application" in it (hd8265_v1515_nav.png).
 
 Usage: python run_dump_hd8265_v1515_capture_screen.py [--make-expected]
 """
@@ -31,4 +37,6 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Amiko HD8265+ (Edision firmware v.1515)",
     retries=2,
+    navigation=[(("wait", 30), 100000), ("DOWN", 10000), ("UP", 10000), ("OK", 100000), ("MENU", 100000),
+                ("RIGHT", 3000), ("DOWN", 3000)],
 )

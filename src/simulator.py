@@ -249,7 +249,10 @@ class AliMipsSimulator:
         self.signal_frequencies = None  # set_signal(frequencies=...): where a signal is (None: everywhere)
         self._irc_last_vt = -1e9      # emulation time the last frame was received
         self._ir_key_table = None     # {vkey: ir16} found in RAM by press_key()
+        self._ir_wake_codes = []      # its POWER key as the bootloader knows it (ir_remote.wake_codes)
+        self._ir_checked = False      # the firmware drops other addresses (ir_remote.accepted_addresses): it is a standard one
         self.ir_coding = "nec"        # how that table maps to NEC frames (ir_remote.IR_CODINGS)
+        self._ir_coding_known = True  # False: a guess for a file no table knows (press_key asks the firmware)
         self.ir_keys_sent = 0         # IR frames delivered to the firmware
         self._in_run = False          # inside run(): hooks may stop the slice to deliver an IRQ
         self._run_tid = None          # thread running run()
@@ -1377,15 +1380,21 @@ class AliMipsSimulator:
         else:
             print(f"[SPI] {msg}", flush=True)
 
-    def loadFile(self, filename, chip=None):
+    def loadFile(self, filename, chip=None, kept=None):
+        """Put a firmware image into the flash and the machine into its reset
+        state.  `kept`: another simulator's standby.kept() -- the same box goes on
+        after standby, with its flash and its standby controller as they were."""
         filename = resolve_dump(filename)
         self.dump_path = filename
         self.log(f"Loading {filename}...")
         from ali import ir_remote
-        self.ir_coding = ir_remote.coding_for(filename)
+        coding = ir_remote.coding_for(filename, None)
+        self.ir_coding, self._ir_coding_known = coding or "nec", coding is not None
         with open(filename, "rb") as f:
             code = f.read()
         code = platforms.flash_from_file(code, self.rom_size)   # (an update file: the flash it writes)
+        if kept is not None:
+            code = kept[0]
 
         if len(code) > self.rom_size:
             # Reallocation would break the multiple mem_map_ptr calls we did in _init_unicorn,
@@ -1452,6 +1461,9 @@ class AliMipsSimulator:
         self.visit_counts = {}
         self.last_lui_addr = None
         self._rescan_all()
+        if kept is not None:
+            for at, data in kept[1].items():
+                self._mmio_view[at:at + len(data)] = data
         # The reset state: the PC, after whatever the chip's boot ROM does first
         self.chip.start()
 
@@ -1579,7 +1591,7 @@ class AliMipsSimulator:
         self._map_device_window()
         self._flash_windows = platform.flash_windows(self)
         self._sync_flash_windows()
-        self.i2c_masters, self.smc = [], None
+        self.i2c_masters, self.smc, self.standby = [], None, None
         platform.install(self)
         self._common_devices = self._device_tables()
         self.chip = chips.base.ChipFamily(self)
@@ -2533,7 +2545,9 @@ class AliMipsSimulator:
             return
         if not self._mmio_view[self.irc_base] & 0x80:   # IRCCFG: controller enabled
             return
-        rlc, label = self._irc_frames.popleft()
+        from ali import ir_remote
+        address, command, address_hi, label = self._irc_frames.popleft()
+        rlc = ir_remote.nec_rlc(address, command, address_hi, tick=ir_remote.tick_us(self._mmio_view[self.irc_base]))
         self._irc_fifo.extend(rlc)
         self._irc_status |= 0x02
         self._irc_last_vt = self._vtime()
@@ -2554,7 +2568,8 @@ class AliMipsSimulator:
         0xB8018500) -- opt-in, after loadFile: it counts in emulated time at
         memory_clock_hz / 2^(5+n) (27 MHz: as measured on a real S3811) and
         records every overflow in reset mode (.overflows), but does not reset
-        the machine.  Returns the model (also self.watchdog)."""
+        the machine; without it, setting the counter to overflow at once does
+        (ali/standby.py).  Returns the model (also self.watchdog)."""
         from ali import watchdog
         wd = getattr(self, "watchdog", None)
         if wd is None or wd._read not in self._mmio_rd.get(wd.base, ()):   # (a family switch dropped it)
@@ -2635,12 +2650,14 @@ class AliMipsSimulator:
         previous board's (loadFile calls it): the I2C bus its firmware
         bit-bangs to its tuner or other chips (its sidecar's device.gpioI2c,
         gpio_i2c.py; the slaves are sim.i2c_devices, as on the hardware
-        masters) and the input pins its board pulls up (device.gpioPullUps:
-        they read high, gpio_keys.GpioKeys that nobody presses).  Returns
-        the list, sim.gpio_devices."""
+        masters), the input pins its board pulls up (device.gpioPullUps:
+        they read high, gpio_keys.GpioKeys that nobody presses) and the
+        front panel's microcontroller with the box's power switch
+        (device.panelMcu, panel_mcu.py).  Returns the list, sim.gpio_devices."""
         import dump_catalog
         from gpio_i2c import GpioI2cBus
         from gpio_keys import GpioKeys
+        from panel_mcu import PanelMcu
         self.gpio_devices = []
         path = getattr(self, "dump_path", None)
         if not path:
@@ -2652,6 +2669,9 @@ class AliMipsSimulator:
         pull_ups = dump_catalog.gpio_pull_ups(path)
         if pull_ups:
             self.gpio_devices.append(GpioKeys(pull_ups))
+        mcu = dump_catalog.panel_mcu(path)
+        if mcu:
+            self.gpio_devices.append(PanelMcu(self, *mcu))
         from front_panel import panel_spec
         from lemontree_decoder import LemontreeDecoder
         spec = panel_spec(path)
@@ -2767,38 +2787,50 @@ class AliMipsSimulator:
 
     def press_key(self, key, coding=None):
         """Press a remote-control key: a name of ir_remote.VKEYS ('UP', 'DOWN',
-        'OK', 'MENU', 'EXIT', '0'..'9', ...) or a virtual key number.  The NEC
-        code is looked up in the UI's own key table, found in RAM the first
-        time (so only after the application has started).  Returns the
-        (address, command) sent.  A chip family whose firmware keeps another
-        kind of table (the M3329's) gives the frame itself: remote_frame()."""
-        from ali import ir_remote
-        frame = self.chip.remote_frame(key) if hasattr(self.chip, "remote_frame") else None
-        if frame is not None:
-            address, command, address_hi = frame
-            self.ir_send_nec(address, command, label=f"key {key}", address_hi=address_hi)
-            return address, command
-        vkey = ir_remote.VKEYS[key.upper()] if isinstance(key, str) else int(key)
-        if not self._ir_key_table:
-            np = _get_np()
-            ram = np.frombuffer(self.ram_buffer, dtype=np.uint8, count=self.ram_size)
-            self._ir_key_table = ir_remote.find_key_table(ram)
-            if not self._ir_key_table:
-                raise RuntimeError("no remote key table in RAM (has the application started?)")
-        if vkey not in self._ir_key_table and isinstance(key, str):
-            # the firmware may number this key differently (ir_remote.VKEY_FALLBACKS)
-            vkey = next((v for v in ir_remote.VKEY_FALLBACKS.get(key.upper(), ())
-                         if v in self._ir_key_table), vkey)
-        if vkey not in self._ir_key_table:
-            raise KeyError(f"key {key!r} (vkey {vkey}) is not in the firmware's key table")
-        # the frame bytes a table code stands for depend on the firmware's SDK
-        # generation (ir_remote.IR_CODINGS; set from the dump's name by loadFile)
-        address, command, address_hi = ir_remote.frame_from_ir16(self._ir_key_table[vkey], coding or self.ir_coding)
+        'OK', 'MENU', 'EXIT', '0'..'9', ...) or a virtual key number.  Returns
+        the (address, command) sent."""
+        address, command, address_hi = self.key_frame(key, coding)
         if address_hi is None:
             self.ir_send_nec(address, command, label=f"key {key}")
         else:
             self.ir_send_nec(address, command, label=f"key {key}", address_hi=address_hi)
         return address, command
+
+    def key_frame(self, key, coding=None):
+        """(address, command, second address byte or None) of a key's NEC frame.
+        The code is looked up in the UI's own key table, found in RAM the first
+        time (so only after the application has started).  A chip family whose
+        firmware keeps another kind of table (the M3329's) gives the frame
+        itself: remote_frame()."""
+        from ali import ir_remote
+        frame = self.chip.remote_frame(key) if hasattr(self.chip, "remote_frame") else None
+        if frame is not None:
+            return frame
+        if not self._ir_key_table:
+            np = _get_np()
+            ram = np.frombuffer(self.ram_buffer, dtype=np.uint8, count=self.ram_size)
+            self._ir_wake_codes = ir_remote.wake_codes(self.rom_image)
+            self._ir_key_table = ir_remote.find_key_table(ram, codes=self._ir_wake_codes)
+            if not self._ir_key_table:
+                raise RuntimeError("no remote key table in RAM (has the application started?)")
+            self._ir_checked = next(iter(self._ir_key_table.values())) >> 8 in ir_remote.accepted_addresses(ram)
+            if not self._ir_coding_known:
+                own = ir_remote.own_codings(ram, self._ir_key_table)
+                if own:
+                    self.ir_coding, self._ir_coding_known = own[0], True
+                    self.log(f"[IR] the firmware's own key conversion takes the {own[0]!r} coding")
+        vkey = ir_remote.vkey_in(self._ir_key_table, key.upper()) if isinstance(key, str) else int(key)
+        if vkey not in self._ir_key_table:
+            raise KeyError(f"this firmware's remote has no key {key!r}")
+        # the frame bytes a table code stands for depend on the firmware's SDK
+        # generation (ir_remote.IR_CODINGS; set from the dump's name by loadFile, else own_codings)
+        # and one of the remote's address bytes, unless it is the other's complement, may only be in the code that wakes the box
+        coding = coding or self.ir_coding
+        whole = None
+        if not self._ir_checked:
+            wakes = self._ir_wake_codes + (self.standby.keys() if self.standby is not None else [])
+            whole = ir_remote.whole_address(wakes, self._ir_key_table, coding)
+        return ir_remote.frame_from_ir16(self._ir_key_table[vkey], coding, whole)
 
     def _hook_ic_status_read(self, uc, access, address, size, value, user_data):
         """Interrupt-controller status (0xB8000030 / 34; the SEE's at 0xB8040030 /
@@ -5514,6 +5546,16 @@ class AliMipsSimulator:
         self._advance_time(step)
         return True
 
+    def _skip_standby(self, max_vtime):
+        """The box is off (ali/standby.py): no code runs, the emulation time just
+        passes, to run()'s limits."""
+        self.standby.listen()
+        budget = self._budget()
+        limits = ([] if max_vtime is None else [max_vtime - self._vtime()]) + ([] if budget is None else [budget / self._insn_rate])
+        if not limits:
+            time.sleep(0.01)                # (run() goes on until another thread stops it)
+        self._advance_time(min(limits, default=0.01))
+
     def _hook_idle_loop(self, uc, address, size, user_data):
         """A slice reached an idle loop (_skip_idle): with interrupts enabled
         only an interrupt leaves it, so end the slice there -- run() takes the
@@ -6800,6 +6842,9 @@ class AliMipsSimulator:
                     break
                 if max_vtime is not None and self._vtime() >= max_vtime:
                     break
+                if self.standby is not None and self.standby.off:
+                    self._skip_standby(max_vtime)
+                    continue
                 _prog = (self.instruction_count, self._vtime(), cur_pc)
                 if _prog == _last_progress:
                     _stall_slices += 1

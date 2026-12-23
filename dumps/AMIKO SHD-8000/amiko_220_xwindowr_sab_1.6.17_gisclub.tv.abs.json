@@ -54,6 +54,6 @@
   },
   "desc": [
     "Amiko SHD-8000 / SAB 220 XWindow (v1.6.17 by gisclub.tv, System ID 06020A00) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.",
-    "Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (\" ON \" -> \"boot\"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table (\"necfirst\" coding)."
+    "Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (\" ON \" -> \"boot\"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

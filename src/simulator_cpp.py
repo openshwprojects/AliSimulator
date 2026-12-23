@@ -1561,7 +1561,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                 if any(v > 0 for v in d._held.values()):
                     busy = True
                     break
-            elif t != 'HC164Decoder':
+            elif t not in ('HC164Decoder', 'PanelMcu'):
                 busy = True
                 break
         if busy != self._gpio_di_busy_pushed:
@@ -1638,13 +1638,13 @@ class CppAliMipsSimulator(AliMipsSimulator):
         if '_core' in self.__dict__ and self.mu is not None:
             self._cpp_sync()
 
-    def loadFile(self, filename, chip=None):
+    def loadFile(self, filename, chip=None, kept=None):
         if self.__dict__.get('_rom_image_ref') is not None:
             cpp_core.lib().ali_spi_config(self._core.handle, 0, ctypes.addressof(self.rom_buffer), None,
                                           self.rom_size, 0xEF4016)
             self._rom_image_ref = None
             self._spi_key = None
-        super().loadFile(filename, chip=chip)
+        super().loadFile(filename, chip=chip, kept=kept)
         self._gpio_di_high_pushed = None
         self._gpio_sync_key = None
         self._cpp_spi_sync()
@@ -1813,6 +1813,9 @@ class CppAliMipsSimulator(AliMipsSimulator):
                     break
                 if max_vtime is not None and self._vtime() >= max_vtime:
                     break
+                if self.standby is not None and self.standby.off:
+                    self._skip_standby(max_vtime)
+                    continue
                 _prog = (self.instruction_count, self._vtime(), cur_pc)
                 if _prog == _last_progress:
                     _stall_slices += 1

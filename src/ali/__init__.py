@@ -17,8 +17,9 @@ flash mirrors and the devices every ALi chip has are platforms.AliPlatform's.
   smc_m36       the smart-card controller (0xB8018800 / 0xB8018900)
   rtc_m36       the M3801's real-time clock (0xB8018A00)
   watchdog      the watchdog counter (0xB8018500)
+  standby       the standby controllers (0xB8018D00; 0xB8050000), which switch the box off and on
   usb_host      the USB 2.0 host controller and the virtual USB devices
-  ehci_host     the C3503 / C3505 / C3507's EHCI host controller (0xB803A000)
+  ehci_host     the EHCI host controller of the M3503 and the C3503 / C3505 / C3507 (0xB803A000)
   crypto_engine the S3602-platform chips' crypto engine (0xB8034000)
 
 The MStar platform's devices are mstar/; the chips on the boards around the

@@ -14,9 +14,10 @@ S3811 (the Comsat box) the counter measured 844,100 ticks/s with n = 0:
 
 The model counts in emulated time and records every overflow in reset mode
 (.overflows: (vtime of the overflow, the counter's start value, control));
-it does not reset the machine (the emulator has no chip reset).  Opt-in:
-sim.attach_watchdog(memory_clock_hz) after loadFile; until then the
-registers are plain storage and the counter does not count.
+it does not reset the machine.  Opt-in: sim.attach_watchdog(memory_clock_hz)
+after loadFile; until then the registers are plain storage and the counter
+does not count, but a value that would overflow within milliseconds restarts
+the box (standby.py).
 """
 
 WRAP = 1 << 32

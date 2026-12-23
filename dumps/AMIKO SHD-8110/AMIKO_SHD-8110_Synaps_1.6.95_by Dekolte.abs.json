@@ -43,6 +43,6 @@
   },
   "desc": [
     "Amiko SHD-8110 (System ID 0B000A00) firmware Synaps 1.6.95 by Dekolte (2015-10-19) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.",
-    "Uses a dual-CPU \"M3606 SEE\" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table (\"necfirst\" coding)."
+    "Uses a dual-CPU \"M3606 SEE\" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

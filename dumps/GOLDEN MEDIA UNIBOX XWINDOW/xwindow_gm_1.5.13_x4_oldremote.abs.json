@@ -53,6 +53,6 @@
   },
   "desc": [
     "Golden Media Uni-Box 9060 / 9080 CRCI HD PVR Class / Opticum HD X4-series (System ID 06020200) firmware 1.5.13 with the XWindow GUI and old remote table (2012-03-18) on a 4 MB SPI flash for the ALi M3602B Full HD DVB-S2 satellite receiver.",
-    "Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microcontroller at I2C 0x28 on GPIO 62 / 171 (CRC-16/XMODEM protocol, \" ON \" -> \" on \"), an ALi S3501 DVB-S2 demodulator at I2C 0x33, an Airoha AV2011 tuner at I2C 0x60, and a 38-entry 0x80xx remote control table (\"necfirst\" coding)."
+    "Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microcontroller at I2C 0x28 on GPIO 62 / 171 (CRC-16/XMODEM protocol, \" ON \" -> \" on \"), an ALi S3501 DVB-S2 demodulator at I2C 0x33, an Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

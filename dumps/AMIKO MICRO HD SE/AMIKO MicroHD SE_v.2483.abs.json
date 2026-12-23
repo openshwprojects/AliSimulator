@@ -45,6 +45,6 @@
   },
   "desc": [
     "Amiko Micro HD SE (System ID 10010A88) firmware v.2483 (2020-01-17) for the compact Full HD DVB-S2 satellite receiver on the ALi M3511B / M3503 rev B SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Uses an XIP CacheAsRam bootloader (\"M3511B 1.1.1\"), dual-CPU \"M3606 SEE\" firmware at 0x86000200, an external CH455 4-digit LED / IR sensor eye on GPIO 135 (SCL) / 134 (SDA), and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "Uses an XIP CacheAsRam bootloader (\"M3511B 1.1.1\"), dual-CPU \"M3606 SEE\" firmware at 0x86000200, an external CH455 4-digit LED / IR sensor eye on GPIO 135 (SCL) / 134 (SDA), and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

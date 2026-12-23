@@ -49,6 +49,6 @@
   },
   "desc": [
     "Amiko Mira2 WiFi Edision GUI firmware v.1231 (System ID 73010A00, compiled 2020-07-01) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver with built-in Wi-Fi on the single-CPU ALi M3510D / C3503D SoC (128 MB DDR3, 8 MB SPI flash).",
-    "Uses a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 24 / 23, retains full application UART logging, and uses the Amiko / Edision 0x60xx remote control table (\"necfirst\" coding)."
+    "Uses a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 24 / 23, retains full application UART logging, and uses a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

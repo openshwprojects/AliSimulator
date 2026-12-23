@@ -45,6 +45,6 @@
   },
   "desc": [
     "Amiko Mini HD265 (System ID 6B000A00) firmware 1.5.21 Edision (2020-12-16) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a \"maincode(AV)\" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a \"maincode(AV)\" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

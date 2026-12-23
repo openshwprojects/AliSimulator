@@ -49,6 +49,6 @@
   },
   "desc": [
     "Amiko Micro HD (System ID 0E000A00) firmware v1.5.73 EMU (2012-07-10) on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) compact Full HD satellite receiver.",
-    "Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (\" ON \" -> \" on \"), and the 60-key 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (\" ON \" -> \" on \"), and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

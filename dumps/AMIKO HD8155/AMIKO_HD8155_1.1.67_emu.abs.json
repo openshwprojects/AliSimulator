@@ -45,6 +45,6 @@
   },
   "desc": [
     "Amiko HD8155 (System ID 6B000A00) firmware 1.1.67 EMU (2017-12-07) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Early 1.1.x partition layout with a 192 KB bootloader slot (`maincode(AV)` at 0x030000, `seecode` at 0x3C0000), CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "Early 1.1.x partition layout with a 192 KB bootloader slot (`maincode(AV)` at 0x030000, `seecode` at 0x3C0000), CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

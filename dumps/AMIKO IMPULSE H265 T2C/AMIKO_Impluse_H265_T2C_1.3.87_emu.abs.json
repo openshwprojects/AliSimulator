@@ -57,6 +57,6 @@
   },
   "desc": [
     "Amiko Impulse H.265 T2/C (System ID 74000A00) firmware v1.3.87 emu (2019-06-26) for the Full HD H.265/HEVC DVB-T2/C terrestrial and cable receiver on the ALi M3626A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Terrestrial/cable counterpart to the Amiko HD8155: pairs an external Availink AVL6762 DVB-T2/C demodulator at 0x14 and MaxLinear MxL608 tuner at 0x60 on bit-banged GPIO 105 / 104 with a CH455 4-digit LED panel on GPIO 107 / 110 and the Amiko 0x60xx remote table (\"necfirst\" coding)."
+    "Terrestrial/cable counterpart to the Amiko HD8155: pairs an external Availink AVL6762 DVB-T2/C demodulator at 0x14 and MaxLinear MxL608 tuner at 0x60 on bit-banged GPIO 105 / 104 with a CH455 4-digit LED panel on GPIO 107 / 110 and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

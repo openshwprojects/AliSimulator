@@ -8,7 +8,8 @@ VFD on GPIO 3 / 2 / 4 ("  BOOT  " -> "   ON   " -> "--------" -> "1PLUS1  "),
 and draws the channel 0001 ("1PLUS1") info banner through GE_M36 at 0xB800E000
 into OSD_S36 regions in the second 8 MB SDRAM segment (7300pvr_screen.png).
 Pressing OK and DOWN opens the channel list ("Список телеканалів") and moves
-the selection bar to channel 0002 ("$Inter") (7300pvr_nav.png).
+the selection bar to channel 0002 ("$Inter") (7300pvr_nav.png).  (Not MENU: the
+main menu needs an answer of the board's crypto EEPROM, which is not modelled.)
 
 Usage: python run_dump_7300pvr_capture_screen.py [--make-expected]
 """

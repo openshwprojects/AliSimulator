@@ -47,7 +47,7 @@
       "Strt",
       "OOO1"
     ],
-    "note": "Boots as the M3602 family with device.chipId 0x3603 (C3603) and device.demodModel s3501@0x33: the bootloader unpacks the 4.5 MB maincode into RAM and starts it, the application finds the S3501 demodulator on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (\" on \", \"Strt\", \"OOO1\"), and renders its 16-bpp ARGB1555 OSD (12 GE commands, 935 unique colours).  Its remote uses the \"necfirst\" coding (table 0x01xx)."
+    "note": "Boots as the M3602 family with device.chipId 0x3603 (C3603) and device.demodModel s3501@0x33: the bootloader unpacks the 4.5 MB maincode into RAM and starts it, the application finds the S3501 demodulator on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (\" on \", \"Strt\", \"OOO1\"), and renders its 16-bpp ARGB1555 OSD (12 GE commands, 935 unique colours).  Its remote uses the \"necfirst\" coding (table 0x01xx).  About 37 s after its first screen the box restarts, and again after every start: its \"SEC task\" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after four rounds without an answer."
   },
   "desc": [
     "Openbox S16 HD PVR firmware v2.8 (S16_CHN_2.8.abs, 2012-07-20) for the ALi M3601S / C3603 single-CPU DVB-S2 satellite receiver on a 4 MB SPI flash.",

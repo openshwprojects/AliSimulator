@@ -13,9 +13,14 @@ is up (0.5 M instruction slices) and compares it with t760i_screen.png.
 Then the front panel's keys (its FD650K, the T750i's key map:
 front_panel._FERGUSON_KEYS) leave the wizard for the main menu's "Edit
 Channel" page (KI4/DIG2, exit) and highlight "Favorite" (KI4/DIG1, down),
-and the IR remote's RIGHT (the T650i's extended-NEC coding, see
-ir_remote.IR_CODINGS) turns to the menu's next page, "Installation" (the
-same frame: some 15000 pixels change), compared with t760i_nav.png.
+and the IR remote's RIGHT and LEFT (the T650i's extended-NEC coding, see
+ir_remote.IR_CODINGS) turn to the menu's next page, "Installation", and
+back (the same frame: some 15000 pixels change).  OK opens the list of
+favourite groups and the first one's "Rename" keyboard, whose bottom line
+says what the remote's coloured keys do: RED deletes a letter, YELLOW turns
+to small letters, GREEN to the Polish ones, BLUE stores the name.  The list
+with "Ulubiony 1Aaą" is compared with t760i_nav.png: this SDK numbers those
+keys three higher than others (ir_remote.VKEY_SHIFTS).
 
 Usage: python run_dump_t760i_capture_screen.py [--make-expected]
 """
@@ -41,7 +46,11 @@ screen_regression.run(
     title="Ferguson Ariva T760i (update V1.5B4)",
     retries=2,
     # panel exit before the countdown starts the channel search (a step's settling waits for the
-    # GE to go quiet, which the wizard's per-second countdown never does), panel down, then the
-    # remote's right: the main menu's next page
-    navigation=[(("panel", "EXIT"), 100000), (("panel", "DOWN"), 2000), (("buttons", "RIGHT", "LEFT"), 5000), ("RIGHT", 5000)],
+    # GE to go quiet, which the wizard's per-second countdown never does), panel down, the main
+    # menu's next page and back; then "Favorite", its first group's keyboard, "AA" typed, one A
+    # deleted, "a", "ą" and stored
+    navigation=[(("panel", "EXIT"), 100000), (("panel", "DOWN"), 2000), (("buttons", "RIGHT", "LEFT"), 5000),
+                ("OK", 50000), ("OK", 100000), ("OK", 100), ("OK", 100), ("RED", 100), ("YELLOW", 2000), ("OK", 100),
+                ("GREEN", 5000), ("OK", 100), ("BLUE", 100000)],
+    nav_diff_pct=0.03,    # the name's three letters are some 400 pixels, a digit of the clock 100
 )

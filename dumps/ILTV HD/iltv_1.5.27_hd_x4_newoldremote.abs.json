@@ -54,6 +54,6 @@
   },
   "desc": [
     "ILTV HD (v1.5.27, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).",
-    "Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (\" ON \" -> \" on \"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x80xx remote control table (\"necfirst\" coding)."
+    "Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (\" ON \" -> \" on \"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 52-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

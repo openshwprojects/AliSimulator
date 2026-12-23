@@ -16,7 +16,12 @@
       "dio": 62,
       "stb": 170
     },
-    "irCoding": "nec",
+    "panelMcu": {
+      "clk": 171,
+      "dio": 62,
+      "stb": 170
+    },
+    "irCoding": "necfirst",
     "tunerModel": null
   },
   "image": {
@@ -44,7 +49,7 @@
       "Strt",
       "OOO7"
     ],
-    "note": "Boots as the M3602 family with chip ID 0x3602 (run_dump_skybox_s12_app_starts.py): the \"SMT---1.0.0\" bootloader prints \"APP  init ok\", unpacks the 5.91 MB maincode to 0x80000200 and starts the single-CPU application.  The application drives the 3-wire PT6964 / TM1628 front panel (PAN_PT_0) on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 (\"boot\" -> \"Strt\" -> \"OOO7\"), configures the ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and renders its 1280x720 OSD through GeM3602 (123 GE commands, 80 colours)."
+    "note": "Boots as the M3602 family with chip ID 0x3602 (run_dump_skybox_s12_app_starts.py): the \"SMT---1.0.0\" bootloader prints \"APP  init ok\", unpacks the 5.91 MB maincode to 0x80000200 and starts the single-CPU application.  The application drives the 3-wire PT6964 / TM1628 front panel (PAN_PT_0) on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 (\"boot\" -> \"Strt\" -> \"OOO7\"), configures the ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and renders its 1280x720 OSD through GeM3602 (123 GE commands, 80 colours).  Its remote moves through the main menu, in Thai, and so do the panel's seven keys (run_dump_skybox_s12_capture_screen.py).  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py)."
   },
   "desc": [
     "Firmware update for the Skybox S12 HD PVR compact DVB-S2 satellite receiver (bootloader \"SMT---1.0.0\", Application 1.0.0@M3606_DVBS2_SABBAT_20110323, Libcore 5.2.0@SDK4.0aa.5.2_20110615), built on the single-CPU ALi M3602 platform.",

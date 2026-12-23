@@ -49,6 +49,6 @@
   },
   "desc": [
     "Edision Picco S2 firmware v.1248 (System ID 73010100, compiled 2021-01-13) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi M3510D / C3503D SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Shares the single-CPU C3503D architecture and external IR/LED sensor pins (GPIO 24 / 23) with the Ferguson Ariva 54, using a standard-layout CH455 LED driver instead of Ferguson's remapped FD650K and the Edision/Amiko 0x60xx remote key table (\"necfirst\" coding)."
+    "Shares the single-CPU C3503D architecture and external IR/LED sensor pins (GPIO 24 / 23) with the Ferguson Ariva 54, using a standard-layout CH455 LED driver instead of Ferguson's remapped FD650K and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

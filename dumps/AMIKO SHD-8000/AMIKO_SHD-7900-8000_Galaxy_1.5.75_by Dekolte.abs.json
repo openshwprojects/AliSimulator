@@ -54,6 +54,6 @@
   },
   "desc": [
     "Amiko SHD-7900 / SHD-8000 CI+CA (Galaxy 1.5.75 by Dekolte, System ID 06020A00, 2016-05-22) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.",
-    "Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (\" ON \" -> \"-ON-\"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table (\"necfirst\" coding)."
+    "Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (\" ON \" -> \"-ON-\"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

@@ -7,7 +7,13 @@ MB of DDR, writes " ON " to the CH455 front panel on GPIO 107 / 110, and starts
 seecode ("M3606 SEE") at 0xAE000200 alongside maincode(AV) at 0x80000200.  The
 application updates the CH455 panel to " on " and renders its 1280 x 720
 ARGB8888 OSD dialog through the display engine at 0xB8006900, captured and
-compared with mini_combo_extra_v1515_screen.png.
+compared with mini_combo_extra_v1515_screen.png: its hardware check's message.
+
+Unlike the older builds this one goes on by itself half a minute later, to the
+first-install language list, as the Mini HD265's v.1515 does
+(run_dump_mini_hd265_v1515_capture_screen.py).  The remote's DOWN and UP choose
+there, OK takes German, MENU opens the main menu, and RIGHT and DOWN go to
+"Application" in it (mini_combo_extra_v1515_nav.png).
 
 Usage: python run_dump_mini_combo_extra_v1515_capture_screen.py [--make-expected]
 """
@@ -27,4 +33,6 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Amiko Mini Combo Extra (Edision firmware v.1515)",
     retries=2,
+    navigation=[(("wait", 30), 100000), ("DOWN", 10000), ("UP", 10000), ("OK", 100000), ("MENU", 100000),
+                ("RIGHT", 3000), ("DOWN", 3000)],
 )

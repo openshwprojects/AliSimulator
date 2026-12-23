@@ -46,6 +46,6 @@
   },
   "desc": [
     "Amiko HD8270+ (System ID 14000A88) firmware v2.4.58 EMU (2019-06-26) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C Twin/Combo receiver with CI+ and 256 MB DDR3.",
-    "Pairs dual-CPU M3503 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (\" ON \" -> \" on \") and a 60-entry 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs dual-CPU M3503 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (\" ON \" -> \" on \") and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

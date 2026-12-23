@@ -50,9 +50,13 @@ for (path, data), (entry_probs, fam) in zip(entries, _checked):
     rel = os.path.relpath(path, dump_catalog.DUMPS_DIR)
     # the panel pins the decoders use must be the sidecar's
     spec = front_panel.panel_spec(path)
+    panel = data["device"].get("panel")
     if spec is front_panel.DEFAULT:         # no entry of its own in PANELS
         spec = None
-    panel = data["device"].get("panel")
+        if data["simulator"].get("display") and any((panel or {}).get(pin, front_panel.DEFAULT.get(pin)) != front_panel.DEFAULT.get(pin)
+                                                    for pin in ("scl", "sda", "clk", "dio", "stb", "data")):
+            failures.append(f"{rel}: no entry of front_panel.PANELS matches it, so its panel is looked for on GPIO "
+                            f"{front_panel.DEFAULT['scl']} / {front_panel.DEFAULT['sda']}, not on the sidecar's pins")
     if spec and not panel:
         failures.append(f"{rel}: front_panel.PANELS has a panel for it, the sidecar none")
     elif spec:

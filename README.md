@@ -78,7 +78,7 @@ One row per box (111 boxes, 186 images; the SDK test program `ali_sdk.bin` is no
 | Amiko HD8240 / GI Black Synaps | M3606B / C3603 | Lemontree EuP MCU (SCL 44, SDA 43) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
 | Amiko HD8255+ | M3529A / C3505 (256 MB) | CH455 (SCL 107, SDA 108) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko HD8260+ | M3516A / M3503 (256 MB, 16 MB flash) | CH455 (SCL 135, SDA 134) | AV2012 + MxL608 (AVL6762) | 1 | yes | yes | yes | - | - | - |
-| Amiko HD8265+ | C3505 (256 MB) | CH455 (SCL 107, SDA 108) | AV2012 + MxL608 (AVL6762) | 1 | yes | yes | yes | - | - | - |
+| Amiko HD8265+ | C3505 (256 MB) | CH455 (SCL 107, SDA 108) | AV2012 + MxL608 (AVL6762) | 1 | yes | yes | yes | yes | - | - |
 | Amiko HD8270+ | M3516A / M3503 (256 MB, 16 MB flash) | CH455 (SCL 135, SDA 134) | DVB-S2 + DVB-T2/C | 1 | yes | yes | yes | - | - | - |
 | Amiko HD8275+ | M3529A / C3505 (256 MB) | CH455 (SCL 107, SDA 108) | AV2012 + MxL608 (AVL6762) | 1 | yes | yes | yes | - | - | - |
 | Amiko HD8300 Series | M3606A / C3603 | Lemontree EuP MCU (SCL 103, SDA 102) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
@@ -88,16 +88,16 @@ One row per box (111 boxes, 186 images; the SDK test program `ali_sdk.bin` is no
 | Amiko Impulse SAT | M3510B / M3503 | CH455 (SCL 135, SDA 134) | AV2026 | 1 | yes | yes | yes | - | - | - |
 | Amiko Impulse T2/C | M3821A | CH455 (SCL 128, SDA 129) | internal DVB-T2/C | 1 | yes | yes | yes | - | - | - |
 | Amiko Micro HD | M3612 / M3801 | CH455 (SCL 31, SDA 9) | S3501 | 1 | yes | yes | yes | - | - | - |
-| Amiko Micro HD SE | M3511B / M3503 | CH455 (SCL 135, SDA 134) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
+| Amiko Micro HD SE | M3511B / M3503 | CH455 (SCL 135, SDA 134) | internal DVB-S2 | 1 | yes | yes | yes | yes | - | - |
 | Amiko Mini 4K UHD Combo | M2662A / S3922 (512 MB) | CH455 (SCL 180, SDA 181) | internal DVB-S2X + DVB-T2/C | 3 | yes | yes | yes | - | - | - |
 | Amiko Mini 4K UHD S2X | M2661A / S3922 (512 MB) | CH455 (SCL 180, SDA 181) | internal DVB-S2X | 1 | yes | yes | yes | - | - | - |
-| Amiko Mini Combo Extra | M3526A / C3505 (256 MB) | CH455 (SCL 107, SDA 110) | internal DVB-S2 + DVB-T2/C | 1 | yes | yes | yes | - | - | - |
+| Amiko Mini Combo Extra | M3526A / C3505 (256 MB) | CH455 (SCL 107, SDA 110) | internal DVB-S2 + DVB-T2/C | 1 | yes | yes | yes | yes | - | - |
 | Amiko Mini Combo HD SE | M3516C / M3503 (256 MB, 16 MB flash) | CH455 (SCL 135, SDA 134) | DVB-S2 + DVB-T2/C | 1 | yes | yes | yes | - | - | - |
 | Amiko Mini HD | M3606 / M3606F / C3603 | - | S3501 | 2 | yes | yes | yes | - | - | - |
 | Amiko Mini HD Combo | M3612 / M3801 | CH455 (SCL 31, SDA 9) | AV2012 + R836 (AVL6862) | 1 | yes | yes | yes | - | - | - |
 | Amiko Mini HD RE | M3511A / M3503 | CH455 (SCL 135, SDA 134) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko Mini HD T2/C | M3612 / M3801 | CH455 (SCL 31, SDA 9) | R836 (AVL6862) | 1 | yes | yes | yes | - | - | - |
-| Amiko Mini HD265 | M3521A / C3505 | CH455 (SCL 107, SDA 110) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
+| Amiko Mini HD265 | M3521A / C3505 | CH455 (SCL 107, SDA 110) | internal DVB-S2 | 1 | yes | yes | yes | yes | - | - |
 | Amiko Mira WiFi | M3510C / C3503C | - | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko Mira2 WiFi | M3510D / C3503D | CH455 (SCL 24, SDA 23) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko SHD-7900 / SHD-8000 | M3602B | Lemontree EuP MCU (SCL 62, SDA 171) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
@@ -141,7 +141,7 @@ One row per box (111 boxes, 186 images; the SDK test program `ali_sdk.bin` is no
 | Ferguson Ariva 52E | M3606 class | PT6964 3-wire (CLK 65, DIO 66, STB 64) | - | 1 | yes (bootloader only: the main code needs the board's security IC) | no | no | - | - | - |
 | Ferguson Ariva 53 | C3503C | - | M3031 | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva 54 | C3503D | FD650K (SCL 24, SDA 23) | M3031 | 1 | yes | yes | yes | yes | - | - |
-| Ferguson Ariva T50 | M3602 | - | MxL5007T | 1 | yes | yes | yes | yes | - | - |
+| Ferguson Ariva T50 | M3602 | TM1628-class 3-wire (CLK 62, DIO 171, STB 170) | MxL5007T | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva T650i | M3801 | FD650K (SCL 31, SDA 9) | MxL603 | 1 | yes | yes | yes | yes | - | yes |
 | Ferguson Ariva T750i | M3821 | FD650K (SCL 128, SDA 129) | MxL603 | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva T760i | C3505 | FD650K (SCL 107, SDA 110) | - | 4 | yes | yes | yes | yes | - | - |

@@ -498,7 +498,7 @@ def discover_test_files(include_slow=False):
         # timer ticks (about 20 s each)
         "run_dump_to_main_app.py", "run_dump_Prima_to_main_app.py",
     ]
-    for p in sorted(TESTS_DIR.glob("run_dump_*_app_starts.py")):
+    for p in [*sorted(TESTS_DIR.glob("run_dump_*_app_starts.py")), *sorted(TESTS_DIR.glob("run_dump_*_power.py"))]:
         if p.name not in regressions:
             regressions.append(p.name)
     regressions += list(CONSOLE_TESTS)

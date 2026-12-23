@@ -41,10 +41,10 @@
       " ON ",
       " on "
     ],
-    "note": "Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_mini_hd265_app_starts.py, run_dump_mini_hd265_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode (\"M3606 SEE\") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (\" ON \", \" on \"), initialises its 60-entry remote key table (0x60xx, \"necfirst\" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900."
+    "note": "Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_mini_hd265_app_starts.py, run_dump_mini_hd265_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode (\"M3606 SEE\") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (\" ON \", \" on \"), initialises its 50-key remote table (0x80xx, \"necfirst\" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900."
   },
   "desc": [
     "Amiko Mini HD265 (System ID 6B000A00) firmware 1.1.67 EMU (2017-12-07) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.",
-    "Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a \"maincode(AV)\" application chunk at 0x030000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a \"maincode(AV)\" application chunk at 0x030000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

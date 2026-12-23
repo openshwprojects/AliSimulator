@@ -78,7 +78,18 @@ M3503).
   too (`run_dump_urz0086_capture_screen.py`), the S50 and S60 show their "No
   Signal!" message (`run_dump_s50_capture_screen.py`,
   `run_dump_s60_capture_screen.py`), and the Openbox S16 tunes its first
-  channel on its 4-digit panel (`run_dump_s16_capture_screen.py`). At a channel change
+  channel on its 4-digit panel (`run_dump_s16_capture_screen.py`). The S16
+  restarts 36 to 65 s after its first screen, in all seven images, and that is
+  its firmware's own doing: its "SEC task" sends a random 16-byte challenge to
+  a security chip at I2C address 0x2D, three times a round, and goes to the
+  reboot routine after four or six rounds without an answer. That chip is not
+  modelled (its answer is its secret), so keys pressed around then get lost.
+  The Opticum 7300 PVR has such a chip too, a crypto EEPROM ("cryptoe2"): without
+  the three bytes it gives in an encrypted exchange the firmware's
+  conditional-access task ("castack task") polls without a pause, and the task
+  below it that has to stop the sound for the main menu never runs again. So MENU
+  leaves that box with a dark screen for good; its channel list works.
+  At a channel change
   the S60's decoder driver resets the video engine (bit 1 of 0xB8000080)
   and then reads +0x228, on the M36xx the VLD's bit offset, as a status
   word: any of bits 8..25 set sends it to its fatal path, a reboot into the
@@ -137,7 +148,11 @@ M3503).
   that engine the call never returned and nothing was drawn. Both images of
   the 1.3.5 pack then draw: the SmartHD one its main menu, the Reta one its
   first-install wizard (`run_dump_hdxs2_capture_screen.py`,
-  `run_dump_hdxs2_reta_capture_screen.py`). The
+  `run_dump_hdxs2_reta_capture_screen.py`). The chip's EHCI host controller
+  (0xB803A000, `ali/ehci_host.py`) is there from the start, nothing plugged
+  in: the Skybox V6's USB driver found none, gave up and freed its state but
+  not the timer in it, which called address 0 a second after the first
+  screen (`run_dump_skybox_v6_capture_screen.py`). The
   Echosonic Mini ESR-250's M3510A (`dumps/other/`, bootloader "3510-r1362")
   runs as this family -- the same XIP bootloader, whose set-up branches on
   the chip ID 0x3503 -- and its single-CPU application draws its Quick Setup
@@ -286,7 +301,13 @@ M3503).
   until its screen shows something, and reports how soon, the GE command
   count and the front panel's texts, flagging an image whose sidecar says
   otherwise -- the screen regressions check one image per family in depth;
-  `--jobs 2`, `--out DIR` for the screens), the C++ engine's checks against
+  `--jobs 2`, `--out DIR` for the screens), `remote_survey.py` (the same for
+  the on-screen remote: DOWN and UP, or RIGHT and LEFT, have to move the
+  picture there and back; for an image that reads no keys -- many Amiko and
+  Edision updates stop at their maker's hardware check -- it runs the
+  firmware's own key conversion instead; with `--keys`, every other key is
+  pressed too and must not be the last one the box reacts to, with `--power`
+  POWER has to switch the screen off and on again), the C++ engine's checks against
   Unicorn (`cpp_lockstep.py`, `cpp_bisect.py`, `cpp_fuzz.py`) and
   `engine_compare.py` (two runs' times side by side, see "The C++ engine"),
   and one-off exploration and tracing scripts, kept for reference.
@@ -616,8 +637,9 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   URZ0083Q has a **TM1628-class 3-wire chip** (CLK = GPIO 31, DIO = GPIO 9,
   STB = GPIO 11; `tm1628_decoder.py`: 14-byte display RAM with the board's own
   digit / segment wiring -- " ON " at boot, "noCH" without channels -- and the
-  5-byte key read answered on DIO the way the firmware samples it, after each
-  CLK falling edge; its wizard reacts to KS9/K1 = down, KS9/K2 = up and
+  5-byte key read answered on DIO, a bit put out as CLK falls: this firmware
+  reads it before CLK rises, those of the Openbox S9 and S10, the Skybox S12
+  and the Ariva T50 after that; its wizard reacts to KS9/K1 = down, KS9/K2 = up and
   KS10/K1 = power). The Cabletech URZ0195's uPD16312-class chip (STB = GPIO 14,
   LED port command; its digits in grids 4, 2, 3, 1 with their own segment
   wiring, read off its firmware's font table: " ON ", "----", then the channel
@@ -703,7 +725,9 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   / 43 (the first answers on SCB0). `device.gpioPullUps` lists the input
   pins a board pulls up (they read high; an input nothing models reads 0):
   the X110TS's LNB and DVB-T fault lines, which it read as short circuits,
-  and the S60's USB power switch's fault flag (GPIO 25).
+  and the S60's USB power switch's fault flag (GPIO 25). `device.panelMcu`
+  (CLK / DIO / STB) is a microcontroller with the box's power switch on the
+  wires of the front panel's LED driver (`panel_mcu.py`; see POWER under Tests).
 * **Tuners and signal** (`tuners.py`): chip models of the MxL603 family,
   the MxL5007T and the R820T that keep what the driver writes and report
   their synthesizers locked (MaxLinear: lock registers 0x2B / 0xD8 read
@@ -913,7 +937,9 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   counting up at 27 MHz / 2^(5+n) (the rate measured on a real S3811) while
   bit 2 of the control byte at +4 is set; overflows in reset mode (0x60) are
   recorded with their time (`.overflows`, `.due()`), but the machine is not
-  reset: the emulator has no chip reset. The v4 demo tests attach it to
+  reset. (Without the model, a firmware that lets it overflow at once, to
+  restart its box, does get a restart: `ali/standby.py`, see POWER under
+  Tests.) The v4 demo tests attach it to
   check that the demo's watchdog never starves. Note that a `b .` loop with
   interrupts disabled is not idle-skipped (only with interrupts on), so
   waiting for a deliberate hang's overflow costs real emulation time.
@@ -1457,7 +1483,67 @@ reading first chosen for them, rev8(~0x17) being 0x17, and every other key
 came out as a code their tables do not hold -- and only the command half for the
 Ferguson T50, whose control task drops a key unless the code's address half is its remote's
 (extended NEC 0x01 / 0xFC); a firmware may also number its
-virtual keys differently, see `ir_remote.VKEY_FALLBACKS`). `--jobs 2` runs two tests at a time (the simulations are independent;
+virtual keys differently: `ir_remote.vkey_in` tells which of six numberings,
+`VKEY_SHIFTS`, a key table follows by the keys a remote usually has, and a key
+the remote lacks is pressed as the one that does its work, CH and VOL as the
+arrows). For a file that
+neither the table nor a sidecar knows, the first key pressed asks the firmware
+(`ir_remote.own_codings`): the SDK's scan_code_to_msg_code(), which makes a key
+table code of a received one, is found in RAM by the two fields it reads and
+run by itself on every key's frame under each coding. Nor will just any key
+table do: every Amiko, Edision, Globo and Opticum X4 / X7 build but the Amiko
+T58 holds those of several remotes (thirteen in the Edision v.1515), and its
+key_get_key() drops a received code whose address half is not one of the few it
+compares with (0x807F, 0x44BB, ...). The simulator used to take the longest
+table: on 402 images one the check drops, mostly 0x60xx, so no key got
+through, and on 112 more the right one without its digits, LEFT and RIGHT,
+which entries for the release of a key set apart from the rest (as they do in
+the M3329's 7300 PVR and 7000CR).
+`ir_remote.accepted_addresses` reads those constants, and `find_key_table`
+keeps to them and to whole tables. Most of these boxes stop at their maker's
+hardware check and read no keys there, but the Amiko / Edision v.1515 goes on
+by itself (`run_dump_mini_hd265_v1515_capture_screen.py`; the table of its own
+remote stands alone, another 0x80xx remote with other commands is mixed into
+the SDK's 0x60xx table), and the Micro HD SE Starlight 2.3.50 has no such check
+(`run_dump_microhd_se_starlight_2350_capture_screen.py`).
+
+POWER switches a box off and on again, in one of four ways. On the older boards
+the bootloader waits for it, in a loop with 0xDEADBEAD in `$fp`: the receiver
+runs on a slower clock there (`ir_remote.tick_us`: 72 us a tick instead of 8),
+and the loop compares all 32 bits of a received code, while a key table keeps
+one of the remote's two address bytes. `ir_remote.wake_codes` finds the codes
+it knows (constants before a branch, the words at 0x180 of the flash, on the
+M3329 those at 0x140), `whole_address` takes the missing byte from them, and
+where the longest key table's POWER is none of them `find_key_table` takes the
+remote whose POWER is one (the older URZ0083 and KM00183 firmwares: 0x00FD, not
+the SDK's 0x807F). The later chips have a standby controller
+(`ali/standby.py`: the PMU of the M3606 and its sisters, an 8051 core since the
+M3503), which is told the key and then takes the main processor's power. On the
+Openbox S9 and S10, the Skybox S12 and the Ariva T50 a microcontroller on the
+front panel has the switch (`panel_mcu.py`): the application asks it with four
+bytes on the wires of the panel's LED driver, while that one's STB is high, and
+waits for the end in an endless loop. The Strong SRT 8115's application waits
+for the key itself, behind a dark screen, and then restarts its box, as other
+firmwares do after a factory reset or an update: it sets the chip's watchdog to
+overflow within milliseconds (0xFFFFF000 and up; the boxes' real watchdogs start
+seconds before the overflow) and waits in a `b .` loop. In all of these but the
+first the simulator runs no code from there on; when the key comes, or at once
+for a restart, the box starts again in a new simulator with what it kept
+(`loadFile(..., kept=...)`), as the window and `remote_survey.py --power` do it.
+
+Not every box comes back. The MStar ones do not get as far as their standby:
+their firmware first closes its section filters, has none without a channel and
+stops in its own assertion ("[TSP_ASSERT] Invalid u32FltId 255"). The Skybox V6
+goes off, but its bootloader waits for the POWER of two other remotes (00FFF906
+and 60DF708F, at 0x180 of its flash), and the one its application knows sends
+01FE22DD. The `run_dump_*_power.py` tests (`power_regression.py`) switch one box
+of each kind off and on: the Prima VIII (PMU), the Amiko T58 (8051 core), the
+URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium (the
+M3329's loop), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
+two forms) and the SRT 8115 (the watchdog); `test_standby.py` checks the
+controllers and the watchdog alone, `test_panel_mcu.py` the microcontroller.
+
+`--jobs 2` runs two tests at a time (the simulations are independent;
 firmware time follows each emulation thread's own CPU time), which is what the
 workflow does.
 

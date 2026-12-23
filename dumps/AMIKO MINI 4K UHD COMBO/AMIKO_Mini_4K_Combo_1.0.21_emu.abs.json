@@ -45,6 +45,6 @@
   },
   "desc": [
     "Amiko Mini 4K UHD Combo firmware v1.0.21 EMU (2020-09-08) for the 4K Ultra HD H.265/HEVC combo receiver based on the ALi M2662A / S3922 platform with 8 MB SPI flash.",
-    "The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a \"maincode(AV)\" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a \"maincode(AV)\" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

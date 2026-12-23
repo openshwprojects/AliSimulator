@@ -17,7 +17,9 @@ an I2C bus the firmware bit-bangs over GPIO pins, is {"scl", "sda"} (GPIO
 numbers; gpio_i2c.py: its slaves are the I2C devices the hardware masters
 reach), and device.gpioPullUps the GPIO numbers of input pins the board
 pulls up (status and fault lines that read high when nothing pulls them low;
-an input pin nothing models reads 0 otherwise): loadFile attaches both.
+an input pin nothing models reads 0 otherwise), and device.panelMcu, where a
+microcontroller on the front panel switches the box off and on, is the {"clk",
+"dio", "stb"} it is asked for that on (panel_mcu.py): loadFile attaches all three.
 device.chipId,
 where a board's SoC reads another chip ID than its family's (chips/), is that
 ID as a "0x...." string, the evidence in the notes.  device.otp, where a
@@ -262,6 +264,9 @@ def problems(path, data, image_bytes=None):
     pull_ups = device.get("gpioPullUps")
     if pull_ups is not None and not (isinstance(pull_ups, list) and pull_ups and all(map(pin, pull_ups))):
         out.append(f"{rel}: gpioPullUps {pull_ups!r} is not a list of GPIO numbers")
+    mcu = device.get("panelMcu")
+    if mcu is not None and not (isinstance(mcu, dict) and set(mcu) == {"clk", "dio", "stb"} and all(map(pin, mcu.values()))):
+        out.append(f"{rel}: panelMcu {mcu!r} is not {{\"clk\", \"dio\", \"stb\": GPIO numbers}}")
     otp_given = device.get("otp")
     if otp_given is not None:
         try:
@@ -296,6 +301,13 @@ def gpio_i2c(dump):
 def gpio_pull_ups(dump):
     """The GPIO numbers of the input pins a board pulls up (device.gpioPullUps)."""
     return list(_device(dump).get("gpioPullUps") or [])
+
+
+def panel_mcu(dump):
+    """(clk, dio, stb) of the wires to a front panel's microcontroller that has
+    the box's power switch (device.panelMcu), or None."""
+    given = _device(dump).get("panelMcu")
+    return (given["clk"], given["dio"], given["stb"]) if given else None
 
 
 def demod_model(dump):

@@ -46,6 +46,6 @@
   },
   "desc": [
     "Edision Piccollo S2+T2/C (System ID 6C000100) firmware v.1539 (2021-01-19) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 + DVB-T2/C Combo receiver with 256 MB DDR3.",
-    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (\" ON \" -> \" on \") and a 60-entry 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (\" ON \" -> \" on \") and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

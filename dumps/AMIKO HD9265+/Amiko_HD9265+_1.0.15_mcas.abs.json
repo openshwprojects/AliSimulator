@@ -45,6 +45,6 @@
   },
   "desc": [
     "Amiko HD9265+ (System ID 8E000A00) firmware v1.0.15 MCAS (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.",
-    "The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a \"maincode(AV)\" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
+    "The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a \"maincode(AV)\" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

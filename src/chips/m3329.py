@@ -455,11 +455,8 @@ class M3329(ChipFamily):
             ram = np.frombuffer(sim.ram_buffer, dtype=np.uint8, count=min(sim.ram_size, 0x2000000))
             sim._ir_key_table = ir_remote.find_key_table(ram)
         if sim._ir_key_table:
-            vkey = ir_remote.VKEYS.get(key.upper()) if isinstance(key, str) else int(key)
-            if vkey is not None and vkey not in sim._ir_key_table and isinstance(key, str):
-                vkey = next((v for v in ir_remote.VKEY_FALLBACKS.get(key.upper(), ())
-                             if v in sim._ir_key_table), vkey)
-            ir16 = sim._ir_key_table.get(vkey)
+            named = isinstance(key, str) and key.upper() in ir_remote.VKEYS
+            ir16 = sim._ir_key_table.get(ir_remote.vkey_in(sim._ir_key_table, key.upper()) if named else key)
             if ir16 is not None and (ir16 >> 8) == 0:
                 usr = self._find_ir_usr_code()
                 if usr:

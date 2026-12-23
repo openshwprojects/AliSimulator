@@ -89,6 +89,10 @@ class Platform:
         """Remote frames waiting for the IR receiver."""
         return 0
 
+    def in_standby(self, sim):
+        """Whether the box waits for the remote's POWER to switch it on."""
+        return False
+
 
 class AliPlatform(Platform):
     name = "ALi"
@@ -163,12 +167,15 @@ class AliPlatform(Platform):
         # (a second core's are the first one's: one bus, the board's chips on it)
         from ali import i2c_scb
         from ali import smc_m36
+        from ali import standby
         sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
         sim.i2c_ack_all = False
         sim._demod_address = None          # where attach_demod put the loaded board's demodulator
         sim._demod_device = None
         sim.i2c_masters = [i2c_scb.I2cMaster(sim, base, f"SCB{i}") for i, base in enumerate(sim.I2C_SCB_BASES)]
         sim.smc = smc_m36.SmartCard(sim)
+        # The later chips' standby controller, which switches the box off and on
+        sim.standby = standby.StandbyController(sim) if sim._shared is None else None
 
     def reset_flash_controller(self, sim):
         # SPI flash controller back to its power-on state (normal read mode)
@@ -210,9 +217,12 @@ class AliPlatform(Platform):
         sim._irc_frames.clear()
         sim._irc_last_vt = -1e9
         sim._ir_key_table = None
+        sim._ir_wake_codes, sim._ir_checked = [], False
         for master in sim.i2c_masters:
             master.reset()
         sim.smc.reset()
+        if sim.standby is not None:
+            sim.standby.reset()
 
     def describe_output(self, sim):
         from ali import gma_capture
@@ -221,17 +231,27 @@ class AliPlatform(Platform):
         return f"display engine output: {mode}; the capture shows the OSD at its own 1280x720"
 
     def ir_state(self, sim):
+        if sim.standby is not None and sim.standby.off:
+            return "off, wakes for the remote's " + " ".join(f"{code:08X}" for code in sim.standby.keys())
         return (f"IR frames delivered {sim.ir_keys_sent}, queued {len(sim._irc_frames)}, FIFO {len(sim._irc_fifo)} "
-                f"bytes, status 0x{sim._irc_status:02X}, IRCCFG 0x{sim.peek(0xB8018100, 1)[0]:02X}")
+                f"bytes, status 0x{sim._irc_status:02X}, IRCCFG 0x{sim._mmio_view[sim.irc_base]:02X}")
 
     def ir_queued(self, sim):
         return len(sim._irc_frames)
 
+    def in_standby(self, sim):
+        # its standby controller has the power, or its bootloader's loop, in the flash itself, listens (with the receiver's
+        # slow clock; what the loop starts goes on with that for a while, but in RAM)
+        from ali import ir_remote
+        from uc_const import UC_MIPS_REG_PC
+        irccfg = sim._mmio_view[sim.irc_base]
+        return (sim.standby is not None and sim.standby.off or
+                bool(irccfg & 0x80) and ir_remote.tick_us(irccfg) == ir_remote.STANDBY_TICK_US and
+                sim.mu.reg_read(UC_MIPS_REG_PC) >> 24 & 0x1F in (0x0F, 0x1F))
+
     def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
         # the M6303 IRC's run-length FIFO, received at a slice boundary (sim._irc_service)
-        from ali import ir_remote
-        sim._irc_frames.append((ir_remote.nec_rlc(address, command, address_hi),
-                                label or f"NEC 0x{address:02X}/0x{command:02X}"))
+        sim._irc_frames.append((address, command, address_hi, label or f"NEC 0x{address:02X}/0x{command:02X}"))
 
 
 class MStarPlatform(Platform):
@@ -265,7 +285,7 @@ class MStarPlatform(Platform):
         for r in (0, 2, 5):                         # RBR, IIR, LSR
             sim._mmio_on('r', sim._hook_uart_read, u + (r << 3), u + (r << 3))
         sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
-        sim.i2c_masters, sim.smc = [], None
+        sim.i2c_masters, sim.smc, sim.standby = [], None, None
         sim.mstar_intc = intc.Intc(sim)             # IRQ -> IP2, FIQ -> IP3
         sim.mstar_isp = isp.IspController(sim)      # the serial flash's command port
         sim.mstar_ge = ge.Ge(sim)                   # the 2D engine the OSD is drawn with

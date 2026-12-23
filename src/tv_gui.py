@@ -15,8 +15,9 @@ Top toolbar:
   * Sidecar: Auto (uses <dump>.json next to the image when present), None
     (pure autodetect without sidecar overrides), any board preset from the
     catalog, or "JSON..." to browse for a custom .json sidecar file.
-  * IR: Auto (from the sidecar or ir_remote.IR_CODINGS) or override live
-    (nec, ext00, necfirst, cmd).
+  * IR: Auto (from the sidecar or ir_remote.IR_CODINGS, for a file neither
+    knows from the firmware's own code) or override live (nec, ext00,
+    necfirst, cmd).
   * Signal + TS: feed a locked tuner / demodulator signal and the synthetic
     DVB transport stream multiplexer (ts_mux.Mux) so channel scans find and
     store services.
@@ -50,14 +51,13 @@ Be patient: the emulated firmware redraws a menu page with a few hundred GE
 commands, which takes it several seconds of its own time and 30-50 s of
 wall-clock time, so a key shows its effect that much later; keys pressed
 meanwhile queue up ("+N queued" in the status line) and are served in
-order.  A key the firmware's key table does not have (dump_maciej: VOL, CH,
-EPG, MUTE, GREEN, POWER) is reported in the status line and does nothing
-(dump_maciej's POWER is its virtual key 19: sim.press_key(19) puts the box
-into standby, which the simulator cannot wake).  dump_maciej's wizard starts
-a DVB-T channel search when OK is
-pressed on its aspect-ratio page: that screen keeps redrawing its progress
-for about an hour and ignores every key except EXIT (which takes a minute or
-two to act).
+order.  A key that a box's own remote does not have is reported in the status
+line and does nothing, but for CH and VOL: where they are missing, the arrows
+do their work.  POWER puts a box into standby and starts it again, as on the
+real one from its bootloader on.  dump_maciej's wizard starts a DVB-T channel
+search when OK is pressed on its aspect-ratio page: that screen keeps
+redrawing its progress for about an hour and ignores every key except EXIT
+(which takes a minute or two to act).
 """
 import os
 import queue
@@ -101,8 +101,7 @@ REMOTE = [
     ("AUDIO", "AUDIO", 10, 0), ("SUBT", "SUBTITLE", 10, 1), ("TEXT", "TEXT", 10, 2),
 ]
 COLOURS = [("RED", "#c0392b"), ("GREEN", "#27ae60"), ("YELLOW", "#d4ac0d"), ("BLUE", "#2471a3")]
-REFRESH_S = 1.5         # screen refresh interval while the GE keeps drawing
-CPU_OSD_REFRESH_S = 3.0 # fallback screen refresh interval for CPU-drawn OSDs (sim.ge_ops == 0)
+REFRESH_S = 1.5         # screen refresh interval while the GE keeps drawing, and while it does not (below)
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
 _CTRL_TRANS = str.maketrans({i: "·" for i in range(32) if i not in (9, 10)})
 KEYMAP = {
@@ -459,9 +458,10 @@ class TvGui:
 
     # ---- emulation thread ---------------------------------------------------
     def emulate_loop(self):
+        kept, why = None, ""                    # what the box kept in standby, when POWER came
         while not self.stop:
-            self._reload_requested = False
-            self.emulate_one()
+            restarted, self._reload_requested = self._reload_requested, False
+            kept, why = self.emulate_one() if restarted else self.emulate_one(kept, why)
             sim = self._current_sim
             self._current_sim = None
             if sim is not None and getattr(sim, "_stopper", None) is not None:
@@ -469,10 +469,13 @@ class TvGui:
                     sim._stopper.close()
                 except Exception:
                     pass
-            while not self.stop and not self._reload_requested:
+            while kept is None and not self.stop and not self._reload_requested:
                 time.sleep(0.05)
 
-    def emulate_one(self):
+    def emulate_one(self, kept=None, why=""):
+        """Run the box from its reset on (`why`: the status line's note about that), until
+        it is closed or restarted (None, ""), or POWER ends its standby or its firmware
+        restarts it: what it goes on with (loadFile's `kept`), and why."""
         dump = self.dump
         fam_sel = self.family_var.get()
         chip_arg = None if fam_sel == "Auto" else fam_sel
@@ -486,7 +489,7 @@ class TvGui:
             sim.setUartHandler(lambda c: uart.append(c))
             panel = self.panel
             sim.setGpioHandler(panel.on_gpio_write)
-            sim.loadFile(dump, chip=chip_arg)
+            sim.loadFile(dump, chip=chip_arg, kept=kept)
             if self.signal_var.get():
                 sim.set_signal(True)
                 sim.attach_mux()
@@ -495,10 +498,10 @@ class TvGui:
             usb_stick_ui.attach(sim, self.usb_var.get())
         except Exception as e:
             self.status = f"LOAD FAILED ({os.path.basename(dump)}): {e!r}"
-            return
+            return None, ""
 
         t0 = time.time()
-        shown_ops, shown_at, last_ops, note, app = -1, 0.0, 0, "", False
+        shown_ops, shown_at, last_ops, note, app = -1, t0, 0, why, False
         chip_tag = sim.chip.label()
         while not self.stop and not self._reload_requested:
             w0, v0 = time.time(), sim._vtime()
@@ -510,12 +513,14 @@ class TvGui:
                 sim.run(max_instructions=sim.instruction_count + 2_000_000, max_vtime=v0 + 0.25)
             except Exception as e:
                 if self._reload_requested or self.stop:
-                    return
+                    return None, ""
                 # keep the window (and its last frame) alive, show what happened
                 self.status = f"{time.time() - t0:6.0f}s  [{chip_tag}]  EMULATION STOPPED: {e!r}"
-                return
+                return None, ""
             if self._reload_requested or self.stop:
-                return
+                return None, ""
+            if sim.standby is not None and sim.standby.wake:
+                return sim.standby.kept(), sim.standby.why
             ahead = (sim._vtime() - v0) - (time.time() - w0)
             if ahead > 0:
                 time.sleep(min(ahead, 0.25))
@@ -547,14 +552,12 @@ class TvGui:
                 except Exception as e:
                     note = f"key {key}: {e}"
             # Redraw once the GE has finished drawing (no new commands this
-            # slice), and while it keeps drawing at least every REFRESH_S; for
-            # CPU-drawn OSDs where sim.ge_ops stays 0 (e.g. M3329), also
-            # refresh periodically every CPU_OSD_REFRESH_S once booted.
+            # slice), and every REFRESH_S: while it keeps drawing, and for what
+            # it has no part in (an OSD the CPU draws, on the M3329; a picture
+            # that is faded or, in standby, switched off).
             now = time.time()
             drawing = sim.ge_ops != last_ops
-            ge_ready = sim.ge_ops != shown_ops and (not drawing or now - shown_at >= REFRESH_S)
-            cpu_osd_ready = sim.ge_ops == 0 and sim.instruction_count >= 2_000_000 and now - shown_at >= CPU_OSD_REFRESH_S
-            if ge_ready or cpu_osd_ready:
+            if (sim.ge_ops != shown_ops and not drawing) or now - shown_at >= REFRESH_S:
                 shown_ops, shown_at = sim.ge_ops, now
                 try:
                     rgb = sim.capture_screen()
@@ -563,7 +566,7 @@ class TvGui:
                     note = f"capture: {e}"
             last_ops = sim.ge_ops
             app = app or "Application version" in "".join(uart[-400:]) or sim.ge_ops > 0
-            phase = "application running" if app else "booting"
+            phase = "booting" if not app else "off, POWER switches it on" if sim.platform.in_standby(sim) else "application running"
             queued = sim.platform.ir_queued(sim)
             ir_sel = self.ir_var.get()
             ir_used = sim.ir_coding if ir_sel == "Auto" else ir_sel
@@ -573,6 +576,7 @@ class TvGui:
                            f"GE {sim.ge_ops}{' (drawing)' if drawing else ''}  "
                            f"IR {sim.ir_keys_sent}{f' +{queued} queued' if queued else ''}"
                            f"{tuner_str}  {note}")
+        return None, ""
 
 
 def main():

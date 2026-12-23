@@ -6,7 +6,14 @@ writes " ON " to the CH455 front panel on GPIO 135 / 134, and starts seecode
 ("M3606 SEE") at 0xA6000200 alongside maincode(AV) at 0x80000200.  The application
 updates the CH455 panel to " on ", populates userdb(64+64) from
 defaultdb(PRC) over SPI, and draws its 1280 x 720 OSD dialog on GMA layer 0,
-compared with microhd_se_starlight_2350_screen.png.
+compared with microhd_se_starlight_2350_screen.png: a channel banner.  This
+build has no hardware check: the remote's MENU opens the main menu, RIGHT and
+DOWN go to "Application" in it, with the key table of a remote the firmware
+takes codes from (ir_remote.accepted_addresses); its longest, 0x60xx, is none.
+Back on live TV, CH+ -- the UP arrow, as the remote has no such key -- goes to
+channel 2, and OK opens the TV list, whose bottom line says what the coloured
+keys do: RED "Group", YELLOW "Property", BLUE "Sort", which is open over the
+list in microhd_se_starlight_2350_nav.png.
 
 Usage: python run_dump_microhd_se_starlight_2350_capture_screen.py [--make-expected]
 """
@@ -26,4 +33,7 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Amiko Micro HD SE (Starlight v2.3.50 by Dekolte)",
     retries=2,
+    navigation=[("MENU", 100000), ("RIGHT", 5000), ("DOWN", 5000), ("EXIT", 100000),
+                ("CH+", 0),       # (its banner is gone when the step ends; the list has channel 2 highlighted)
+                ("OK", 100000), ("RED", 5000), ("EXIT", 5000), ("YELLOW", 5000), ("EXIT", 5000), ("BLUE", 5000)],
 )

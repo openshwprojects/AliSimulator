@@ -7,7 +7,10 @@ drives its 4-digit panel on GPIO 30 / 31 (" on " -> "----" -> "OOO1"), shows
 channel 0001 ("$Pershiy Nacionaln") and settles on its "Немає сигналу!" box
 drawn by the CPU into OSD_M3327C (x80_premium_screen.png).  Pressing MENU and
 DOWN through its 0x0101 key table and $gp customer code 0x02370000 opens the
-3D-icon main menu and steps the highlight to "Інсталяція" (x80_premium_nav.png).
+3D-icon main menu and steps the highlight to "Інсталяція".  Back on live TV
+YELLOW opens the TV mode window and FAV the favourite groups
+(x80_premium_nav.png): this SDK numbers both two lower than later ones
+(ir_remote.VKEY_SHIFTS).
 
 Usage: python run_dump_x80_premium_capture_screen.py [--make-expected]
 """
@@ -33,5 +36,5 @@ screen_regression.run(
     panel_text="OOO1",
     title="Opticum X80 Premium (firmware V1.2.62C)",
     retries=1,
-    navigation=[("MENU", 20000), ("DOWN", 4000)],
+    navigation=[("MENU", 20000), ("DOWN", 4000), ("EXIT", 20000), ("YELLOW", 50000), ("EXIT", 50000), ("FAV", 100000)],
 )

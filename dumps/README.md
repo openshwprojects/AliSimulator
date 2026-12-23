@@ -531,7 +531,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `FERGUSON ARIVA 54/A54_20190114_V1.12B0_PATCH.abs` | Ferguson Ariva 54 (V1.12B0 PATCH build) | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A54_20190114_V1.12B0_patch.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2054), Ferguson / patch |
 | `FERGUSON ARIVA 54/A54_20190926_V1.3B1.abs` | Ferguson Ariva 54 | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [ferguson-digital.eu (official Ferguson download)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_54/firmware/A54_20190926_V1.3B1.zip), Ferguson |
 | `FERGUSON ARIVA 54/Ferguson_A54_V1.3B1_26092019_PATCH.abs` | Ferguson Ariva 54 | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A54_20190926_V1.3B1_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2054), Ferguson / patch |
-| `FERGUSON ARIVA T50/ArivaT50_20111118_V102B214.abs` | Ferguson Ariva T50 | ALi M3602 (the maincode chunk's version reads "Demo M3602": ALi's SDK project) | MaxLinear MxL5007T at I2C 0x63 | - | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T50/firmware/ArivaT50_20111118_V102B214.zip), Ferguson |
+| `FERGUSON ARIVA T50/ArivaT50_20111118_V102B214.abs` | Ferguson Ariva T50 | ALi M3602 (the maincode chunk's version reads "Demo M3602": ALi's SDK project) | MaxLinear MxL5007T at I2C 0x63 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 62, DIO 171, STB 170) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T50/firmware/ArivaT50_20111118_V102B214.zip), Ferguson |
 | `FERGUSON ARIVA T55/T55_20120706_V1.044.bin` | Ferguson Ariva T55 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/ferguson_t55/ferguson_t55_v1044.rar), Ferguson, mirrored by Gutek |
 | `FERGUSON ARIVA T65/T65_20120727_V1.048.bin` | Ferguson Ariva T65 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/ferguson_t65/ferguson_t65_v1048.rar), Ferguson, mirrored by Gutek |
 | `FERGUSON ARIVA T650i/T650i_V1.13B4_20160721.abs` | Ferguson Ariva T650i | ALi M3801 | MaxLinear MxL603 family at I2C 0x63 (an address strap opt... | FD650K (TM1650-compatible) (SCL 31, SDA 9) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/?dir=dvb-t%2Fseries_Ariva%2FAriva_T650i%2Ffirmware), Ferguson |
@@ -573,7 +573,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `MANTA DVBT02/usb_upgrade_app.bin` | Manta DVBT02 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / no / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/manta_dvbt02.rar), Manta, mirrored by Gutek |
 | `MAXIMUM T-105 FTA/usb_upgrade_all_flash.bin` | Maximum T-105 FTA PVR | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar), Maximum, mirrored by Gutek |
 | `NOT ONLY TV LV6T BOXHD V2/usb_upgrade_all_flash.bin` | Not Only TV LV6T BOXHD V2 (OSD A) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/lv6tboxhd_v2/V2_LV6-OSD-A-V3.7.rar), Not Only TV, mirrored by Gutek |
-| `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS` | Openbox S10 HD PVR (C2HS2-12-06-18:05E3CMT) | ALi M3602 (single-CPU build without seecode chunk; chip ID 0x3602) | Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox |
+| `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS` | Openbox S10 HD PVR (C2HS2-12-06-18:05E3CMT) | ALi M3602 (single-CPU build without seecode chunk; chip ID 0x3602) | Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox |
 | `OPENBOX S16/OPENBOX-S16-PATCH_AZ_2.6.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
 | `OPENBOX S16/OPENBOX-S16_Eu1129.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
 | `OPENBOX S16/S16_134OK_0808.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | tm1650 (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
@@ -826,7 +826,7 @@ It prints "Booting...", "Main function", its stack and heap limits, a floating-p
 * **Image:** update, 1.6.89 (maincode "M3606 " 2015-10-20; bootloader << SDK4.0ba.4.0_20101217 >>; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620), 2015-10-20, 8388608 bytes, SHA-1 484d8fb9dbe40d6c25c63b613582e3dc55f62e3c
 * **Layout:** bootloader 0x000000 (M3606A 1.1.3), maincode 0x020000 (0A010A001689), seecode 0x320000 (M3606 SEE), default_lang 0x46FD00 (1.0.0), cipluskey 0x46FF80 (1.1.0), cipluskey 0x480000 (1.0.0), logo 0x488000 (1.0.0), Menuback 0x498000 (1.0.0), BootLogo 0x4B8000 (1.0.0), Radioback 0x4D8000 (1.0.0), patch 0x4FFF80 (1.0.0), defaultdb 0x520000 (1.0.1), userdb 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=ALI3606_0A010A00_gui_edision_1.6.89.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20inne), Amiko / Edision (2015-10-20). Archive ALI3606_0A010A00_gui_edision_1.6.89.rar from the Amiko / Amiko inne directory on satedu.cba.pl; fetched 2026-10-18.
-* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 9.3 MB maincode into RAM and starts it.  With _find_long_blocks breaking an unrolled crypto routine in maincode so Unicorn 2.1.4's TCG buffer does not overflow, the application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a010a00 00000000").  Its 54-key remote table (0x44xx) uses the "necfirst" coding.
+* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 9.3 MB maincode into RAM and starts it.  With _find_long_blocks breaking an unrolled crypto routine in maincode so Unicorn 2.1.4's TCG buffer does not overflow, the application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a010a00 00000000").  Its 50-key remote table (0x80xx) uses the "necfirst" coding.
 
 Amiko ALI3606 (System ID 0A010A00) firmware 1.6.89 with the Edision HD GUI (2015-10-20) on an 8 MB SPI flash.
 
@@ -850,7 +850,7 @@ Built on the ALi M3606 / C3603 dual-core SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_2
 
 Amiko CHD8270+ (System ID 14000A00) firmware v2.3.40 EMU (2016-01-15) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-C / DVB-T2 Cable/Terrestrial CI+ receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO CHD8270+/AMIKO_CHD8270_2.3.40_emu.abs`
@@ -870,7 +870,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko CHD8270+ (System ID 14000A00) firmware v2.3.40 EMU (2016-01-15) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-C / DVB-T2 Cable/Terrestrial CI+ receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO CHD8270+/AMIKO_CHD8270_2.3.45_emu.abs`
@@ -890,7 +890,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko CHD8270+ (System ID 14000A00) firmware v2.3.45 EMU (2016-2-3) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-C / DVB-T2 CI+ receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and the Amiko 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO CHD8270+/AMIKO_CHD8270_2.3.47_emu.abs`
@@ -1070,7 +1070,7 @@ Uses an XIP CacheAsRam bootloader ("M3516A 1.2.1"), dual-CPU "M3606 SEE" firmwar
 
 Amiko CHD8270+ (System ID 14000A88) firmware v2.4.22 EMU (2017-6-1) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-C / DVB-T2 CI+ receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and the Amiko 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO CHD8270+/AMIKO_CHD8270_2.4.31_emu.abs`
@@ -1289,7 +1289,7 @@ Pairs an XIP "M3821A 1.1.1" bootloader with a dual-CPU maincode(AV) + "M3606 SEE
 
 Amiko HD8100 Series (System ID 0B000A00) firmware v1.4.44 EMU (2012-06-08) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 43-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8100 SERIES/AMIKO_HD8100_Series_v1.4.44_mcas.abs`
@@ -1308,7 +1308,7 @@ Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi 
 
 Amiko HD8100 Series (System ID 0B000A00) firmware v1.4.44 MCAS (2012-06-08) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 43-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8140 T2C/AMIKO_HD8140_T2C_1.5.41_emu.abs`
@@ -1455,7 +1455,7 @@ Built on the single-CPU ALi M3612 SoC (silicon ID 0x3811) with an external Avail
 
 Amiko HD8140 (System ID 0E020A00) Galaxy firmware v1.5.52 by Dekolte (2012-07-10) on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) Full HD satellite receiver.
 
-Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> "-ON-"), and the 60-key 0x60xx remote control table ("necfirst" coding).
+Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> "-ON-"), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8140/AMIKO_HD8140_Galaxy_1.5.70_by Dekolte.abs`
@@ -1497,7 +1497,7 @@ Built on the single-CPU ALi M3612 SoC (silicon ID 0x3811) with an ALi S3501 DVB-
 
 Amiko HD8140 (System ID 0E020A00) Galaxy firmware v1.5.79 by Dekolte on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) Full HD satellite receiver.
 
-Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> "-ON-"), and the 60-key 0x60xx remote control table ("necfirst" coding).
+Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> "-ON-"), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8140C SE/Amiko_HD8140C_SE_1.1.04_emu.abs`
@@ -2291,7 +2291,7 @@ Uses an XIP CacheAsRam bootloader ("M3511D 1.1.1"), dual-CPU "M3606 SEE" firmwar
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.4.60 Edision (2020-10-13) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO 8155 Edision_v.1440.abs`
@@ -2307,11 +2307,11 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 * **Image:** update, 1.4.40 (maincode(AV) "6B000A001440"; bootloader "M3521A 1.1.1"; Libcore 17.16.0@SDK4.0ia.17.16_20180130), 2020-03-10, 8388608 bytes, SHA-1 d0a639df095b21c3b5eeb5ef62dd79a2f66151a5
 * **Layout:** bootloader 0x000000 (M3521A 1.1.1, 2016-7-20), maincode(AV) 0x060000 (6B000A001440, 2010-08-12), seecode 0x3F0000 (M3606 SEE, 2020-3-10), default_lang 0x51FD00 (1.0.0, 2007-12-05), cipluskey 0x51FF80 (1.1.0, 2010-04-20), countryband 0x52FF80 (1.0.0, 2008-09-23), img_webserver 0x537F80 (1.0.0, 2008-09-23), html_webserver 0x597F80 (1.0.0, 2008-09-23), logo_user 0x637F80 (1.0.0, 2006-03-03), logo_menu 0x647F80 (1.0.0, 2006-03-01), logo_radio 0x667F80 (1.0.0, 2006-03-01), logo_boot 0x687F80 (1.0.0, 2006-03-01), patch 0x6AFF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x6D0000 (1.0.1, 2005-2-28), userdb(64+64) 0x73FF80 (1.0.1, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Amiko / Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO%208155%20Edision_v.1440.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko / Edision (2020-03-10). Archive AMIKO 8155 Edision_v.1440.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-02.
-* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_v1440_app_starts.py, run_dump_hd8155_v1440_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 60-entry remote key table (0x60xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00").
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_v1440_app_starts.py, run_dump_hd8155_v1440_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 48-key remote table (0x80xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00").
 
 Amiko HD8155 (System ID 6B000A00) firmware v.1440 with the Edision GUI (2020-03-10) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko / Edision 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO 8155 Edision_v.1453.abs`
@@ -2327,11 +2327,11 @@ Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-co
 * **Image:** update, 1.4.53 (maincode(AV) "6B000A001453"; bootloader "M3521A 1.1.1"; Libcore 17.16.0@SDK4.0ia.17.16_20180130), 2020-07-17, 8388608 bytes, SHA-1 fbf62f89be65df419c4af1408d15a0166ce9205e
 * **Layout:** bootloader 0x000000 (M3521A 1.1.1, 2016-7-20), maincode(AV) 0x060000 (6B000A001453, 2010-08-12), seecode 0x3F0000 (M3606 SEE, 2020-7-17), default_lang 0x51FD00 (1.0.0, 2007-12-05), cipluskey 0x51FF80 (1.1.0, 2010-04-20), countryband 0x52FF80 (1.0.0, 2008-09-23), img_webserver 0x537F80 (1.0.0, 2008-09-23), html_webserver 0x597F80 (1.0.0, 2008-09-23), logo_user 0x637F80 (1.0.0, 2006-03-03), logo_menu 0x647F80 (1.0.0, 2006-03-01), logo_radio 0x667F80 (1.0.0, 2006-03-01), logo_boot 0x687F80 (1.0.0, 2006-03-01), patch 0x6AFF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x6D0000 (1.0.1, 2005-2-28), userdb(64+64) 0x73FF80 (1.0.1, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Amiko / Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO%208155%20Edision_v.1453.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko / Edision (2020-07-17). Archive AMIKO 8155 Edision_v.1453.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-10-31.
-* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_app_starts.py, run_dump_hd8155_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 60-entry remote key table (0x60xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00", like AMIKO ALI3606).
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_app_starts.py, run_dump_hd8155_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 48-key remote table (0x80xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00", like AMIKO ALI3606).
 
 Amiko HD8155 (System ID 6B000A00) firmware v.1453 with the Edision GUI (2020-07-17) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko / Edision 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.1.60_emu.abs`
@@ -2351,7 +2351,7 @@ Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-co
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.1.60 EMU (2017-11-8) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.1.67_emu.abs`
@@ -2371,7 +2371,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.1.67 EMU (2017-12-07) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Early 1.1.x partition layout with a 192 KB bootloader slot (`maincode(AV)` at 0x030000, `seecode` at 0x3C0000), CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Early 1.1.x partition layout with a 192 KB bootloader slot (`maincode(AV)` at 0x030000, `seecode` at 0x3C0000), CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.14_emu.abs`
@@ -2391,7 +2391,7 @@ Early 1.1.x partition layout with a 192 KB bootloader slot (`maincode(AV)` at 0x
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.14 EMU (2018-4-4) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.15_emu.abs`
@@ -2411,7 +2411,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.15 EMU (2018-4-26) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.35_emu.abs`
@@ -2431,7 +2431,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.35 EMU (2018-08-13) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.49_conax.abs`
@@ -2451,7 +2451,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.49 Conax (2018-11-7) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.49_emu.abs`
@@ -2471,7 +2471,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.49 EMU (2018-11-7) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.49_mcas.abs`
@@ -2491,7 +2491,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.49 MCAS (2018-11-7) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.55_emu.abs`
@@ -2511,7 +2511,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.55 EMU (2018-11-21) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.55_mcas.abs`
@@ -2531,7 +2531,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.55 MCAS (2018-11-21) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.63_emu.abs`
@@ -2551,7 +2551,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.63 EMU (2019-2-12) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.75_emu.abs`
@@ -2571,7 +2571,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.75 EMU (2019-5-6) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.3.87_emu.abs`
@@ -2591,7 +2591,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.3.87 EMU (2019-6-26) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.4.07_emu.abs`
@@ -2611,7 +2611,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.4.07 EMU (2020-1-17) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.4.21_emu.abs`
@@ -2631,7 +2631,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.4.21 EMU (2020-05-12) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.4.30_emu.abs`
@@ -2651,7 +2651,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.4.30 EMU (2020-12-15) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.5.03_emu.abs`
@@ -2671,7 +2671,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.5.03 EMU for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_1.5.27_emu.abs`
@@ -2691,7 +2691,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko HD8155 (System ID 6B000A00) firmware 1.5.27 EMU (2021-7-15) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8155/AMIKO_HD8155_Wifi_1.5.52_emu.abs`
@@ -2707,11 +2707,11 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 * **Image:** update, 1.5.52 EMU (maincode(AV) "6B000A001552"; bootloader "M3521A 1.1.2"; Libcore 17.23.a@SDK4.0ia.17.23a_20200526), 2022-02-17, 8388608 bytes, SHA-1 d35b8487755dba0cca75f1754f2196f432d303ee
 * **Layout:** bootloader 0x000000 (M3521A 1.1.2, 2016-7-20), maincode(AV) 0x060000 (6B000A001552, 2010-08-12), seecode 0x3F0000 (M3606 SEE, 2022-2-17), default_lang 0x52FD00 (1.0.0, 2007-12-05), cipluskey 0x52FF80 (1.1.0, 2010-04-20), countryband 0x53FF80 (1.0.0, 2008-09-23), img_webserver 0x547F80 (1.0.0, 2008-09-23), html_webserver 0x5A7F80 (1.0.0, 2008-09-23), logo_user 0x647F80 (1.0.0, 2006-03-03), logo_menu 0x657F80 (1.0.0, 2006-03-01), logo_radio 0x677F80 (1.0.0, 2006-03-01), logo_boot 0x697F80 (1.0.0, 2006-03-01), patch 0x6BFF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x6E0000 (1.0.1, 2005-2-28), userdb(64+64) 0x73FF80 (1.0.1, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Amiko / Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_HD8155_Wifi_1.5.52_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2022-02-17). Archive AMIKO_HD8155_Wifi_1.5.52_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-02.
-* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_wifi_app_starts.py, run_dump_hd8155_wifi_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 60-entry remote key table (0x60xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00").
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_hd8155_wifi_app_starts.py, run_dump_hd8155_wifi_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 50-key remote table (0x80xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900 (5 GE commands, 14 unique colours; without the board's anti-clone security IC it displays the hardware-ID warning dialog "SW is not designed for this HW, please change back to offical SW!-----00000000000000 6b000a00").
 
 Amiko HD8155 Wi-Fi (System ID 6B000A00) firmware v1.5.52 EMU (2022-02-17) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk name (chips/base.py), a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8200 SERIES/AMIKO_HD8200_Galaxy_1.7.01_by Dekolte.abs`
@@ -2938,7 +2938,7 @@ Includes embedded web-server partitions (img_webserver and html_webserver), CI+ 
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.3.88 EMU (2019-07-03) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.4.11_emu.abs`
@@ -2958,7 +2958,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.4.11 EMU (2020-3-6) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.4.17_emu.abs`
@@ -2978,7 +2978,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.4.17 EMU (2020-4-18) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.4.21_emu.abs`
@@ -2998,7 +2998,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.4.21 EMU (2020-5-12) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.4.27_emu.abs`
@@ -3018,7 +3018,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.4.27 EMU (2020-8-27) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.4.30_emu.abs`
@@ -3038,7 +3038,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.3.88 EMU (2019-07-03) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8255+/Amiko_HD8255_1.5.06_emu.abs`
@@ -3058,7 +3058,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8255+ (System ID 6C000A00) firmware v1.5.06 EMU (2021-3-23) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 CI+ satellite receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/8260_Edision_Piccollo_ v.2468.abs`
@@ -3117,7 +3117,7 @@ Amiko HD8260+ (System ID 14000A00, v2.3.34 by ANIS) firmware (2016-05-01) on a 1
 
 Amiko HD8260+ / Galaxy Combo 220 Starlight 1CA 1CI (System ID 14000A00) firmware v2.4.12 (2017-1-13) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/ALI3516_14000A00_galaxy_combo_220_ps_starlight_1CA_1CI_2.4.15.abs`
@@ -3137,7 +3137,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8260+ / Galaxy Combo 220 Starlight 1CA 1CI (System ID 14000A00) firmware v2.4.15 (2017-2-9) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/ALI3516_14000A00_galaxy_combo_220_ps_starlight_1CA_1CI_2.4.35.abs`
@@ -3157,7 +3157,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8260+ / Galaxy Combo 220 Starlight 1CA 1CI (System ID 14000A00) firmware v2.4.35 (2017-5-17) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/ALI3516_14000A00_galaxy_combo_220_ps_starlight_1CA_1CI_2.4.89.abs`
@@ -3177,7 +3177,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8260+ / Galaxy Combo 220 Starlight 1CA 1CI (System ID 14000A00) firmware v2.4.89 (2018-11-28) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/ALI3516_14000A00_RSP_locus01_ps_starlight_1CA_1CI_2.4.20.abs`
@@ -3197,7 +3197,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8260+ / Starlight 1CA 1CI (System ID 14000A00) RSP locus01 Starlight PS firmware v2.4.20 (2016-11-26) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/Amiko hd 8260+Combo 2.4.89.abs`
@@ -3235,7 +3235,7 @@ Amiko HD8260+ Combo (System ID 14000A00, v2.4.89) firmware (2019-10-15) on a 16 
 
 Amiko HD8260+ / Galaxy 14000A00 firmware v2.4.48 (gisclub.tv) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/amiko_14000A00_gi_2.3.49_gisclub.tv..abs`
@@ -3255,7 +3255,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 
 Amiko HD8260+ / GI 14000A00 firmware v2.3.49 (gisclub.tv) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/amiko_8260_plus_edision_2486_by_Davor.abs`
@@ -4188,7 +4188,7 @@ Amiko HD8260+ (System ID 14000A00, Edision EMU v2.4.83) firmware (2020-05-15) on
 
 Amiko HD8260+ / Edision Piccollo 3in1 Plus CI RSP Mod 14000A00 firmware v2.4.29 on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8260+/RsP_MOD_ALI3516_14000A00_piccollo_3in1_PLUS_CI_2420.abs`
@@ -4282,7 +4282,7 @@ Amiko HD8260+ / RSP Mod Edision (System ID 14000A00, v2.4.55) firmware (2017-05-
 
 Amiko HD8260+ / RSP Mod Edision 14000A00 firmware v2.4.67 on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8265+/AMIKO 8265+ Edision_v.1515.abs`
@@ -4802,7 +4802,7 @@ Amiko HD8265+ (System ID 6C000A00, Edision v1.3.17) firmware (2018-02-28) on a 8
 
 Amiko HD8270+ (System ID 14000A88) firmware v2.4.58 EMU (2019-06-26) on a 16 MB SPI flash for the ALi M3516A / M3503 rev B Full HD DVB-S2 + DVB-T2/C Twin/Combo receiver with CI+ and 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD8275+/Amiko_HD8275_1.2.02_emu.abs`
@@ -5369,7 +5369,7 @@ Pairs dual-CPU M3606 maincode + seecode ("M3606 SEE" at 0xA7000200) with a Lemon
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.10 EMU (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.10_mcas.abs`
@@ -5390,7 +5390,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.10 MCAS (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.12_emu.abs`
@@ -5411,7 +5411,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.12 EMU (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.12_mcas.abs`
@@ -5432,7 +5432,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.12 MCAS (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.13_emu.abs`
@@ -5453,7 +5453,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.13 EMU (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.13_mcas.abs`
@@ -5474,7 +5474,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.13 MCAS (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.15_emu.abs`
@@ -5495,7 +5495,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.15 EMU (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO HD9265+/Amiko_HD9265+_1.0.15_mcas.abs`
@@ -5516,7 +5516,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko HD9265+ (System ID 8E000A00) firmware v1.0.15 MCAS (2019-08-24) for the Full HD H.265/HEVC DVB-S2X + DVB-T2/C CI+ combo receiver on the ALi M3759A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO IMPULSE H265 T2C/AMIKO_Impluse_H265_T2C_1.3.87_emu.abs`
@@ -5537,7 +5537,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko Impulse H.265 T2/C (System ID 74000A00) firmware v1.3.87 emu (2019-06-26) for the Full HD H.265/HEVC DVB-T2/C terrestrial and cable receiver on the ALi M3626A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Terrestrial/cable counterpart to the Amiko HD8155: pairs an external Availink AVL6762 DVB-T2/C demodulator at 0x14 and MaxLinear MxL608 tuner at 0x60 on bit-banged GPIO 105 / 104 with a CH455 4-digit LED panel on GPIO 107 / 110 and the Amiko 0x60xx remote table ("necfirst" coding).
+Terrestrial/cable counterpart to the Amiko HD8155: pairs an external Availink AVL6762 DVB-T2/C demodulator at 0x14 and MaxLinear MxL608 tuner at 0x60 on bit-banged GPIO 105 / 104 with a CH455 4-digit LED panel on GPIO 107 / 110 and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO IMPULSE SAT/AMIKO_Impulse_SAT_2.3.40_emu.abs`
@@ -6099,7 +6099,7 @@ Amiko Micro HD SE (System ID 10010A88, Edision v2.4.86) firmware (2020-12-01) on
 
 Amiko Micro HD SE (System ID 10010A88) firmware v.2483 (2020-01-17) for the compact Full HD DVB-S2 satellite receiver on the ALi M3511B / M3503 rev B SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses an XIP CacheAsRam bootloader ("M3511B 1.1.1"), dual-CPU "M3606 SEE" firmware at 0x86000200, an external CH455 4-digit LED / IR sensor eye on GPIO 135 (SCL) / 134 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses an XIP CacheAsRam bootloader ("M3511B 1.1.1"), dual-CPU "M3606 SEE" firmware at 0x86000200, an external CH455 4-digit LED / IR sensor eye on GPIO 135 (SCL) / 134 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MICRO HD SE/AMIKO MicroHD SE_v.2484.abs`
@@ -6607,7 +6607,7 @@ Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB
 
 Amiko Micro HD (System ID 0E000A00) firmware v1.5.73 EMU (2012-07-10) on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) compact Full HD satellite receiver.
 
-Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> " on "), and the 60-key 0x60xx remote control table ("necfirst" coding).
+Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> " on "), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MICRO HD/AMIKO_MicroHD_Galaxy_1.5.57_by Dekolte.abs`
@@ -6747,7 +6747,7 @@ Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB
 
 Amiko Mini 4K UHD Combo (System ID 7C000A00) firmware v1.0.21 emu (2010-08-12) for the 4K UHD H.265/HEVC DVB-S2X + DVB-T2/C combo receiver on the ALi M2662A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI 4K COMBO/AMIKO_Mini_4K_Combo_1.0.38_emu.abs`
@@ -6767,7 +6767,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko Mini 4K UHD Combo (System ID 7C000A00) firmware v1.0.38 EMU for the 4K UHD H.265/HEVC DVB-S2X + DVB-T2/C combo receiver on the ALi M2662A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI 4K S2X/AMIKO_Mini_4K_S2X_1.0.38_emu.abs`
@@ -6787,7 +6787,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko Mini 4K UHD S2X (System ID 80000A00) firmware v1.0.38 EMU for the 4K UHD H.265/HEVC DVB-S2X satellite receiver on the ALi M2661A / S3922 SoC with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI 4K UHD COMBO/AMIKO_Mini_4K_Combo_1.0.21_emu.abs`
@@ -6808,7 +6808,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko Mini 4K UHD Combo firmware v1.0.21 EMU (2020-09-08) for the 4K Ultra HD H.265/HEVC combo receiver based on the ALi M2662A / S3922 platform with 8 MB SPI flash.
 
-The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table ("necfirst" coding).
+The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a "maincode(AV)" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO MINI COMBO EXTRA Edision_v.1453.abs`
@@ -6828,7 +6828,7 @@ The flash starts with a small ARM boot program (0x800) that loads the MIPS bootl
 
 Amiko Mini Combo Extra (System ID 6A000A00) firmware 1.4.53 Edision (2020-7-17) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO MINI COMBO EXTRA Edision_v.1515.abs`
@@ -6848,7 +6848,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 6A000A00) firmware 1.5.15 Edision (2020-12-4) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO MINI COMBO EXTRA Edision_v.1521.abs`
@@ -6868,7 +6868,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 6A000A00) firmware 1.5.21 Edision (2020-12-16) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO MINI COMBO EXTRA Edision_v.1529.abs`
@@ -6888,7 +6888,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 6A000A00) Edision-themed firmware v1.5.29 (2020-12-20) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO MINI COMBO EXTRA_v.1440.abs`
@@ -6908,7 +6908,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 6A000A00) firmware 1.4.40 Edision (2020-3-10) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/Amiko_mini _combo_EXTRA_RCA-Edision_v1428.1.abs`
@@ -6946,7 +6946,7 @@ Amiko Mini Combo Extra RCA (System ID 6A000A00, Edision v1428.1) firmware (2020-
 
 Amiko Mini Combo Extra (System ID 24000A00) firmware 1.0.14 emu (2016-11-17) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526A / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_1.0.35_emu.abs`
@@ -7008,7 +7008,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 24000A00) firmware 1.0.46 mcas (2017-7-17) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526A / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/Amiko_mini_combo_EXTRA_RCA-Edision_By_Scepa_and_Davor_1375.abs`
@@ -7046,7 +7046,7 @@ Amiko Mini Combo Extra RCA (System ID 6A000A00, Edision v1.3.75 by Scepa & Davor
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.1.09 EMU (2017-9-20) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.1.13_emu.abs`
@@ -7066,7 +7066,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.1.13 EMU (2017-10-12) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.1.62_emu.abs`
@@ -7086,7 +7086,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra (System ID 6A000A00) firmware 1.4.53 Edision (2020-7-17) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.1.67_emu.abs`
@@ -7106,7 +7106,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.1.67 EMU (2017-12-7) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.3.15_emu.abs`
@@ -7126,7 +7126,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.3.15 EMU (2018-4-26) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.3.75_emu.abs`
@@ -7146,7 +7146,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.3.75 EMU (2019-5-6) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.4.11_emu.abs`
@@ -7166,7 +7166,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.4.11 EMU (2020-3-6) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.4.21_emu.abs`
@@ -7186,7 +7186,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.4.21 EMU (2020-5-12) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.5.27_emu.abs`
@@ -7206,7 +7206,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware 1.5.27 EMU (2021-7-15) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO EXTRA/AMIKO_Mini_Combo_Extra_RCA_1.5.52_emu.abs`
@@ -7226,7 +7226,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo Extra RCA (System ID 6A000A00) firmware v1.5.52 EMU (2022-02-17) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526C / C3505 SoC with 256 MB DDR3 and 8 MB SPI flash.
 
-Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digit LED panel on GPIO 107 (SCL) / 110 (SDA), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO HD SE/AMIKO_MiniComboHD_SE_2.3.40_emu.abs`
@@ -7246,7 +7246,7 @@ Uses the 256 MB DDR remap (0xB8000220 bit 24, SEE at 0xAE000200), a CH455 4-digi
 
 Amiko Mini Combo HD SE (System ID 14020A00) firmware v2.3.40 EMU (2016-01-15) on a 16 MB SPI flash for the ALi M3516C / M3503 rev B Full HD DVB-S2 + DVB-T2/C Combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO HD SE/AMIKO_MiniComboHD_SE_2.3.45_emu.abs`
@@ -7364,7 +7364,7 @@ Uses an XIP CacheAsRam bootloader ("M3516C 1.2.1"), dual-CPU "M3606 SEE" firmwar
 
 Amiko Mini Combo HD SE (System ID 14020A00) firmware v2.3.40 EMU (2016-01-15) on a 16 MB SPI flash for the ALi M3516C / M3503 rev B Full HD DVB-S2 + DVB-T2/C Combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO HD SE/AMIKO_MiniComboHD_SE_Edision_2.4.75_by Dekolte.abs`
@@ -7642,7 +7642,7 @@ Uses an XIP CacheAsRam bootloader ("M3516C 1.2.1"), dual-CPU "M3606 SEE" firmwar
 
 Amiko Mini Combo HD SE (System ID 14020A00) firmware v2.3.40 EMU (2016-01-15) on a 16 MB SPI flash for the ALi M3516C / M3503 rev B Full HD DVB-S2 + DVB-T2/C Combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI COMBO HD SE/AMIKO_MiniComboHD_SE_Synaps_2.4.15_by Dekolte.abs`
@@ -8450,7 +8450,7 @@ Shares the 0E060A00 hardware and firmware platform with the Amiko Mini HD Combo:
 
 Amiko Mini HD / Galaxy Innovations Black Synaps (System ID 0A070A00) firmware v1.7.01 EMU (2016-03-14) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD/amiko_0A070A00_black synaps_gi_1.7.14_gisclub.tv.abs`
@@ -8486,7 +8486,7 @@ Amiko Mini HD (System ID 0A070A00, GI Black Synaps v1.7.14 gisclub.tv) firmware 
 
 Amiko Mini HD (System ID 0A070A00) firmware v1.6.96 EMU (2016-01-05) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD/AMIKO_MiniHD_1.7.10_emu.abs`
@@ -8522,7 +8522,7 @@ Amiko Mini HD (System ID 0A070A00, v1.7.10 EMU) firmware (2015-02-15) on a 8 MB 
 
 Amiko Mini HD (System ID 0A070A00) firmware Galaxy 1.7.01 by Dekolte (2016-3-15) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD/AMIKO_MiniHD_Galaxy_1.7.05_by Dekolte.abs`
@@ -8541,7 +8541,7 @@ Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi 
 
 Amiko Mini HD (System ID 0A070A00) firmware Galaxy 1.7.05 by Dekolte (2016-3-31) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD/AMIKO_MiniHD_Galaxy_1.7.20_by Dekolte.abs`
@@ -8629,7 +8629,7 @@ Amiko Mini HD (System ID 0A070A00, XWindow v1.6.95 by Dekolte) firmware (2015-01
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.5.21 Edision (2020-12-16) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO MINI HD265 Edision_v.1515.abs`
@@ -8649,7 +8649,7 @@ Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.5.15 Edision (2020-12-4) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO MINI HD265 Edision_v.1529.abs`
@@ -8669,7 +8669,7 @@ Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV
 
 Amiko Mini HD265 (System ID 6B000A00) Edision-themed firmware v1.5.29 (2020-12-20) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO MINI HD265_v.1440.abs`
@@ -8689,7 +8689,7 @@ Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV
 
 Amiko Mini HD265 (System ID 6B000A00) Edision-themed firmware v1.4.40 (2020-03-10) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/Amiko-mini265-edision-emu-by_D._v.1539.abs`
@@ -8723,11 +8723,11 @@ Amiko Mini HD265 (System ID 24010A00, Edision EMU v1.5.39 by D.) firmware (2021-
 * **Image:** update, 1.1.67 (maincode(AV) "6B000A001167"; bootloader "M3521A 1.1.1"; seecode "M3606 SEE" 2017-12-07), 2017-12-07, 8388608 bytes, SHA-1 77c10013c3d1d7f31e6c57290c7ca7bc70b1408d
 * **Layout:** bootloader 0x000000 (M3521A 1.1.1, 2016-7-20), maincode(AV) 0x030000 (6B000A001167, 2010-08-12), seecode 0x3C0000 (M3606 SEE, 2017-12-7), default_lang 0x4EFD00 (1.0.0, 2007-12-05), cipluskey 0x4EFF80 (1.1.0, 2010-04-20), countryband 0x4FFF80 (1.0.0, 2008-09-23), img_webserver 0x507F80 (1.0.0, 2008-09-23), html_webserver 0x567F80 (1.0.0, 2008-09-23), logo_user 0x607F80 (1.0.0, 2006-03-03), logo_menu 0x617F80 (1.0.0, 2006-03-01), logo_radio 0x637F80 (1.0.0, 2006-03-01), logo_boot 0x657F80 (1.0.0, 2006-03-01), patch 0x67FF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x6A0000 (1.0.1, 2005-2-28), userdb(64+64) 0x73FF80 (1.0.1, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Amiko_Mini_HD265_1.1.67_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2017-12-07). Archive Amiko_Mini_HD265_1.1.67_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-02.
-* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_mini_hd265_app_starts.py, run_dump_mini_hd265_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 60-entry remote key table (0x60xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on '. Boots as a 128 MB DDR3 C3505 board (chips/c3505.py, run_dump_mini_hd265_app_starts.py, run_dump_mini_hd265_capture_screen.py): the boot-ROM bootloader runs in boot SRAM at 0x9FE00800, unpacks maincode(AV) (chips/base.py:maincode) to 0x80000200 and seecode ("M3606 SEE") to 0xA6000200, and starts both cores (main EBase 0x80002000, SEE EBase 0x86002001).  The application drives the CH455 front panel on GPIO 107 / 110 (" ON ", " on "), initialises its 50-key remote table (0x80xx, "necfirst" coding) and MCAS database, and renders its 1280x720 ARGB8888 OSD through the display engine at 0xB8006900.
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.1.67 EMU (2017-12-07) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x030000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x030000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/Amiko_Mini_HD265_1.3.14_emu.abs`
@@ -8747,7 +8747,7 @@ Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.14 EMU (2018-04-04) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/Amiko_Mini_HD265_1.3.15_emu.abs`
@@ -8767,7 +8767,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.15 EMU (2018-04-26) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.3.35_emu.abs`
@@ -8787,7 +8787,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.35 EMU (2018-8-13) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.3.55_conax.abs`
@@ -8807,7 +8807,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.55 Conax (2018-11-21) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.3.55_emu.abs`
@@ -8827,7 +8827,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.55 EMU (2018-11-21) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.3.55_mcas.abs`
@@ -8847,7 +8847,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.3.55 MCAS (2018-11-21) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.3.66_emu.abs`
@@ -8867,7 +8867,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.5.21 Edision (2020-12-16) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV)" application chunk at 0x060000, a CH455 (TM1650-compatible) 4-digit LED display on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.4.07_emu.abs`
@@ -8887,7 +8887,7 @@ Shares the 6B000A00 hardware platform with the Amiko HD8155: uses a "maincode(AV
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.4.07 EMU (2020-01-17) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.4.21_emu.abs`
@@ -8907,7 +8907,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.4.21 EMU (2020-5-12) for the Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_1.5.03_emu.abs`
@@ -8927,7 +8927,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 (System ID 6B000A00) firmware 1.5.03 EMU (2020-12-15) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MINI HD265/AMIKO_Mini_HD265_Wifi_1.5.52_emu.abs`
@@ -8947,7 +8947,7 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 
 Amiko Mini HD265 Wifi (System ID 6B000A00) firmware 1.5.52 EMU (2022-02-17) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver on the ALi M3521A / C3505 SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and the Amiko 0x60xx remote control table ("necfirst" coding).
+Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 107 / 110, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MIRA WIFI/AMIKO_Mira_1.1.74_emu.abs`
@@ -9054,7 +9054,7 @@ Amiko Mira Wi-Fi (System ID 2A000A00, v1.1.89 EMU) firmware (2017-12-07) on a 8 
 
 Amiko Mira2 WiFi Edision GUI firmware v.1231 (System ID 73010A00, compiled 2020-07-01) for the compact Full HD H.265/HEVC DVB-S2 satellite receiver with built-in Wi-Fi on the single-CPU ALi M3510D / C3503D SoC (128 MB DDR3, 8 MB SPI flash).
 
-Uses a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 24 / 23, retains full application UART logging, and uses the Amiko / Edision 0x60xx remote control table ("necfirst" coding).
+Uses a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 24 / 23, retains full application UART logging, and uses a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO MIRA2 WIFI/AMIKO_Mira2_wifi_1.2.35_emu.abs`
@@ -9095,7 +9095,7 @@ Amiko sibling of the Edision Picco S2 (System ID 73010100), sharing the 3510DB 1
 
 Amiko SHD-8000 / SAB 220 Amstar (v1.6.17 by gisclub.tv, System ID 06020A00) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.
 
-Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "boot"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table ("necfirst" coding).
+Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "boot"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8000/amiko_220_black synaps_gi_1.5.72_gisclub.tv.abs`
@@ -9116,7 +9116,7 @@ Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 17
 
 Amiko SHD-8000 / GI 220 Black Synaps (v1.5.72 by gisclub.tv, System ID 06020A00) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.
 
-Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table ("necfirst" coding).
+Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8000/amiko_220_xwindowr_sab_1.6.17_gisclub.tv.abs`
@@ -9137,7 +9137,7 @@ Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 17
 
 Amiko SHD-8000 / SAB 220 XWindow (v1.6.17 by gisclub.tv, System ID 06020A00) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.
 
-Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "boot"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table ("necfirst" coding).
+Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "boot"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8000/AMIKO_SHD-7900-8000_Galaxy_1.5.75_by Dekolte.abs`
@@ -9158,7 +9158,7 @@ Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 17
 
 Amiko SHD-7900 / SHD-8000 CI+CA (Galaxy 1.5.75 by Dekolte, System ID 06020A00, 2016-05-22) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver.
 
-Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "-ON-"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x99xx remote control table ("necfirst" coding).
+Drives a 4-digit 7-segment LED display via the Lemontree EuP MCU on GPIO 62 / 171 (" ON " -> "-ON-"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8000/AMIKO_SHD-7900-8000_Synaps_1.5.70_by Dekolte.abs`
@@ -9196,7 +9196,7 @@ Amiko SHD-7900 / SHD-8000 (System ID 06020A00, Synaps v1.5.70 by Dekolte) firmwa
 
 Amiko SHD-8110 (System ID 0B000A00) firmware 1.6.96 EMU (2016-1-5) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8110/AMIKO_SHD-8110_1.7.10_emu.abs`
@@ -9215,7 +9215,7 @@ Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi 
 
 Amiko SHD-8110 (System ID 0B000A00) firmware v1.7.10 EMU (2016-10-26) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8110/AMIKO_SHD-8110_Multi_1.7.03_by Dekolte.abs`
@@ -9251,7 +9251,7 @@ Amiko SHD-8110 (System ID 0B000A00, Multi v1.7.03 by Dekolte) firmware (2015-03-
 
 Amiko SHD-8110 (System ID 0B000A00) firmware Synaps 1.6.95 by Dekolte (2015-10-19) on an 8 MB SPI flash for the ALi M3601A / M3606 (C3603) Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 44-entry 0x44xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8110/AMIKO_SHD-8110_Synaps_1.7.03_by Dekolte.abs`
@@ -9411,7 +9411,7 @@ Built on the single-CPU ALi M3612 SoC (silicon ID 0x3811) with an external ALi S
 
 Amiko SHD-8140 (System ID 0E020A00) firmware v1.5.73 EMU (2012-07-10) on an 8 MB SPI flash for the single-CPU ALi M3612 (S3811 DVB-S2 variant) Full HD satellite receiver.
 
-Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> " on "), and the 60-key 0x60xx remote control table ("necfirst" coding).
+Pairs the single-CPU M3801/S3811 SoC architecture with an external ALi S3501 DVB-S2 demodulator at I2C 0x33 and Airoha AV2012 tuner at I2C 0x65 on SCB0, a CH455 4-digit LED panel on GPIO 31 / 9 (" ON " -> " on "), and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO SHD-8140/AMIKO_SHD-8140_Synaps_1.5.40_by Dekolte.abs`
@@ -9548,7 +9548,7 @@ Amiko SHD-8360 (System ID 0A0A0A00, Ultra v1.7.03 by Dekolte) firmware (2015-03-
 
 Amiko STHD-8800 Combo / GI 300 Black Synaps (v1.5.74 by gisclub.tv, System ID 06000A00) 4 MB SPI firmware for the ALi M3602A DVB-S2 + DVB-T Full HD Combo receiver.
 
-Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "GISCLUB "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x44xx remote control table ("necfirst" coding).
+Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "GISCLUB "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO STHD-8800 COMBO/amiko_300_black synaps_gi_1.5.74_gisclub.tv.abs`
@@ -9569,7 +9569,7 @@ Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62
 
 Amiko STHD-8800 Combo / GI 300 Black Synaps (v1.5.74 by gisclub.tv, System ID 06000A00) 4 MB SPI firmware for the ALi M3602A DVB-S2 + DVB-T Full HD Combo receiver.
 
-Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "GISCLUB "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x44xx remote control table ("necfirst" coding).
+Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "GISCLUB "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO STHD-8800 COMBO/AMIKO_STHD-8800_combo_Galaxy_1.5.75_by Dekolte.abs`
@@ -9590,7 +9590,7 @@ Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62
 
 Amiko STHD-8800 Combo (Galaxy 1.5.75 by Dekolte, System ID 06000A00, 2016-05-22) 4 MB SPI firmware for the ALi M3602A DVB-S2 + DVB-T Full HD Combo receiver.
 
-Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "DEKOLTE "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x44xx remote control table ("necfirst" coding).
+Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 ("  BOOT  " -> "DEKOLTE "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `AMIKO STHD-8800 COMBO/AMIKO_STHD-8800_combo_Synaps_1.5.70_by Dekolte.abs`
@@ -10287,7 +10287,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 
 Dynavision Davinci / Sparkle Plus HD (Synaps 1.5.28, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-entry 0xC8xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `ECHOLINK EL-700 FTA/flash ECHOLINK EL700FTA mx29lv160.bin`
@@ -10418,11 +10418,11 @@ Pairs dual-CPU M3606 maincode + seecode ("M3606 SEE" at 0xA7000200) with a Lemon
 * **Image:** update, 1.5.87 official HD (maincode "M3606 " 2013-11-12; bootloader << SDK4.0ba.4.0_20101217 >>; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620), 2013-11-12, 8388608 bytes, SHA-1 b8ba72efc39db14e7c9379f38b5c79b015f07166
 * **Layout:** bootloader 0x000000 (M3606A 1.1.3), maincode 0x020000 (0A0108001587), seecode 0x320000 (M3606 SEE), default_lang 0x46FD00 (1.0.0), cipluskey 0x46FF80 (1.1.0), cipluskey 0x480000 (1.0.0), logo 0x488000 (1.0.0), Menuback 0x498000 (1.0.0), BootLogo 0x4B8000 (1.0.0), Radioback 0x4D8000 (1.0.0), patch 0x4FFF80 (1.0.0), defaultdb 0x520000 (1.0.1), userdb 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=miniplus_highspeed_official_hd_1.5.87.zip&directory=Firmware%20for%20to%20all%20receivers/Edision/Miniplus%20highspeed), Edision (2013-11-12). Archive miniplus_highspeed_official_hd_1.5.87.zip from the Edision / Miniplus highspeed directory on satedu.cba.pl; fetched 2026-10-18.
-* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 8.0 MB maincode into RAM and starts it.  The application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a010800 00000000") by 140 M instructions.  Its 39-key remote table (0x99xx) uses the "necfirst" coding.
+* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 8.0 MB maincode into RAM and starts it.  The application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a010800 00000000") by 140 M instructions.  Its 50-key remote table (0x80xx) uses the "necfirst" coding.
 
 Edision Argus Miniplus Highspeed official HD firmware 1.5.87 (2013-11-12) for the ALi M3606 / C3603 DVB-S2 satellite receiver on an 8 MB SPI flash.
 
-Sibling of the Edision Optimuss Underline 1.5.87 build on the same SDK4.0ba.7.24_SAB_20130620 codebase and 0x99xx remote coding; silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup.
+Sibling of the Edision Optimuss Underline 1.5.87 build on the same SDK4.0ba.7.24_SAB_20130620 codebase and 0x80xx remote coding; silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup.
 
 
 ## `EDISION OPTIMUSS UNDERLINE 3IN1/Edision.optimuss.underline.3in1.0E06080emu_1.3.79.abs`
@@ -10483,7 +10483,7 @@ Uses the single-CPU ALi M3612 SoC (silicon ID 0x3811, SDK4.0bd.13.4_20140912) pa
 
 Edision Optimuss Underline (System ID 0A070800) firmware 1.6.60 EMU (2015-02-15) on an 8 MB SPI flash for the compact ALi M3606F / C3603 Full HD DVB-S2 satellite receiver.
 
-Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and the Edision 0x99xx remote control table ("necfirst" coding).
+Uses a dual-CPU "M3606 SEE" architecture with SEE running at 0xA7000200, an ALi S3501 DVB-S2 demodulator at I2C 0x33, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `EDISION OPTIMUSS UNDERLINE/OPTIMUSS-underline_-_AMIKO_MiniHD_1.6.92_emu.abs`
@@ -10516,11 +10516,11 @@ Pairs the Amiko Mini HD 1.6.92 Synaps GUI and application (9.20 MB unpacked) wit
 * **Image:** update, 1.5.87 official HD (maincode "M3606 " 2013-11-12; bootloader << SDK4.0ba.4.0_20101217 >>; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620), 2013-11-12, 8388608 bytes, SHA-1 33a74e799f1a27f755bebac257f9a8435b4553ef
 * **Layout:** bootloader 0x000000 (M3606F 1.1.3), maincode 0x020000 (0A0708001587), seecode 0x320000 (M3606 SEE), default_lang 0x46FD00 (1.0.0), cipluskey 0x46FF80 (1.1.0), cipluskey 0x480000 (1.0.0), logo 0x488000 (1.0.0), Menuback 0x498000 (1.0.0), BootLogo 0x4B8000 (1.0.0), Radioback 0x4D8000 (1.0.0), patch 0x4FFF80 (1.0.0), defaultdb 0x520000 (1.0.1), userdb 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPTIMUSS_underline_official_hd_1.5.87.zip&directory=Firmware%20for%20to%20all%20receivers/Edision/Optimuss%20underline), Edision (2013-11-12). Archive OPTIMUSS_underline_official_hd_1.5.87.zip from the Edision / Optimuss underline directory on satedu.cba.pl; fetched 2026-10-18.
-* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 7.9 MB maincode into RAM and starts it.  The application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a070800 00000000").  Its 39-key remote table (0x99xx) uses the "necfirst" coding.
+* **Simulator:** boots yes, application yes, display yes. Boots as the M3602 family with device.chipId 0x3603 (C3603): the bootloader at 0x000000 (whose chunk header has next = 0, followed at length + 0x80 = 0x020000 by maincode; chips/base.py:chunk_chain) reads the 8 MB flash via SPI quad I/O read 0xEB, unpacks the 7.9 MB maincode into RAM and starts it.  The application starts the SEE co-processor ("M3606 SEE"), initialises the S3501 demodulator at I2C 0x33, and renders its 32-bpp ARGB8888 OSD (8 GE commands, 10 unique colours; without the board's encrypted anti-clone security IC at SCB I2C 0x10 it displays "SW is not designed for this HW, please change back to official SW! -----0a070800 00000000").  Its 50-key remote table (0x80xx) uses the "necfirst" coding.
 
 Edision Optimuss Underline official HD firmware 1.5.87 (2013-11-12) for the compact ALi M3606 / C3603 DVB-S2 satellite receiver on an 8 MB SPI flash.
 
-Uses the dual-core M3606 SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) and an Edision remote at address 0x99xx (necfirst coding); silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup.
+Uses the dual-core M3606 SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) and a remote at address 0x80xx (necfirst coding); silences UART TX via a dummy printf stub and checks an external anti-clone crypto chip at I2C 0x10 at startup.
 
 
 ## `EDISION PICCO S2/PICCO_S2_v.1248.abs`
@@ -10540,7 +10540,7 @@ Uses the dual-core M3606 SDK (Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) and an 
 
 Edision Picco S2 firmware v.1248 (System ID 73010100, compiled 2021-01-13) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi M3510D / C3503D SoC with 128 MB DDR3 and 8 MB SPI flash.
 
-Shares the single-CPU C3503D architecture and external IR/LED sensor pins (GPIO 24 / 23) with the Ferguson Ariva 54, using a standard-layout CH455 LED driver instead of Ferguson's remapped FD650K and the Edision/Amiko 0x60xx remote key table ("necfirst" coding).
+Shares the single-CPU C3503D architecture and external IR/LED sensor pins (GPIO 24 / 23) with the Ferguson Ariva 54, using a standard-layout CH455 LED driver instead of Ferguson's remapped FD650K and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `EDISION PICCOLLINO LED/Piccollino_v.2475.abs`
@@ -10560,7 +10560,7 @@ Shares the single-CPU C3503D architecture and external IR/LED sensor pins (GPIO 
 
 Edision Piccollino LED (System ID 10040800) firmware v.2475 (2019-07-10) on an 8 MB SPI flash for the ALi M3511E / M3503 rev B Full HD DVB-S2 satellite receiver with 128 MB DDR3.
 
-Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0x86000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0x86000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (" ON " -> " on ") and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `EDISION PICCOLLINO S2+T2C/piccollino_S2+T2C_v.1539.abs`
@@ -10581,7 +10581,7 @@ Pairs dual-CPU M3503 maincode + seecode ("M3606 SEE" at 0x86000200) with a CH455
 
 Edision Piccollino S2+T2/C (System ID 6A000100) firmware v.1539 (2021-01-19) for the Full HD H.265/HEVC DVB-S2 + DVB-T2/C combo receiver on the ALi M3526A / C3505 SoC with 256 MB DDR3 and an 8 MB SPI flash.
 
-Uses a 0x060000 bootloader offset with maincode(AV) at 0x060000 and seecode ("M3606 SEE") at 0x3F0000 (unpacked to 0xAE000200 in upper DDR3), a CH455 4-digit LED panel on GPIO 107 / 110, and the Edision 0x60xx remote control table ("necfirst" coding).
+Uses a 0x060000 bootloader offset with maincode(AV) at 0x060000 and seecode ("M3606 SEE") at 0x3F0000 (unpacked to 0xAE000200 in upper DDR3), a CH455 4-digit LED panel on GPIO 107 / 110, and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `EDISION PICCOLLINO S2/Piccollino_S2_v.1375.abs`
@@ -10601,7 +10601,7 @@ Uses a 0x060000 bootloader offset with maincode(AV) at 0x060000 and seecode ("M3
 
 Edision Piccollino S2 (System ID 6B000100) firmware v.1375 (2019-07-10) on an 8 MB SPI flash for the ALi M3521A / C3505 Full HD H.265/HEVC DVB-S2 satellite receiver with 128 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xA6000200) with a CH455 4-digit LED panel on GPIO 107 / 110 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xA6000200) with a CH455 4-digit LED panel on GPIO 107 / 110 (" ON " -> " on ") and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `EDISION PICCOLLO 3IN1 PLUS CI/piccollo_3in1_PLUS_CI_2475.abs`
@@ -10642,7 +10642,7 @@ Pairs the M3516A's internal DVB-S2 front-end + Airoha AV2012 tuner (0x61 on SCB0
 
 Edision Piccollo S2+T2/C (System ID 6C000100) firmware v.1539 (2021-01-19) on an 8 MB SPI flash for the ALi M3529A / C3505 Full HD H.265/HEVC DVB-S2 + DVB-T2/C Combo receiver with 256 MB DDR3.
 
-Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 60-entry 0x60xx remote control table ("necfirst" coding).
+Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455 4-digit LED panel on GPIO 107 / 108 (" ON " -> " on ") and a 48-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `ELPIO TCEQ HD2618N/usb_upgrade_all_flash.bin`
@@ -11491,17 +11491,18 @@ EMU/patch build of V1.3B1 (maincode chunk header tagged V1.12B0*, unpacked size 
 * **Demodulator:** ALi M3101, external (the firmware's nim_m3101 driver "nim_m3101_ver_112a"; NIM_COFDM_0 / NIM_COFDM_1)
 * **Tuner:** MaxLinear MxL5007T at I2C 0x63
 * **Flash:** 4 MB SPI
+* **Front panel:** TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 62, DIO 171, STB 170)
 * **IR coding:** cmd
 * **Image:** update, V1.02B214 (maincode "Demo M3602" 2011-11-18), 2011-11-18, 4194304 bytes, SHA-1 48b9e41aae5f90b0af54f138a42deac7dae18344
 * **Layout:** bootloader 0x000000 (DMB01---0.1.0, 2011-11-18), maincode 0x010000 (Demo M3602, 2011-11-18), radioback 0x340000 (1.0.0, 2010-6-25), bootlogo 0x348000 (1.0.0, 2010-6-21), customerradiolo 0x358000 (1.0.0, 2011-8-16), countryband 0x360000 (1.1.0, 2011-11-18), userdb 0x36FF80 (1.0.0, 2011-11-18)
 * **Source:** [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T50/firmware/ArivaT50_20111118_V102B214.zip), Ferguson (2011-11-18). Ferguson's official download area (https://ferguson-digital.eu/download/?dir=dvb-t%2Fseries_Ariva%2FAriva_T50%2Ffirmware): ArivaT50_20111118_V102B214.zip (1.54 MB) also holds a Polish upgrade guide and revision_history.txt (the formats its media player plays); only the .abs image is kept here; downloaded on 2026-10-10
-* **Simulator:** boots yes, application yes, display yes. Draws its installation wizard "Welcome" (Region, Language, Display Mode 576i, Aspect Mode Auto, OK) at ~315 M instructions, 91 GE commands; DOWN moves its highlight (run_dump_t50_capture_screen.py, 2026-10-14).  Its OSD is drawn by the M3602's own GE at 0xB800C000 (ali/ge_m3602.py, the SDK's ge_hal.c) into a 912 x 640 CLUT8 screen, which the GE scales through the YCbCr palette into the 513 x 512 AYCbCr8888 layer of its PAL output (layer 1: 0xB80061A0 bit 8, head at 0xB80061AC).  On the way: its video output driver polled the output's status bit 0 (0xB8006004 bit 8) before switching TV systems (video_m36 sets it half a field after each field start); its control task then waited on libpub's event flag for its logo, whose PUB task polls the decoder's VDEC_CB_FIRST_SHOWED callback -- which its decoder, in the dual-output mode (+0xB44 = 8), calls only once the SD output (the DEO at 0xB8020000, interrupt-controller line 15, its field at bit 19) has requested the frame too.  Its remote key table (0x802F2DC4, 63 entries) holds each key's command half only, rev8(command) << 8 | rev8(~command); its control task drops a key unless the received code's high half is 0x803F (0x8000AD0C): extended NEC with the address bytes 0x01, 0xFC (ir_remote coding "cmd").  The M3101 demodulators at I2C 0x20 / 0x21 and the tuner it asks for at 0x63 still do not answer.  Before: with the flash's electronic ID answered as a real 4 MB part answers it (2026-10-13: the last byte of the 0xAB read, 0x15 -- the 2009 bootloader's flash table knows the part by that byte only) its flash driver attaches the flash and the bootloader starts the application: "MC: APP  init ok", Libcore 1.1.6@Auto_20100413, the demultiplexer's and the video decoders' attach messages; it then sets up its two M3101 demodulators at I2C 0x20 / 0x21 and asks for an MxL5007T-type tuner at 0x63 behind them -- nothing answers there -- and polls the first demodulator's lock register; no GE command within 230 M instructions.  Its AppInit completes at ~29 M (it returns at 0x8001D544), but the UI's control task never reaches its key loop (get_key, 0x800099C0, not called after 60 M): no remote frame reaches its key lookup (0x80008C6C), whatever the address, and stand-in demodulators at 0x20 / 0x21 change nothing.  Its key table (0x802F2DC4, 63 entries) is the older layout: each code is the low half of the received NEC code, rev8(command) << 8 | rev8(~command), without the address byte (ir_remote.find_key_table then wanted one shared address byte).  Its video output's interrupt looks up the OSD drivers "OSD_M3327C_0", "OSD_M3327C_1" and "OSD_M3327_0" every field, but no OSD layer is set up in any display block (0xB8006000, 0xB800E000, 0xB8020000) by 120 M.  Before: As the M3602 family (chip ID 0x3602, 2026-10-10): the bootloader prints "APP  init ok" 459 times in 100 M instructions and starts over each time without starting the application.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'Strt'. Draws its installation wizard "Welcome" (Region, Language, Display Mode 576i, Aspect Mode Auto, OK) at ~315 M instructions, 91 GE commands; DOWN moves its highlight (run_dump_t50_capture_screen.py, 2026-10-14).  Its OSD is drawn by the M3602's own GE at 0xB800C000 (ali/ge_m3602.py, the SDK's ge_hal.c) into a 912 x 640 CLUT8 screen, which the GE scales through the YCbCr palette into the 513 x 512 AYCbCr8888 layer of its PAL output (layer 1: 0xB80061A0 bit 8, head at 0xB80061AC).  On the way: its video output driver polled the output's status bit 0 (0xB8006004 bit 8) before switching TV systems (video_m36 sets it half a field after each field start); its control task then waited on libpub's event flag for its logo, whose PUB task polls the decoder's VDEC_CB_FIRST_SHOWED callback -- which its decoder, in the dual-output mode (+0xB44 = 8), calls only once the SD output (the DEO at 0xB8020000, interrupt-controller line 15, its field at bit 19) has requested the frame too.  Its remote key table (0x802F2DC4, 63 entries) holds each key's command half only, rev8(command) << 8 | rev8(~command); its control task drops a key unless the received code's high half is 0x803F (0x8000AD0C): extended NEC with the address bytes 0x01, 0xFC (ir_remote coding "cmd").  Its front panel shows " ON " and then "Strt" for as long as the wizard is up, and its eight keys do what the remote's do.  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py, run_dump_t50_power.py, 2026-12-23).  The M3101 demodulators at I2C 0x20 / 0x21 and the tuner it asks for at 0x63 still do not answer.  Before: with the flash's electronic ID answered as a real 4 MB part answers it (2026-10-13: the last byte of the 0xAB read, 0x15 -- the 2009 bootloader's flash table knows the part by that byte only) its flash driver attaches the flash and the bootloader starts the application: "MC: APP  init ok", Libcore 1.1.6@Auto_20100413, the demultiplexer's and the video decoders' attach messages; it then sets up its two M3101 demodulators at I2C 0x20 / 0x21 and asks for an MxL5007T-type tuner at 0x63 behind them -- nothing answers there -- and polls the first demodulator's lock register; no GE command within 230 M instructions.  Its AppInit completes at ~29 M (it returns at 0x8001D544), but the UI's control task never reaches its key loop (get_key, 0x800099C0, not called after 60 M): no remote frame reaches its key lookup (0x80008C6C), whatever the address, and stand-in demodulators at 0x20 / 0x21 change nothing.  Its key table (0x802F2DC4, 63 entries) is the older layout: each code is the low half of the received NEC code, rev8(command) << 8 | rev8(~command), without the address byte (ir_remote.find_key_table then wanted one shared address byte).  Its video output's interrupt looks up the OSD drivers "OSD_M3327C_0", "OSD_M3327C_1" and "OSD_M3327_0" every field, but no OSD layer is set up in any display block (0xB8006000, 0xB800E000, 0xB8020000) by 120 M.  Before: As the M3602 family (chip ID 0x3602, 2026-10-10): the bootloader prints "APP  init ok" 459 times in 100 M instructions and starts over each time without starting the application.
 
 Ferguson Ariva T50 firmware V1.02B214, the manufacturer's USB update image from Ferguson's download area (ArivaT50_20111118_V102B214.zip).
 
 Despite the .abs name it is a complete flash image: the ALi chunk chain from offset 0 -- bootloader 0x000000 (DMB01---0.1.0, 2011-11-18), maincode 0x010000 (Demo M3602, 2011-11-18), radioback 0x340000 (1.0.0, 2010-6-25), bootlogo 0x348000 (1.0.0, 2010-6-21), customerradiolo 0x358000 (1.0.0, 2011-8-16), countryband 0x360000 (1.1.0, 2011-11-18), userdb 0x36FF80 (1.0.0, 2011-11-18); the maincode's CRC-32/MPEG-2 is intact.  Banners in its LZMA streams: Libcore version 1.1.6@Auto_20100413.
 
-The front-panel driver is "PAN_PT_0" (a PT6964-style shift-register panel in ALi's SDK), not one front_panel.py decodes yet.
+The front-panel driver is "PAN_PT_0" (ALi's SDK), a TM1628-class LED controller on CLK = GPIO 62, DIO = GPIO 171, STB = GPIO 170 with two bytes a digit (its font: 0x804465C0); on the same wires a microcontroller has the power switch.
 
 The bootloader chunk's version is "DMB01---0.1.0" (its Libcore 1.0.9@Auto_20090520); the chain also carries a boot logo ("bootlogo", an MPEG still) and a "customerradiolo" (the radio-mode background).
 
@@ -11801,7 +11802,7 @@ The pack's second image, Sw_Globo_HD-XS2_Reta_pol_1.3.5_2015-06-22.abs, is the P
 
 Golden Media Uni-Box 9060 / 9080 CRCI HD PVR Class / Opticum HD X4-series (System ID 06020200) firmware 1.5.13 with the XWindow GUI and old remote table (2012-03-18) on a 4 MB SPI flash for the ALi M3602B Full HD DVB-S2 satellite receiver.
 
-Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microcontroller at I2C 0x28 on GPIO 62 / 171 (CRC-16/XMODEM protocol, " ON " -> " on "), an ALi S3501 DVB-S2 demodulator at I2C 0x33, an Airoha AV2011 tuner at I2C 0x60, and a 38-entry 0x80xx remote control table ("necfirst" coding).
+Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microcontroller at I2C 0x28 on GPIO 62 / 171 (CRC-16/XMODEM protocol, " ON " -> " on "), an ALi S3501 DVB-S2 demodulator at I2C 0x33, an Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `GTMEDIA V8 UHD/GTMedia_V8UHD_V248_20231110.bin`
@@ -12077,7 +12078,7 @@ Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 11
 * **Tuner:** Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60
 * **Flash:** 4 MB SPI
 * **Front panel:** lemontree (SCL 62, SDA 171)
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, 060202001521 (maincode "060202001521"; bootloader "M3602B 1.1.6"), 2012-03-18, 4194304 bytes, SHA-1 13150ab896ee5212d2a381e46dd9832e805f63d9
 * **Layout:** bootloader 0x000000 (M3602B 1.1.6, 2009-12-29), maincode(AV) 0x010000 (060202001521, 2012-03-18), default_lang 0x25FD80 (1.0.0, 2007-12-05), countryband 0x260000 (1.0.0, 2008-09-23), logo_user 0x268000 (1.0.0, 2006-03-03), logo_menu 0x270000 (1.0.0, 2006-03-01), logo_radio 0x278000 (1.0.0, 2006-03-01), logo_boot 0x280000 (1.0.0, 2006-03-01), patch 0x29FF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x2C0000 (1.0.2, 2005-2-28, LZMA -> 0.57 MB), userdb(64+64) 0x2EFF80 (1.0.2, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) (2012-03-18). Archive iltv_1.5.21_hd_x4_newoldremote.abs from ILTV HD; added for expanded coverage.
@@ -12085,7 +12086,7 @@ Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 11
 
 ILTV HD (v1.5.27, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x80xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 52-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `ILTV HD/iltv_1.5.27_hd_x4_newoldremote.abs`
@@ -12106,7 +12107,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 
 ILTV HD (v1.5.27, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x80xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 52-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `ILTV HD/ILTV_SD_1.5.08_X4_newoldremote.abs`
@@ -12119,7 +12120,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 * **Tuner:** Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60
 * **Flash:** 4 MB SPI
 * **Front panel:** Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171)
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, 060202001508 (maincode "060202001508"; bootloader "M3602B 1.1.6"), 2012-03-18, 4194304 bytes, SHA-1 5d57a410b0efb64dfe7c9d3711367e91b935e0c1
 * **Layout:** bootloader 0x000000 (M3602B 1.1.6, 2009-12-29), maincode(AV) 0x010000 (060202001508, 2012-03-18), default_lang 0x25FD80 (1.0.0, 2007-12-05), countryband 0x260000 (1.0.0, 2008-09-23), logo_user 0x268000 (1.0.0, 2006-03-03), logo_menu 0x270000 (1.0.0, 2006-03-01), logo_radio 0x278000 (1.0.0, 2006-03-01), logo_boot 0x280000 (1.0.0, 2006-03-01), patch 0x29FF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x2C0000 (1.0.2, 2005-2-28), userdb(64+64) 0x2EFF80 (1.0.2, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) (2012-03-18). Archive ILTV_SD_1.5.08_X4_newoldremote.abs from ILTV HD; added for expanded coverage.
@@ -12127,7 +12128,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 
 ILTV HD (v1.5.27, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x80xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 52-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `JTAB FS-815T/usb_JTAB-2_upgrade_all_flash.bin`
@@ -12384,11 +12385,12 @@ Its remote (the application's key table, MSD7818.find_key_table): UP 0x13, DOWN 
 * **Demodulator:** ALi S3501 DVB-S2 at I2C 0x33 on SCB0
 * **Tuner:** Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0
 * **Flash:** 4 MB SPI
-* **IR coding:** nec
+* **Front panel:** TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170)
+* **IR coding:** necfirst
 * **Image:** update, C2HS2-12-06-18:05E3CMT (bootloader "SMT---1.0.0", maincode "SMT 1.0.0"), 2012-06-20, 4194304 bytes, SHA-1 fb30058bbb5b36b80f65f86f7b1a532acabcf56c
 * **Layout:** bootloader 0x000000 (SMT---1.0.0, 2009-08-27), maincode 0x010000 (SMT 1.0.0, 2009-08-27, LZMA -> 5.88 MB), Radioback 0x1E0000 (1.0.0), Bootback 0x1F0000 (1.0.0), upgcode 0x200000 (upg 1.0.0), defaultdb 0x210000 (1.1.0, 2011-5-6), userdb 0x22FF80 (1.0.0, 2012-6-20)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox (2012-06-20). Archive C2HS2-12-06-18_05E3CMT.ABS.zip from the Openbox / Openbox S10 directory on satedu.cba.pl; fetched 2026-11-07.
-* **Simulator:** boots yes, application yes, display yes. Boots as a single-CPU M3602 board (chips/m3602.py, run_dump_openbox_s10_app_starts.py): the bootloader ("SMT---1.0.0") probes DDR at 0xA800AA68, unpacks maincode ("SMT 1.0.0", 5.88 MB) to 0x80000200 and starts the application, which prints "APP  init ok" on UART, configures its external ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and issues graphics engine commands at 0xB800A000 and 0xB800C000.
+* **Simulator:** boots yes, application yes, display yes, panel 'boot' -> 'Strt' -> 'NoCH'. Boots as a single-CPU M3602 board (chips/m3602.py, run_dump_openbox_s10_app_starts.py): the bootloader ("SMT---1.0.0") probes DDR at 0xA800AA68, unpacks maincode ("SMT 1.0.0", 5.88 MB) to 0x80000200 and starts the application, which prints "APP  init ok" on UART, configures its external ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and issues graphics engine commands at 0xB800A000 and 0xB800C000.  Its channel list is empty: it opens its main menu by itself, where the remote and the seven keys of its front panel change the page (run_dump_openbox_s10_capture_screen.py).  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py, run_dump_openbox_s10_power.py).
 
 Openbox S10 HD PVR firmware C2HS2-12-06-18:05E3CMT (2012-06-20) for the single-CPU ALi M3602 DVB-S2 satellite PVR receiver with 4 MB SPI flash.
 
@@ -12404,15 +12406,15 @@ Uses "SMT---1.0.0" / "SMT 1.0.0" chunk versions without a separate seecode image
 * **Tuner:** Airoha AV2011 on SCB1 at I2C 0x63
 * **Flash:** 4 MB SPI
 * **Front panel:** TM1650-compatible (SCL 62, SDA 63)
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, S3606qe001 (maincode "S3606qe001"; bootloader "DVBS2---100"), 2012-7-12, 4194304 bytes, SHA-1 e33b1fed02fc68dab977092d3b57781194dda2b6
 * **Layout:** bootloader 0x000000 (DVBS2---100, 2011-8-11), HDCPKey 0x01FE00 (S3606, 2009-11-10), maincode 0x020000 (S3606qe001, 2012-7-12), seecode 0x180000 (M3606 SEE, 2012-7-12), Radioback 0x280000 (1.0.0, 2011-8-18), defaultdb 0x290000 (1.1.0, 2012-6-27), userdb 0x2AFF80 (1.0.0, 2012-7-12)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive OPENBOX-S16-PATCH_AZ_2.6.abs from OPENBOX S16; added for expanded coverage.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'OOO1'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "Strt" -> "OOO1"), and shows its channel banner; the remote (table 0x01xx, "necfirst" coding) opens the main menu with MENU and moves its highlight with DOWN and UP.  About 36 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after four rounds without an answer.
 
-Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
+Openbox S16 firmware "PATCH AZ 2.6" (maincode "S3606qe001", 2012-07-12) for the ALi S3606H / M3606C dual-CPU Openbox S16 HD PVR on a 4 MB SPI flash.
 
-Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx with preloaded channels), this dual-CPU S3606H European build runs its 2.42 MB "M3606 SEE" co-processor image on the second core at 0xA6000200, ships an empty user database ("noCH"), and uses a 54-key European remote table at 0x80xx.
+Runs its "M3606 SEE" co-processor image on the second core at 0xA6000200 like the European build Eu1129, but comes with stored channels ("OOO1" on the front panel) and takes the remote of the Chinese build S16_CHN_2.8 (table 0x01xx, not the European 0x80xx).
 
 
 ## `OPENBOX S16/OPENBOX-S16_Eu1129.abs`
@@ -12428,7 +12430,7 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Image:** update, Eu1129 (maincode "S3606H-1.0.0" 2012-11-28, seecode "M3606 SEE" 2012-11-28; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree), 2012-11-28, 4194304 bytes, SHA-1 3c1287dbc2d9fd6a0514e4a08ab122f150b4602f
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0, 2011-08-11), HDCPKey 0x01FE00 (S3606), maincode 0x020000 (S3606H-1.0.0, 2012-11-28), seecode 0x180000 (M3606 SEE, 2012-11-28), Radioback 0x280000 (1.0.0), Openlogo 0x288000 (1.0.0), defaultdb 0x290000 (1.1.0), userdb 0x2AFF80 (1.0.0)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive OPENBOX-S16_Eu1129.zip from the Openbox S16 Ali 3606C directory on satedu.cba.pl; fetched 2026-10-31.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".  About 65 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after six rounds without an answer.
 
 Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
 
@@ -12448,7 +12450,7 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Image:** update, S3606H-1.0.0 (maincode "S3606H-1.0.0"; bootloader "DVBS2---1.0.0"), 2013-8-8, 4194304 bytes, SHA-1 f93456c9c78c275d8c993ca522ed3852e84eb97e
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0, 2011-8-11), HDCPKey 0x01FE00 (S3606, 2009-11-10), maincode 0x020000 (S3606H-1.0.0, 2013-8-8), seecode 0x200000 (M3606 SEE, 2013-8-8), Radioback 0x300000 (1.0.0, 2011-8-18), Openlogo 0x308000 (1.0.0, 2012-3-24), defaultdb 0x310000 (1.1.0, 2012-11-6), userdb 0x32FF80 (1.0.0, 2013-8-8)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive S16_134OK_0808.abs from OPENBOX S16; added for expanded coverage.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".  About 65 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after six rounds without an answer.
 
 Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
 
@@ -12468,7 +12470,7 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Image:** update, S3606QN-1.0.0 (maincode "S3606QN-1.0.0"; bootloader "DVBS2---1.0.0"), 2013-1-29, 4194304 bytes, SHA-1 59373ef1bb70a13ff8d8020ad085e5304a4819c6
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0, 2011-8-11), HDCPKey 0x01FE00 (S3606, 2009-11-10), maincode 0x020000 (S3606QN-1.0.0, 2013-1-29), seecode 0x200000 (M3606 SEE, 2013-1-29), Radioback 0x300000 (1.0.0, 2011-8-18), Openlogo 0x308000 (1.0.0, 2012-3-24), defaultdb 0x310000 (1.1.0, 2012-11-6), userdb 0x32FF80 (1.0.0, 2013-1-29)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive S16_CHN_0129.abs from OPENBOX S16; added for expanded coverage.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".  About 61 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after six rounds without an answer.
 
 Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
 
@@ -12487,7 +12489,7 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Image:** update, v2.8 CHN (maincode "M3601S" 2012-7-20; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree), 2012-07-20, 4194304 bytes, SHA-1 b108b811df44bf987244c39001aea0b53d099643
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0), HDCPKey 0x01FE00 (S3606), maincode 0x020000 (S3606q), seecode 0x180000 (M3606 SEE), Radioback 0x280000 (1.0.0), Menuback 0x288000 (1.0.0), defaultdb 0x290000 (1.1.0), userdb 0x2AFF80 (1.0.0)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Openbox_S16_v2.8.rar&directory=Firmware%20for%20to%20all%20receivers/Inne%20tunerki/Openbox), Openbox (2012-07-20). Archive Openbox_S16_v2.8.rar from the Openbox directory on satedu.cba.pl; fetched 2026-10-18.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'OOO1'. Boots as the M3602 family with device.chipId 0x3603 (C3603) and device.demodModel s3501@0x33: the bootloader unpacks the 4.5 MB maincode into RAM and starts it, the application finds the S3501 demodulator on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on ", "Strt", "OOO1"), and renders its 16-bpp ARGB1555 OSD (12 GE commands, 935 unique colours).  Its remote uses the "necfirst" coding (table 0x01xx).
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'OOO1'. Boots as the M3602 family with device.chipId 0x3603 (C3603) and device.demodModel s3501@0x33: the bootloader unpacks the 4.5 MB maincode into RAM and starts it, the application finds the S3501 demodulator on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on ", "Strt", "OOO1"), and renders its 16-bpp ARGB1555 OSD (12 GE commands, 935 unique colours).  Its remote uses the "necfirst" coding (table 0x01xx).  About 37 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after four rounds without an answer.
 
 Openbox S16 HD PVR firmware v2.8 (S16_CHN_2.8.abs, 2012-07-20) for the ALi M3601S / C3603 single-CPU DVB-S2 satellite receiver on a 4 MB SPI flash.
 
@@ -12507,7 +12509,7 @@ Shares the M3601S hardware platform and GPIO 62 / 63 front-panel wiring with the
 * **Image:** update, S3606q (maincode "S3606q"; bootloader "DVBS2---1.0.0"), 2012-5-31, 4194304 bytes, SHA-1 51f8c8186631064cd0f76ad538dacd117016fb85
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0, 2011-8-11), HDCPKey 0x01FE00 (S3606, 2009-11-10), maincode 0x020000 (S3606q, 2012-5-31), seecode 0x180000 (M3606 SEE, 2012-5-31), Radioback 0x280000 (1.0.0, 2011-8-18), Openlogo 0x288000 (1.0.0, 2012-3-24), defaultdb 0x290000 (1.1.0, 2012-6-6), userdb 0x2AFF80 (1.0.0, 2012-6-6)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive S16_EN2.11.abs from OPENBOX S16; added for expanded coverage.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'OOO1'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'OOO1'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".  About 36 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after four rounds without an answer.
 
 Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
 
@@ -12527,7 +12529,7 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Image:** update, S3606QE-1.0.0 (maincode "S3606QE-1.0.0"; bootloader "DVBS2---1.0.0"), 2012-7-14, 4194304 bytes, SHA-1 519653e184cf69d01e43b07a4487be1753c79002
 * **Layout:** bootloader 0x000000 (DVBS2---1.0.0, 2011-8-11), HDCPKey 0x01FE00 (S3606, 2009-11-10), maincode 0x020000 (S3606QE-1.0.0, 2012-7-14), seecode 0x180000 (M3606 SEE, 2012-7-14), Radioback 0x280000 (1.0.0, 2011-8-18), defaultdb 0x290000 (1.1.0, 2012-6-27), userdb 0x2AFF80 (1.0.0, 2012-7-14)
 * **Source:** [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox (2012-11-29). Archive S16_ENG_2.7.abs from OPENBOX S16; added for expanded coverage.
-* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'noCH'. Boots as the dual-CPU M3602 family with device.chipId 0x3603 (C3603), device.demodModel s3501@0x33 and device.tunerModel av2011@0x63: the bootloader parks the SEE boot stub at 0xA1E8F7C0, unpacks the 2.42 MB seecode ("M3606 SEE") and 5.24 MB maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at 0xA6000200 (EBase 0x80000001).  The application initialises S3501 and probes AV2011 on SCB1, drives the TM1650-compatible front panel on GPIO 62 / 63 (" on " -> "noCH"), and renders its 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 unique colours), where DOWN on its 0x80xx remote table ("necfirst" coding) steps to "Installation".  About 37 s after its first screen the box restarts, and again after every start: its "SEC task" sends a random 16-byte challenge to a security chip at I2C 0x2D, which is not modelled, and goes to the reboot routine after four rounds without an answer.
 
 Openbox S16 EU firmware Eu1129 (OPENBOX-S16_Eu1129.abs, 2012-11-28) for the European ALi S3606H / M3606C dual-CPU hardware revision of the Openbox S16 HD PVR on a 4 MB SPI flash.
 
@@ -12544,11 +12546,11 @@ Unlike the single-CPU M3601S Chinese build (S16_CHN_2.8.abs, remote table 0x01xx
 * **Tuner:** Sharp BS2S7VZ7306A
 * **Flash:** 4 MB SPI
 * **Front panel:** TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170)
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, HACK S9 (bootloader "  HACK S9  " 2012-01-05; maincode chunk 0x01FE0101 "  HACK S9  " 2012-01-05), 2012-01-05, 4194304 bytes, SHA-1 5b7788be808c03dc31921198d752fb6c0dde8346
 * **Layout:** bootloader 0x000000 ("  HACK S9  " 2012-01-05), maincode 0x010000 ("  HACK S9  ", LZMA 0x18F9F2 bytes -> 4.54 MB), Radioback 0x1E0000 (1.0.0), Bootback 0x1F0000 (1.0.0), upgcode 0x200000 (upg 1.0.0), defaultdb 0x210000 (1.1.0), userdb 0x22FF80 (1.0.0, 0x0E0070 bytes)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=HDS2_S9_by_anonymouSX.abs&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S9%20HD%20PVR), anonymouSX (2012-01-05). Unpacked from HDS2_S9_by_anonymouSX.abs in the mirror's Openbox/Openbox S9 HD PVR folder.
-* **Simulator:** boots yes, application yes, display yes, panel '    ' -> 'AHAH' -> '1N1t' -> 'OOO2'. Boots as the single-CPU M3602 family with chip ID 0x3602 (run_dump_openbox_s9_app_starts.py): the "  HACK S9  " bootloader unpacks maincode via LZMA to 0x80000200, initializes the single-core M3602 environment, and jumps to 0x80000200.  The main application prints 'APP  init ok' on UART, executes hundreds of graphics engine (GeM3602) commands drawing the OSD dialogs, and drives the 3-wire TM1628 LED front panel on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 through 'AHAH' -> '1N1t' -> 'OOO2'.
+* **Simulator:** boots yes, application yes, display yes, panel '    ' -> 'AHAH' -> '1N1t' -> 'OOO2'. Boots as the single-CPU M3602 family with chip ID 0x3602 (run_dump_openbox_s9_app_starts.py): the "  HACK S9  " bootloader unpacks maincode via LZMA to 0x80000200, initializes the single-core M3602 environment, and jumps to 0x80000200.  The main application prints 'APP  init ok' on UART, executes hundreds of graphics engine (GeM3602) commands drawing the OSD dialogs, and drives the 3-wire TM1628 LED front panel on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 through 'AHAH' -> '1N1t' -> 'OOO2'.  Its remote moves through the main menu, and so do the panel's seven keys (run_dump_openbox_s9_capture_screen.py).  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py), every 100 ms from 3 s after the key on.
 
 Openbox S9 HD PVR customized update firmware (2012-01-05) by anonymouSX built on the single-core ALi M3602 HD platform with 4 MB SPI flash.
 
@@ -12731,7 +12733,7 @@ Features Amstar LED Multiroom firmware with smartcard reader support and 74HC164
 * **Image:** dump, 1.0.78 (04020200107800; bootloader 3329EA 1.1.2; MultiCAS v.1.0 compiled Sep 4 2009), 2009-09-04, 4194304 bytes, SHA-1 d10e4f4d25c31343e9e2b90836845065dfea8424
 * **Layout:** bootloader 0x000000 (id 0xE3000010, 3329EA 1.1.2), maincode(AV) 0x010000 (04020200107800, LZMA -> 3.94 MB at 0x80000200), default_lang 0x1FFD80, patch 0x1FFF80, logo_user 0x210000, logo_menu 0x220000, logo_radio 0x228000, logo_def 0x230000, defaultdb(PRC) 0x238000, userdb(64+64) 0x27FF80
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Opticum_7300PVR.rar&directory=J-Tag_Dump_Flash), satedu.cba.pl J-Tag_Dump_Flash archive (2009-09-04). Archive Opticum_7300PVR.rar from the J-Tag_Dump_Flash directory on satedu.cba.pl; fetched 2026-11-01.
-* **Simulator:** boots yes, application yes, display yes, panel '  BOOT  ' -> '   ON   ' -> '--------' -> '1PLUS1  '. Boots as the M3329 family (chips/m3329.py): M3329.default_chip_id() selects 0x3329 (M3329E) from the 3329EA bootloader's early check and M3329._uses_spi_flash() leaves parallel NOR disconnected so the native SPI flash controller serves its 4 MB flash.  The bootloader prints "APP  init ok", unpacks the 3.94 MB LZMA maincode to SDRAM and starts it ("Starting mcas v.1.0 compiled Sep  4 2009").  M3329E's GE_M36 at 0xB800E000 (GeM3602(base=0xE000)), DECV_M3327 at 0xB8013200 on IC line 12, SND_M3327 ready bits at 0xB80020E3..E4, and OSD_S36 regions in the second 8 MB SDRAM segment (0x00800000) render the live-TV channel banner ("0001. 1PLUS1 UKR+RUS") while PAN_pt6312_0 drives the 8-character 14-segment PT6312 VFD on GPIO 3 (CLK) / 2 (DIO) / 4 (STB) through "  BOOT  " -> "   ON   " -> "--------" -> "1PLUS1  ".  Pressing OK and DOWN opens the channel list ("Список телеканалів") and moves selection to channel 0002 ("$Inter").
+* **Simulator:** boots yes, application yes, display yes, panel '  BOOT  ' -> '   ON   ' -> '--------' -> '1PLUS1  '. Boots as the M3329 family (chips/m3329.py): M3329.default_chip_id() selects 0x3329 (M3329E) from the 3329EA bootloader's early check and M3329._uses_spi_flash() leaves parallel NOR disconnected so the native SPI flash controller serves its 4 MB flash.  The bootloader prints "APP  init ok", unpacks the 3.94 MB LZMA maincode to SDRAM and starts it ("Starting mcas v.1.0 compiled Sep  4 2009").  M3329E's GE_M36 at 0xB800E000 (GeM3602(base=0xE000)), DECV_M3327 at 0xB8013200 on IC line 12, SND_M3327 ready bits at 0xB80020E3..E4, and OSD_S36 regions in the second 8 MB SDRAM segment (0x00800000) render the live-TV channel banner ("0001. 1PLUS1 UKR+RUS") while PAN_pt6312_0 drives the 8-character 14-segment PT6312 VFD on GPIO 3 (CLK) / 2 (DIO) / 4 (STB) through "  BOOT  " -> "   ON   " -> "--------" -> "1PLUS1  ".  Pressing OK and DOWN opens the channel list ("Список телеканалів") and moves selection to channel 0002 ("$Inter"), LEFT and RIGHT change the channel group.  MENU leaves a dark screen and needs a restart: the board's crypto EEPROM ("cryptoe2"), whose answer the firmware needs, is not modelled (docs/development_notes.md).
 
 4 MB SPI flash dump (firmware 1.0.78, MultiCAS v.1.0, Sep 4 2009) from an Opticum 7300 PVR CI2CX DVB-S satellite PVR receiver.
 
@@ -14633,7 +14635,7 @@ Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 
 
 Proton HD (Lemontree GUI 1.5.12, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 51-entry 0x99xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `PROTON HD/lemontree_proton_1.5.12_x4_newoldremote.abs`
@@ -14654,7 +14656,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 
 Proton HD (Lemontree GUI 1.5.12, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
-Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 51-entry 0x99xx remote control table ("necfirst" coding).
+Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
 ## `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.5.22_gisclub.tv.abs`
@@ -14772,11 +14774,11 @@ The "DVBS2---0.1.0" bootloader unscrambles the 13-byte rolling-XOR-obfuscated `s
 * **Tuner:** Sharp BS2S7HZ6306A (I2C 0x60)
 * **Flash:** 4 MB SPI
 * **Front panel:** PT6964 / TM1628-compatible (PAN_PT_0) (CLK 171, DIO 62, STB 170)
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, SMT 1.0.0 (bootloader "SMT---1.0.0" 2009-08-27; maincode "SMT 1.0.0"; Application 1.0.0@M3606_DVBS2_SABBAT_20110323), 2011-06-23, 4194304 bytes, SHA-1 d6ddef6a31c141fb2926e707f4a1c5721514a195
 * **Layout:** bootloader 0x000000 (SMT---1.0.0, 2009-08-27), maincode 0x010000 (SMT 1.0.0, LZMA 0x1877D3 bytes -> 5.91 MB), Radioback 0x1E0000 (1.0.0), Bootback 0x1F0000 (1.0.0), upgcode 0x200000 (upg 1.0.0), defaultdb 0x210000 (1.1.0, 2011-2-8), userdb 0x22FF80 (1.0.0, 2010-10-1, 0x0E0070 bytes) -- the whole 4 MB flash
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=skybox%20s12.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S9-S10-S11-S12) (2011-06-23). Unpacked from skybox s12.rar in the mirror's Openbox/Openbox S9-S10-S11-S12 folder.
-* **Simulator:** boots yes, application yes, display yes, panel 'boot' -> 'Strt' -> 'OOO7'. Boots as the M3602 family with chip ID 0x3602 (run_dump_skybox_s12_app_starts.py): the "SMT---1.0.0" bootloader prints "APP  init ok", unpacks the 5.91 MB maincode to 0x80000200 and starts the single-CPU application.  The application drives the 3-wire PT6964 / TM1628 front panel (PAN_PT_0) on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 ("boot" -> "Strt" -> "OOO7"), configures the ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and renders its 1280x720 OSD through GeM3602 (123 GE commands, 80 colours).
+* **Simulator:** boots yes, application yes, display yes, panel 'boot' -> 'Strt' -> 'OOO7'. Boots as the M3602 family with chip ID 0x3602 (run_dump_skybox_s12_app_starts.py): the "SMT---1.0.0" bootloader prints "APP  init ok", unpacks the 5.91 MB maincode to 0x80000200 and starts the single-CPU application.  The application drives the 3-wire PT6964 / TM1628 front panel (PAN_PT_0) on CLK = GPIO 171, DIO = GPIO 62, STB = GPIO 170 ("boot" -> "Strt" -> "OOO7"), configures the ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and renders its 1280x720 OSD through GeM3602 (123 GE commands, 80 colours).  Its remote moves through the main menu, in Thai, and so do the panel's seven keys (run_dump_skybox_s12_capture_screen.py).  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py).
 
 Firmware update for the Skybox S12 HD PVR compact DVB-S2 satellite receiver (bootloader "SMT---1.0.0", Application 1.0.0@M3606_DVBS2_SABBAT_20110323, Libcore 5.2.0@SDK4.0aa.5.2_20110615), built on the single-CPU ALi M3602 platform.
 
@@ -14792,11 +14794,11 @@ Drives its 4-digit 7-segment LED display through a 3-wire PT6964 / TM1628 contro
 * **Demodulator:** internal ALi M3503 DVB-S2 (NIM_S3501_0)
 * **Tuner:** Airoha AV2011 / RDA5815M DVB-S2
 * **Flash:** 4 MB SPI
-* **IR coding:** nec
+* **IR coding:** necfirst
 * **Image:** update, M3503 (maincode "M3503"; bootloader "M3503---0.1.0"), 2014-4-18, 4194304 bytes, SHA-1 e1830745368833e766a119ccc3701c13d0553446
 * **Layout:** bootloader 0x000000 (M3503---0.1.0, 2012-07-24), HDCPKey 0x02EE00 (00000001, 2012-07-24), MemCfg 0x02F000 (00000001, 2014-4-18), maincode 0x030000 (M3503, 2014-4-18), seecode 0x230000 (M3503 SEE, 2014-4-18), Radioback 0x310000 (1.0.0, 2012-07-24), defaultdb 0x320000 (1.1.0, 2014-4-18), userdb 0x32FF80 (1.0.0, 2014-4-18)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/), Skybox (2016-01-01). 4 MB SPI flash update product_sabbat_dual.abs for Skybox V6 from satedu.cba.pl.
-* **Simulator:** boots yes, application yes, display yes. Boots on M3503 (chips/m3503.py): the M3503---0.1.0 bootloader starts SEE core at 0xA6000200, unpacks maincode to 0x80000200, and executes 187 GE commands rendering a 1280x720 OSD dialog.
+* **Simulator:** boots yes, application yes, display yes. Boots on M3503 (chips/m3503.py): the M3503---0.1.0 bootloader starts SEE core at 0xA6000200, unpacks maincode to 0x80000200, and executes 187 GE commands rendering its main menu (1280x720), where the remote's DOWN and UP change the page (run_dump_skybox_v6_capture_screen.py).  Until 2026-12-23 it called address 0 a second later: its USB driver had found no EHCI controller at 0xB803A000 and gave up, but not its timer.  POWER switches it off, and it needs a restart to come on again: its bootloader compares a received code with two words at 0x180 of the flash only, 00FFF906 and 60DF708F, and the POWER of the one remote its application knows is 01FE22DD.
 
 Skybox / Freesat V6 4 MB SPI flash firmware for the dual-CPU ALi M3503 platform.
 

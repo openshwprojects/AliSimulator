@@ -46,6 +46,6 @@
   },
   "desc": [
     "Edision Piccollino LED (System ID 10040800) firmware v.2475 (2019-07-10) on an 8 MB SPI flash for the ALi M3511E / M3503 rev B Full HD DVB-S2 satellite receiver with 128 MB DDR3.",
-    "Pairs dual-CPU M3503 maincode + seecode (\"M3606 SEE\" at 0x86000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (\" ON \" -> \" on \") and a 60-entry 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs dual-CPU M3503 maincode + seecode (\"M3606 SEE\" at 0x86000200) with a CH455 4-digit LED panel on GPIO 135 / 134 (\" ON \" -> \" on \") and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

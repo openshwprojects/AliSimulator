@@ -46,6 +46,6 @@
   },
   "desc": [
     "Edision Piccollino S2 (System ID 6B000100) firmware v.1375 (2019-07-10) on an 8 MB SPI flash for the ALi M3521A / C3505 Full HD H.265/HEVC DVB-S2 satellite receiver with 128 MB DDR3.",
-    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xA6000200) with a CH455 4-digit LED panel on GPIO 107 / 110 (\" ON \" -> \" on \") and a 60-entry 0x60xx remote control table (\"necfirst\" coding)."
+    "Pairs dual-CPU C3505 maincode + seecode (\"M3606 SEE\" at 0xA6000200) with a CH455 4-digit LED panel on GPIO 107 / 110 (\" ON \" -> \" on \") and a 48-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

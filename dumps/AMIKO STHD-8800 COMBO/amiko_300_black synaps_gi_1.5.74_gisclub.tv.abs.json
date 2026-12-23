@@ -54,6 +54,6 @@
   },
   "desc": [
     "Amiko STHD-8800 Combo / GI 300 Black Synaps (v1.5.74 by gisclub.tv, System ID 06000A00) 4 MB SPI firmware for the ALi M3602A DVB-S2 + DVB-T Full HD Combo receiver.",
-    "Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 (\"  BOOT  \" -> \"GISCLUB \"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 40-entry 0x44xx remote control table (\"necfirst\" coding)."
+    "Drives an 8-character 14-segment PT6311 VFD via the Lemontree EuP MCU on GPIO 62 / 171 (\"  BOOT  \" -> \"GISCLUB \"), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table (\"necfirst\" coding)."
   ]
 }

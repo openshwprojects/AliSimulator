@@ -11,7 +11,7 @@
     "tuner": "Airoha AV2011 / RDA5815M DVB-S2",
     "flash": "4 MB SPI",
     "panel": null,
-    "irCoding": "nec"
+    "irCoding": "necfirst"
   },
   "image": {
     "kind": "update",
@@ -34,7 +34,7 @@
     "application": true,
     "display": true,
     "panelText": [],
-    "note": "Boots on M3503 (chips/m3503.py): the M3503---0.1.0 bootloader starts SEE core at 0xA6000200, unpacks maincode to 0x80000200, and executes 187 GE commands rendering a 1280x720 OSD dialog."
+    "note": "Boots on M3503 (chips/m3503.py): the M3503---0.1.0 bootloader starts SEE core at 0xA6000200, unpacks maincode to 0x80000200, and executes 187 GE commands rendering its main menu (1280x720), where the remote's DOWN and UP change the page (run_dump_skybox_v6_capture_screen.py).  Until 2026-12-23 it called address 0 a second later: its USB driver had found no EHCI controller at 0xB803A000 and gave up, but not its timer.  POWER switches it off, and it needs a restart to come on again: its bootloader compares a received code with two words at 0x180 of the flash only, 00FFF906 and 60DF708F, and the POWER of the one remote its application knows is 01FE22DD."
   },
   "desc": [
     "Skybox / Freesat V6 4 MB SPI flash firmware for the dual-CPU ALi M3503 platform.",

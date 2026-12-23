@@ -10,8 +10,18 @@
     "demod": "ALi S3501 DVB-S2 at I2C 0x33 on SCB0",
     "tuner": "Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0",
     "flash": "4 MB SPI",
-    "panel": null,
-    "irCoding": "nec"
+    "panel": {
+      "chip": "TM1628 / PT6964 (PAN_PT_0 3-wire LED)",
+      "clk": 171,
+      "dio": 62,
+      "stb": 170
+    },
+    "panelMcu": {
+      "clk": 171,
+      "dio": 62,
+      "stb": 170
+    },
+    "irCoding": "necfirst"
   },
   "image": {
     "kind": "update",
@@ -33,8 +43,12 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": null,
-    "note": "Boots as a single-CPU M3602 board (chips/m3602.py, run_dump_openbox_s10_app_starts.py): the bootloader (\"SMT---1.0.0\") probes DDR at 0xA800AA68, unpacks maincode (\"SMT 1.0.0\", 5.88 MB) to 0x80000200 and starts the application, which prints \"APP  init ok\" on UART, configures its external ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and issues graphics engine commands at 0xB800A000 and 0xB800C000."
+    "panelText": [
+      "boot",
+      "Strt",
+      "NoCH"
+    ],
+    "note": "Boots as a single-CPU M3602 board (chips/m3602.py, run_dump_openbox_s10_app_starts.py): the bootloader (\"SMT---1.0.0\") probes DDR at 0xA800AA68, unpacks maincode (\"SMT 1.0.0\", 5.88 MB) to 0x80000200 and starts the application, which prints \"APP  init ok\" on UART, configures its external ALi S3501 DVB-S2 demodulator at I2C 0x33 and tuner at I2C 0x60 on SCB0, and issues graphics engine commands at 0xB800A000 and 0xB800C000.  Its channel list is empty: it opens its main menu by itself, where the remote and the seven keys of its front panel change the page (run_dump_openbox_s10_capture_screen.py).  POWER: the application asks a microcontroller on the panel's wires for the power switch (panel_mcu.py, run_dump_openbox_s10_power.py)."
   },
   "desc": [
     "Openbox S10 HD PVR firmware C2HS2-12-06-18:05E3CMT (2012-06-20) for the single-CPU ALi M3602 DVB-S2 satellite PVR receiver with 4 MB SPI flash.",
