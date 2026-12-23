@@ -6,7 +6,8 @@ bootloader writes "boot" to the FD650 4-digit 7-segment display on GPIO 107 / 11
 and unpacks Main Code to 0x80000200 and M3505 SEE to 0xA6000200.  With an
 unprogrammed serial placeholder in the platform chunk, the application opens its
 1280 x 720 "Factory Test Page" OSD, captured and compared with
-gtmedia_v9_super_v400_screen.png.
+gtmedia_v9_super_v400_screen.png.  The remote (the extended-NEC coding "ext00")
+moves its highlight: down, down and up lead to gtmedia_v9_super_v400_nav.png.
 
 Usage: python run_dump_gtmedia_v9_super_v400_capture_screen.py [--make-expected]
 """
@@ -26,4 +27,6 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="GTMedia V9 Super (MP firmware V400)",
     retries=2,
+    navigation=[("DOWN", 20000), ("DOWN", 20000), ("UP", 20000)],
+    nav_redraw_s=5,             # (the page redraws itself all the time)
 )
