@@ -1,6 +1,6 @@
 """EHCI host controller model of the ALi C3503 / C3505 / C3507, written for the Ferguson Ariva 54
 (C3503D); the Ariva 104 and Amiko HD8155 (C3505) and GTMedia V9 Prime (C3507) firmwares drive it
-the same way.
+the same way.  The M3503 has it from the start (chips/m3503.py): without it the Skybox V6 crashes.
 
 Layout (confirmed from A54's own driver, FUN_805cdc58 and the ehci probe):
 
@@ -52,22 +52,30 @@ class EhciHost:
         self.line = default_line(sim) if line is None else line
         self.device = None
         self.connected = False
+        self.ctrl = {}                         # (devaddr) -> control transfer state
+        self.log = []
+        self.transfers = 0
+        self.reset()
+        sim._mmio_on('w', self._ohci_write, self.base + 0x1008, self.base + 0x100B)
+        sim._mmio_on('r', self._read, self.base + OP, self.base + OP + 0x4F)
+        sim._mmio_on('w', self._write, self.base + OP, self.base + OP + 0x4F)
+
+    def reset(self):
+        """The registers as the chip has them after a reset; a device that is plugged in stays."""
         self.usbcmd = 0
-        self.usbsts = STS_HALTED
+        self.usbsts = STS_HALTED | (STS_PCD if self.connected else 0)
         self.usbintr = 0
         self.frindex = 0
         self.dsseg = 0
         self.periodic_base = 0
         self.async_base = 0
         self.config_flag = 0
-        self.portsc = PS_PP
+        self.portsc = PS_PP | (PS_CCS | PS_CSC if self.connected else 0)
         self.other_ports = [PS_PP, PS_PP]                         # ports 2 and 3: nothing plugged in
         self.frame_t0 = None
         self.last_frame = -1
-        self.ctrl = {}                         # (devaddr) -> control transfer state
-        self.log = []
-        self.transfers = 0
-        view = sim._mmio_view
+        self.ctrl.clear()
+        view = self.sim._mmio_view
         b = self.base
         view[b + 0x00:b + 0x04] = (0x01000010).to_bytes(4, "little")      # the glue's presence word
         view[b + CAP:b + CAP + 4] = ((0x0100 << 16) | CAPLENGTH).to_bytes(4, "little")
@@ -76,10 +84,10 @@ class EhciHost:
         view[b + 0x800:b + 0x804] = (0x01000010).to_bytes(4, "little")      # OHCI wrapper gate
         view[b + 0x1000:b + 0x1004] = (0x10).to_bytes(4, "little")         # OHCI HcRevision (0x1803B000)
         view[b + 0x1048:b + 0x104C] = (0x102).to_bytes(4, "little")        # HcRhDescriptorA: 3 ports, NOCP
-        sim._mmio_on('w', self._ohci_write, self.base + 0x1008, self.base + 0x100B)
-        sim._mmio_on('r', self._read, self.base + OP, self.base + OP + 0x4F)
-        sim._mmio_on('w', self._write, self.base + OP, self.base + OP + 0x4F)
-        sim.slice_services.append(self._service)
+
+    def remove(self):
+        """The registers back to zero (the next family's chip has no such controller)."""
+        self.sim._mmio_view[self.base:self.base + 0x1100] = bytes(0x1100)
 
     def _ohci_write(self, uc, access, address, size, value, user_data):
         """HcCommandStatus: HCR (bit 0, host controller reset) self-clears, so the reset is done at
@@ -93,6 +101,8 @@ class EhciHost:
     def attach(self, device=None, speed="high"):
         self.device = device if device is not None else VirtualStick()
         self.device.clock = self.sim._vtime
+        if self._service not in self.sim.slice_services:        # (nothing to do between slices until there is a device)
+            self.sim.slice_services.append(self._service)
         self.connected = True
         self.portsc |= PS_CCS | PS_CSC
         self.usbsts |= STS_PCD

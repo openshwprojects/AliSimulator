@@ -150,6 +150,10 @@ class M3503(UpperRamMixin, M3602):
         self.write_chip_id()
         self.nim = self.demod = InternalDemod(sim)
         self._install_upper_ram_and_scb3()
+        # The USB host controller.  The applications' driver gives up on one that does not answer and frees what it
+        # had set up, but not the timer in it: on the Skybox V6 that called address 0 a second after the first screen
+        from ali import ehci_host
+        self.usb = ehci_host.attach(sim)
         # the crypto engine's DMA and SHA unit, which the SEE's program hashes the application with
         from ali.crypto_engine import CryptoEngine
         self.ce = CryptoEngine(sim)
@@ -184,6 +188,7 @@ class M3503(UpperRamMixin, M3602):
 
     def start(self):
         self._configure_memory()
+        self.usb.reset()
         super().start()
 
     def set_signal(self, on=True):
@@ -197,6 +202,7 @@ class M3503(UpperRamMixin, M3602):
             self.car.remove()
             self._car_mapped = False
         self.nim.remove()
+        self.usb.remove()
         super().uninstall()
         self.sim.set_upper_ram_mapped(False)
         if self.sim.ram_size != 0x08000000:

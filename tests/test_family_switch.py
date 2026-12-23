@@ -15,8 +15,10 @@ at 0x1FE00000 gives the flash mirror back, read-only at the physical
 address, and its SPI stream mode and extra self-completing register go; the
 M3602's RAM mirror above the RAM's size exists only while an M36xx family
 is loaded; the M3503's cache-as-RAM window at 0x0FFF8000 is the flash's
-again (read-only, its code hook gone), and its internal demodulator's chip
-ID registers read 0 again.  Then the Opticum X110TS update, a
+again (read-only, its code hook gone), its internal demodulator's chip
+ID registers read 0 again, and so do those of its USB host controller, which
+is there from the start and as after a reset with every image (a driver that
+found none gave up and crashed the Skybox V6).  Then the Opticum X110TS update, a
 C3603 board of the same family: its chip word carries the product bits and
 its S3501 demodulator answers its chip ID on the I2C bus -- and is gone again
 when the T50 is loaded after it (same family) or dump.bin (M3801).  A
@@ -113,6 +115,25 @@ check(type(m3503).__name__ == "M3503" and m3503.car.active and r and r[2] == UC_
       f"the Globo HD-XS2: the M3503 family, its cache-as-RAM window writable (perms {r and r[2]})")
 check(region(sim, 0x08000000) is not None, "the M36xx RAM mirror above the RAM's size is mapped")
 
+
+def usb(at, value=None):
+    """Read or write a word of the USB host controller as the firmware does."""
+    if value is not None:
+        sim._mmio_write(sim.mu, 0x3A000 + at, 4, value, None)
+    return sim._mmio_read(sim.mu, 0x3A000 + at, 4, None)
+
+
+def usb_state():
+    """Its presence word, capability registers, command and status."""
+    return [usb(at) for at in (0x000, 0x100, 0x104, 0x110, 0x114)]
+
+
+USB_RESET = [0x01000010, 0x01000010, 0x13, 0, 0x1000]        # EHCI 1.00, registers from +0x10, three ports, halted
+check(usb_state() == USB_RESET, f"its USB host controller answers ({' '.join(f'{v:X}' for v in usb_state())})")
+usb(0x118, 0x3F)
+check(usb(0x110, 0x01) == 1 and not usb(0x114) & 0x1000, "... runs when its driver starts it")
+check(usb(0x110, 0x02) == 0 and usb(0x114) & 0x1000 and usb(0x118) == 0, "... and is done with a reset at once")
+
 sim.loadFile(IMAGES[3])
 m3602 = sim.chip
 chip_word = int.from_bytes(sim.peek(0xB8000000, 4), "little")
@@ -127,6 +148,7 @@ left = [type(d).__name__ for d in devices(m3503) if id(d) in owners(sim)]
 check(not left, f"no handler of the M3503's devices is left ({left or 'none'})")
 check(sim.peek(0xB80280A3, 4) == bytes(4),
       f"the M3503's internal demodulator's chip ID is gone with it ({sim.peek(0xB80280A3, 4).hex()})")
+check(usb_state() == [0] * 5, "and its USB host controller")
 
 
 def chip_word():
@@ -195,10 +217,13 @@ check(type(m3503_256).__name__ == "M3503" and chip_word() == 0x35030001
       and any(type(d).__name__ == "GpioI2cBus" for d in sim.gpio_devices)
       and any(m.name == "SCB3" for m in sim.i2c_masters),
       "the Amiko HD8260+ (256 MB M3503): chip word 0x35030001 (rev B), 256 MB DDR, SCB3 registered, AVL6762 at 0x14 + GPIO 7/8 I2C")
+usb(0x110, 0x01)
+usb(0x118, 0x3F)
 sim.loadFile(IMAGES[2])
 check(sim.chip is m3503_256 and chip_word() == 0x35030000 and sim.ram_size == 0x08000000 and 0x14 not in sim.i2c_devices
       and not sim.gpio_devices and region(sim, 0x08000000) is not None,
       "the Globo HD-XS2 after it (same family, 128 MB): chip word 0x35030000 (rev A), RAM back to 128 MB with M36xx mirror, GPIO I2C cleared")
+check(usb_state() == USB_RESET and usb(0x118) == 0, "... and the USB host controller that ran is as after a reset")
 sim.loadFile(IMAGES[10])
 check(type(sim.chip).__name__ == "M3602" and sim.ram_size == 0x08000000 and demod_id() == bytes([0x01, 0x35, 0xC0, 0x00])
       and any(type(d).__name__ == "LemontreeDecoder" for d in sim.gpio_devices),
