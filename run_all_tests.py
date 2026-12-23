@@ -246,12 +246,16 @@ DUMPS = [("dump_maciej.bin", "dump_maciej.bin"), ("dump.bin", "dump.bin"),
          ("openbox_x3", "Openbox X3 / Q3"),
          ("OPENBOX S9", "Openbox S9 HD PVR"),
          ("openbox_s9", "Openbox S9 HD PVR"),
+         ("AMIKO MINI 4K S2X", "Amiko Mini 4K UHD S2X"),
+         ("mini_4k_s2x", "Amiko Mini 4K UHD S2X"),
          ("AMIKO MINI 4K", "Amiko Mini 4K UHD Combo"),
-         ("amiko_mini_4k", "Amiko Mini 4K UHD Combo"),
+         ("mini_4k", "Amiko Mini 4K UHD Combo"),
          ("XC406p", "Opticum HD XC406p"),
          ("xc406p", "Opticum HD XC406p"),
          ("500HD", "AB CryptoBox 500HD"),
          ("cryptobox_500hd", "AB CryptoBox 500HD"),
+         ("GTMEDIA V8 UHD", "GTMedia V8 UHD"),
+         ("v8_uhd", "GTMedia V8 UHD"),
          ("600HD", "AB CryptoBox 600HD Mini"),
          ("cryptobox_600hd", "AB CryptoBox 600HD Mini"),
          ("652HD", "AB CryptoBox 652HD Combo"),
@@ -451,7 +455,7 @@ def discover_test_files(include_slow=False):
         "run_dump_stc3220_app_starts.py",
         "run_dump_mira_wifi_app_starts.py",
         "run_dump_hd8100_series_app_starts.py",
-        "run_dump_hd9265_arm_layout.py",
+        "run_dump_hd9265_1015_emu_app_starts.py",
         "run_dump_gm_unibox_xwindow_app_starts.py",
         "run_dump_micro_hd_se_app_starts.py",
         "run_dump_piccollino_s2_t2c_app_starts.py",
@@ -494,10 +498,9 @@ def discover_test_files(include_slow=False):
         # timer ticks (about 20 s each)
         "run_dump_to_main_app.py", "run_dump_Prima_to_main_app.py",
     ]
-    for pat in ("run_dump_*_app_starts.py", "run_dump_*_arm_layout.py"):
-        for p in sorted(TESTS_DIR.glob(pat)):
-            if p.name not in regressions:
-                regressions.append(p.name)
+    for p in sorted(TESTS_DIR.glob("run_dump_*_app_starts.py")):
+        if p.name not in regressions:
+            regressions.append(p.name)
     regressions += list(CONSOLE_TESTS)
     if include_slow:
         regressions += list(SLOW_TESTS)       # minutes each

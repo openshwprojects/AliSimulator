@@ -391,6 +391,22 @@ class Core {
   // go to a log, handed to the host in order before any other call into it and
   // when a run returns (host_sync), so the decoders see the same sequence.
   enum { GPIO_LOG_MAX = 4096 };
+  // Where the bank a DF_GPIO_* register belongs to has its DO, DIR and DI registers, and
+  // `id`, the DO register offset the host's decoders know the bank by: DI, DO, DIR in this
+  // order and the DO register itself -- or the S3922's seven banks from 0x8D000 (DIR +10,
+  // DO +14, DI +18), known by the older banks' registers (ali/gpio_s3922.py DO_OFFSETS).
+  struct GpioRegs { uint32_t do_off, dir_off, di_off, id; };
+  static GpioRegs gpio_regs(uint32_t off, uint8_t flags) {
+    if (off >= 0x8D000 && off < 0x8D320) {
+      static const uint32_t ids[7] = {0x054, 0x0D4, 0x0F4, 0x354, 0x454, 0x0E8, 0x7F4};
+      uint32_t base = off & ~0x1Fu, group = (base >> 8) & 3;
+      uint32_t bank = group == 0 ? ((base >> 5) & 3) : group == 2 ? 4 + ((base >> 5) & 1) : 6;
+      return {base + 0x14, base + 0x10, base + 0x18, ids[bank]};
+    }
+    uint32_t reg = off & ~3u;
+    uint32_t do_off = (flags & DF_GPIO_DO) ? reg : (flags & DF_GPIO_DIR) ? reg - 4u : reg + 4u;
+    return {do_off, do_off + 4u, do_off - 4u, do_off};
+  }
   uint32_t gpio_log_[2 * GPIO_LOG_MAX];
   uint32_t gpio_n_ = 0;
   GpioCb gpio_cb_ = nullptr;

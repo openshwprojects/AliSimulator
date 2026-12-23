@@ -400,8 +400,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
     def _calibrate_hflags(self):
         pass
 
-    def _setup_kuseg_tlb(self):
-        return True
+    def _setup_kuseg_tlb(self, window=None):
+        return True                     # (the core's kuseg is 1:1)
 
     def _attach_device_window(self):
         """The core's own device window at the platform's physical address; the
@@ -530,6 +530,15 @@ class CppAliMipsSimulator(AliMipsSimulator):
                     self._GPIO_DI_TO_DO.get(di_base) == di_base + 4 and \
                     self._GPIO_DI_TO_DIR.get(di_base) == di_base + 8 and off not in rd_obs:
                 want[off] = DF_GPIO_DI
+        # the S3922's banks (ali/gpio_s3922.py: Core::gpio_regs knows their layout)
+        gpio = getattr(self.chip, 'gpio', None)
+        if gpio is not None:
+            for off, handlers in self._mmio_wr.items():
+                if handlers == [gpio._write] and not (want[off] & DF_READ) and off not in wr_obs:
+                    want[off] = DF_GPIO_DO if off & 0x1C == gpio.DO else DF_GPIO_DIR
+            for off, handlers in self._mmio_rd.items():
+                if handlers == [gpio._read] and not (want[off] & DF_WRITE) and off not in rd_obs:
+                    want[off] = DF_GPIO_DI
         ic_read = self._hook_ic_status_read
         for off, handlers in self._mmio_rd.items():
             if handlers == [ic_read] and off not in rd_obs:
@@ -553,7 +562,6 @@ class CppAliMipsSimulator(AliMipsSimulator):
         rflags = {}
         rules = []
         seen_selfcomp = False
-        seen_mac_rst = False
         seen_ready = []
         seen_demod_lock = []
         seen_idemod = []
@@ -573,8 +581,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
                 seen_selfcomp = True
             elif fn == mac_rst:
                 rflags[off] = rflags.get(off, 0) | DR_READ
-                seen_mac_rst = True
-            elif fn == mac_mdio:
+                rules.append((off, 0x08, 0xF7, 0x00, 0, 0))
+            elif fn == mac_mdio and off >> 12 == 0x2C:      # (the C++ rule knows that MAC only)
                 rflags[off] = rflags.get(off, 0) | DR_READ
                 rules.append((off, 0, 0xFF, 0, 0, RULE_EXACT_OFF | RULE_MAC_MDIO))
             elif fn == ve_read:
@@ -648,8 +656,6 @@ class CppAliMipsSimulator(AliMipsSimulator):
         if seen_selfcomp:
             for reg, (start, done, clear) in self._SELF_COMPLETING.items():
                 rules.append((reg, start or 0, (~clear) & 0xFF, done & 0xFF, 0, 0))
-        if seen_mac_rst:
-            rules.append((0x2C000, 0x08, 0xF7, 0x00, 0, 0))
         for rb in seen_ready:
             for b_off, mask in rb.bits.items():
                 rules.append((b_off, 0, 0xFF, mask & 0xFF, 0, 0))

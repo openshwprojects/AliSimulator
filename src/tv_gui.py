@@ -3,7 +3,7 @@ Interactive "TV": boots any firmware dump in the simulator, shows what its OSD
 draws (live, through the GE model and the GMA display layer) and lets you
 drive the menus with a virtual IR remote control.
 
-    python tv_gui.py [dump_maciej.bin] [--scale 0.75] [--family Auto|M3801|M3602|M3503|C3505|M3821|M3329] [--json sidecar.json] [--signal]
+    python tv_gui.py [dump_maciej.bin] [--scale 0.75] [--family Auto|M3801|M3602|M3503|C3505|S3922|M3821|M3329] [--json sidecar.json] [--signal]
 
 Top toolbar:
   * Dump selector: pick any of the 100 firmware dumps in dumps/ from the
@@ -11,7 +11,7 @@ Top toolbar:
     "Browse..." to open any .bin / .abs file from disk.
   * Family: Auto (detects the chip family from the image's boot vector and
     chunk layout via chips.detect) or force a specific family (M3801, M3602,
-    M3503, C3505, M3821, M3329).
+    M3503, C3505, S3922, M3821, M3329).
   * Sidecar: Auto (uses <dump>.json next to the image when present), None
     (pure autodetect without sidecar overrides), any board preset from the
     catalog, or "JSON..." to browse for a custom .json sidecar file.

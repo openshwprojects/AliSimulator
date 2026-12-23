@@ -234,7 +234,10 @@ def coding_for(dump):
 
 def frame_from_ir16(ir16, coding="nec"):
     """(address, command, address_hi) of the NEC frame for a key-table code
-    under `coding` (address_hi None = standard NEC, the second byte is ~address)."""
+    under `coding` (address_hi None = standard NEC, the second byte is ~address).
+    A 24-bit code (_scan_wide_key_table) has both address bytes and needs no coding."""
+    if ir16 > 0xFFFF:
+        return _rev8(ir16 >> 16), (~_rev8(ir16)) & 0xFF, _rev8(ir16 >> 8)
     hi, lo = ir16 >> 8, ir16 & 0xFF
     if coding == "ext00":
         return _rev8(hi), (~_rev8(lo)) & 0xFF, _rev8(hi)
@@ -318,6 +321,35 @@ def _scan_key_table(ram, min_entries, old_layout=False):
     return best
 
 
+def _scan_wide_key_table(ram, min_entries):
+    """The key table of the GTMedia V8 UHD (an S3922, SDK 4.0la), whose
+    scan_code_to_msg_code (0x80175760) packs the key's type in bits 0..2, its
+    state in bit 3, the repeat count in bits 4..7 and a 24-bit code above
+    them: the received code's high half << 8 | its low byte, both address
+    bytes and rev8(~command).  The table at 0x808EBFB8 holds five remotes one
+    after the other (0x01FC, 0xC03F, 0x205D, 0x60DF, 0x807F); returns the
+    first with min_entries keys, {vkey: 24-bit code}."""
+    import numpy as np
+    hdr = np.uint32(PAN_KEY_TYPE_REMOTE | (PAN_KEY_PRESSED << 3))
+    ram = ram[:min(len(ram), 0x4000000)]
+    n = (len(ram) - 8) // 8 * 8
+    for phase in (0, 4) if n > 0 else ():
+        w = ram[phase:phase + n].view('<u4')
+        k, v = w[0::2], w[1::2]
+        ok = ((k & np.uint32(0xFF)) == hdr) & (v < 0x100) & (k >> 16 != 0)
+        same = ok[1:] & ok[:-1] & (k[1:] >> 16 == k[:-1] >> 16)
+        d = np.diff(np.concatenate(([0], same.astype(np.int8), [0])))
+        for st, en in zip(np.flatnonzero(d == 1), np.flatnonzero(d == -1)):
+            if en - st + 1 < min_entries:
+                continue
+            table = {}
+            for i in range(st, en + 1):
+                table.setdefault(int(v[i]), int(k[i]) >> 8)
+            if len(table) >= min_entries and len(set(table.values())) >= min_entries:
+                return table
+    return {}
+
+
 def find_key_table(ram, min_entries=12):
     """Find the UI's remote key table (struct ir_key_map_t {IR_KEY_INFO
     key_info; UINT32 ui_vkey;}) in a RAM image (numpy uint8 array): runs of
@@ -328,12 +360,13 @@ def find_key_table(ram, min_entries=12):
     interleave a few entries of a second remote address inside the main
     table, so each contiguous run of valid entries is also filtered by its
     dominant address byte.  Falls back to older M3327/M3329 Libcore's 0x0101
-    key_info layout when no modern 0x0011 table is present.  Returns
+    key_info layout when no modern 0x0011 table is present, and to the
+    24-bit codes of _scan_wide_key_table when neither is.  Returns
     {vkey: ir16} of the longest run (first entry per vkey), or {} if none is
     found."""
     best = _scan_key_table(ram, min_entries, old_layout=False)
     if not best:
-        best = _scan_key_table(ram, min_entries, old_layout=True)
+        best = _scan_key_table(ram, min_entries, old_layout=True) or _scan_wide_key_table(ram, min_entries)
     if best:
         # Ferguson firmwares (Ariva 104/204/154/254, T750i, T760i) fill unused
         # key-table slots with a dummy 0x40FF or 0x80FF placeholder at the old

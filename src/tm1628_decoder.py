@@ -58,7 +58,7 @@ class TM1628Decoder(PanelDecoder):
 
     def __init__(self, clk_gpio=31, dio_gpio=9, stb_gpio=11, digit_addrs=(0, 2, 4, 6),
                  seg_map=PanelDecoder.STANDARD_SEG_MAP, vfd_14seg=False,
-                 log_handler=None, on_frame=None):
+                 log_handler=None, on_frame=None, glyphs=None):
         super().__init__(log_handler)
         self.clk_offset, self.clk_bit = self._gpio_to_offset_bit(clk_gpio)
         self.dio_offset, self.dio_bit = self._gpio_to_offset_bit(dio_gpio)
@@ -66,6 +66,7 @@ class TM1628Decoder(PanelDecoder):
         self.digit_addrs = tuple(digit_addrs)
         self.seg_map = tuple(seg_map)
         self.vfd_14seg = bool(vfd_14seg)
+        self.glyphs = dict(glyphs or {})    # 16-segment digits: {digit word: its 7-segment look} where seg_map misses it
         self.on_frame = on_frame            # on_frame(list of bytes) for every completed frame
 
         # Bus state
@@ -313,14 +314,13 @@ class TM1628Decoder(PanelDecoder):
         if self.vfd_14seg:
             return self.vfd_to_7seg_digits(self.get_display_text())
         if max(self.seg_map, default=0) >= 8:
-            return [
-                self._segments(
-                    self.ram[a]
-                    | ((self.ram[a + 1] if a + 1 < self.RAM_SIZE else 0) << 8)
-                    | ((self.ram[a + 2] if a + 2 < self.RAM_SIZE else 0) << 16)
-                ) if a < self.RAM_SIZE else 0
+            words = [
+                self.ram[a]
+                | ((self.ram[a + 1] if a + 1 < self.RAM_SIZE else 0) << 8)
+                | ((self.ram[a + 2] if a + 2 < self.RAM_SIZE else 0) << 16) if a < self.RAM_SIZE else 0
                 for a in self.digit_addrs
             ]
+            return [self.glyphs[w & 0xFFFF] if w & 0xFFFF in self.glyphs else self._segments(w) for w in words]
         return [self._segments(self.ram[a]) if a < self.RAM_SIZE else 0 for a in self.digit_addrs]
 
     def get_display_text(self):

@@ -206,6 +206,16 @@ PANELS = [
     # display is fitted (the generic M3529F bootloader probes 107/110), while maincode's
     # panel_ch455_task enables CH455 (0x48 = 0x01) and scans the meter's keypad on GPIO 107 / 108
     ("AMIKO_XFinder_III", dict(chip="tm1650", scl=107, sda=108, labels={})),
+    # Amiko HD9265+ and Mini 4K (S3922, chips/s3922.py): a CH455 (PAN_CH455_0) on SCL = GPIO 180,
+    # SDA = GPIO 181 (" ON " -> " on ")
+    ("HD9265+", dict(chip="tm1650", scl=180, sda=181, labels={})),
+    ("AMIKO_Mini_4K", dict(chip="tm1650", scl=180, sda=181, labels={})),
+    # GTMedia V8 UHD (S3922): a TM1628-class chip on CLK = GPIO 181, DIO = GPIO 180, STB = GPIO 186 with
+    # 16-segment digits, a RAM word each from RAM 2: bits 0, 1 = a, 2 = b, 3 = c, 4, 5 = d, 6 = e, 7 = f,
+    # 11, 12 = g, 9 and 14 the middle upright (its font table at 0x80F10528: '0' = 0x00FF, '1' = 0x180C,
+    # '2' = 0x1877); "boot" -> " on " -> "Strt", whose 'S' and 't' the seven segments miss
+    ("GTMedia_V8UHD", dict(chip="tm1628", clk=181, dio=180, stb=186, digit_addrs=(2, 4, 6, 8),
+                           seg_map=(0, 2, 3, 4, 6, 7, 11, 15), glyphs={0x48A1: 0x6D, 0x5A10: 0x78}, labels={})),
     # Amiko T58 (4 MB SPI, single-CPU M3821) and Amiko Eco TC-200 (8 MB SPI, dual-CPU M3821A): CH455
     # (PAN_CH455_0) on GPIO bank 4, SCL = GPIO 128, SDA = GPIO 129 (" ON " -> " on ")
     ("AMIKO_T58", dict(chip="tm1650", scl=128, sda=129, labels={})),
@@ -397,7 +407,7 @@ def make_panel(dump, log_handler=None):
         dec = TM1628Decoder(clk_gpio=spec["clk"], dio_gpio=spec["dio"], stb_gpio=spec["stb"],
                             digit_addrs=spec.get("digit_addrs", (0, 2, 4, 6)),
                             seg_map=spec.get("seg_map", TM1628Decoder.STANDARD_SEG_MAP),
-                            vfd_14seg=spec.get("vfd_14seg", False),
+                            vfd_14seg=spec.get("vfd_14seg", False), glyphs=spec.get("glyphs"),
                             log_handler=log_handler)
         keys = [(labels.get((ks, k), f"{ks}-{k}"), TM1628Decoder.key_code(ks, k))
                 for ks in range(1, 11) for k in (1, 2)]

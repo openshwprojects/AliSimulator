@@ -584,3 +584,63 @@ class VideoOutputM36F(_Device):
             self.sim._mmio_words[widx] = (word & ~0x1FF) | (st & 0x1FF)
         self._update_line()
 
+class VideoOutputS3922(_Device):
+    """The S3922's video output interrupts (chips/s3922.py; from the Amiko
+    HD9265+'s handler of OS interrupt 0x4C, 0x80730F70): each of the display
+    engine's two heads (0xB8006200, 0xB8006300) has the enables in bits 0..8 of
+    +88 and the status in bits 0..8 of +8C (write 1 to clear), the bits those
+    of VideoOutputM36F's; one interrupt-controller line for both."""
+    HEADS = (0x6200, 0x6300)
+    ENABLE, STATUS = 0x88, 0x8C
+    MASK = 0x1FF
+
+    def __init__(self, sim, line):
+        self.line = line
+        self.field = 0
+        self.fields = 0
+        self._next = None
+        super().__init__(sim)
+        sim.slice_services.append(self.service)
+
+    def wire(self, core):
+        for head in self.HEADS:
+            core._mmio_on('w', self._write_status, head + self.STATUS, head + self.STATUS + 3)
+            core._mmio_on('w', self._write_enable, head + self.ENABLE, head + self.ENABLE + 3)
+
+    def _update_line(self, offset=None, word=0):
+        """The line from both heads' words; `word` is what a store being made leaves at `offset`."""
+        words = self.sim._mmio_words
+        read = lambda o: word if o == offset else int(words[o >> 2])  # noqa: E731
+        self._set_line(self.line, any(read(h + self.STATUS) & read(h + self.ENABLE) & self.MASK for h in self.HEADS))
+
+    def _write_status(self, uc, access, address, size, value, user_data):
+        base, _word, shift, mask = _merge(uc, address, size, value)
+        offset = base & 0xFFFFFF
+        landed = int(self.sim._mmio_words[offset >> 2]) & ~((value << shift) & mask)
+        self._update_line(offset, landed)
+        return (landed & mask) >> shift
+
+    def _write_enable(self, uc, access, address, size, value, user_data):
+        base, landed, _shift, _mask = _merge(uc, address, size, value)
+        self._update_line(base & 0xFFFFFF, landed)
+        return None
+
+    def due(self):
+        """The emulation time of the next field (VideoOutput.due)."""
+        return self._next
+
+    def service(self):
+        """Between emulation slices: a field every FIELD_S of emulation time."""
+        now = self.sim._vtime()
+        if self._next is None:
+            self._next = now + FIELD_S
+        if now < self._next:
+            return
+        self._next = now + FIELD_S
+        self.fields += 1
+        self.field ^= 1
+        words = self.sim._mmio_words
+        for head in self.HEADS:
+            w = (head + self.STATUS) >> 2
+            words[w] = (int(words[w]) & ~0x34) | 0x04 | (0x20 if self.field else 0x10)
+        self._update_line()

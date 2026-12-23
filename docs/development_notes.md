@@ -26,7 +26,7 @@ M3503).
   `python src/gui_simulator.py [<dump>] [--family <name>] [--json <sidecar>] [--fast]`
   (the debugger, with the same target selectors and a Fast Mode toggle).
 * `src/chips/` -- the chip families, one module each (`m3602.py`, `m3801.py`,
-  `m3821.py`, `m3503.py`, `c3503.py`, `c3505.py`, `m3329.py`): what differs between ALi generations (the chip ID, how the CPU
+  `m3821.py`, `m3503.py`, `c3503.py`, `c3505.py`, `s3922.py`, `m3329.py`): what differs between ALi generations (the chip ID, how the CPU
   gets from reset to the flash's bootloader, extra memory, that generation's
   devices). `loadFile()` picks the family from the image's chunk headers (or takes an explicit override); the
   M3801 is the default and everything `simulator.py` models by itself. A
@@ -184,6 +184,33 @@ M3503).
   `run_dump_a54_app_starts.py`, `run_dump_a54_capture_screen.py`); the Ariva
   54 drives an FD650K on GPIO 24 / 23 (" On ", " on ", "Strt", "nenu"),
   while the Ariva 53 leaves its panel I2C attach pointer NULL; the Edision Picco S2 (`M3510D` / `C3503D`, `run_dump_picco_s2_app_starts.py`) runs the same single-CPU `0x3503D000` platform with a CH455 sensor display on GPIO 24 / 23.
+  The S3922 (`chips/s3922.py`, the Amiko HD9265+, Mini 4K UHD Combo and Mini 4K
+  UHD S2X updates and the GTMedia V8 UHD's: chips marked M3759A, M2662A, M2661A
+  and M3922) has an ARM core beside its MIPS 74Kf. The ARM's program at flash
+  0x800, byte for byte the same in all 13 images, reads the HEAD record at
+  0x250, copies the MIPS bootloader (flash 0x5C00) to the address there, writes
+  the MIPS core's reset vector, releases it and waits for interrupts for good;
+  `start()` does those steps itself, so no ARM code runs. That ARM program had
+  the images catalogued as ARM firmware, but the bootloader and the application
+  are MIPS32. The chip word is 0x3922 on every one of them, the M3759A ones
+  (whose strings say C3702) included. The CPU maps memory by the fixed scheme,
+  without a TLB; its 512 MB of DDR appear cached in kuseg at 0x40000000, where
+  the application has its heap (`sim.set_ram_window`; `set_ram_size` maps the
+  part above 256 MB). Moved against the C3505: the interrupt controller (status
+  0xB8081180, enables 0xB8081140, six words each; an OS interrupt is its line +
+  8), the Ethernet MAC (0xB802D000), the GPIO banks (0xB808D000 on, seven of
+  them with DIR / DO / DI at +10 / +14 / +18: `ali/gpio_s3922.py` passes the
+  levels on under the older banks' offsets, so the panel decoders need no new
+  names), the video outputs' interrupts (`video_m36.VideoOutputS3922`) and the
+  display engine's layer registers (`gma_capture._de2_layer`). The Amikos
+  compare the first three bytes of their box's serial number with the System ID
+  (0x802892C0 in the HD9265+ 1.0.10's main code); a firmware file holds no
+  serial, so they show "SW is not designed for this HW" and stay there, with
+  keys ignored (`run_dump_hd9265_capture_screen.py`,
+  `run_dump_mini_4k_combo_capture_screen.py`,
+  `run_dump_mini_4k_s2x_capture_screen.py`). No serial is made up for them. The
+  V8 UHD, without a user database, opens its Factory Test Page, which the remote
+  navigates (`run_dump_v8_uhd_capture_screen.py`).
   The Ferguson T750i's M3821 boots without the
   boot ROM's step: an XIP bootloader of the M3801's kind whose stack sits in
   locked D-cache lines at the top of the flash window's cached view until
@@ -623,7 +650,10 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   a **CH455** (`tm1650_decoder.py`: TM1650-compatible I2C addresses with bit 0
   as display-enable in mode byte 0x48), and the Opticum HD X4 220 drives a
   **Lemontree EuP MCU** at I2C 0x28 on SCL 62 / SDA 171 (`lemontree_decoder.py`:
-  8-byte CRC-16/XMODEM frames for 4-digit display and key polling).
+  8-byte CRC-16/XMODEM frames for 4-digit display and key polling). The S3922
+  Amikos have a CH455 on GPIO 180 / 181, the GTMedia V8 UHD a TM1628-class chip
+  on 181 / 180 / 186 with 16-segment digits, whose words the decoder reads as the
+  7-segment digit next to them (`glyphs` in `front_panel.py` for "5"/"S" and "t").
   The Strong Prima VIII has no LED driver -- its CH455 driver talks to a
   software I2C bus with no pins -- but two **buttons straight on GPIO 31
   (channel up) and 9 (channel down)**, pulled up, which its application polls

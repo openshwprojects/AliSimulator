@@ -648,12 +648,13 @@ uint64_t Core::dev_load(uint32_t off, uint32_t size) {
     return v;
   }
   if ((devflags_[off] & DF_GPIO_DI) && gpio_n_ == 0 && !gpio_di_busy_) {
-    uint32_t di_off = off & ~3u;
+    const GpioRegs regs = gpio_regs(off, DF_GPIO_DI);
+    uint32_t di_off = regs.di_off;
     if (di_off + 12u <= dev_size_) {
-      uint32_t do_off = di_off + 4u;
+      uint32_t do_off = regs.id;
       uint32_t do_val, dir_val;
-      memcpy(&do_val, dev_buf_ + do_off, 4);
-      memcpy(&dir_val, dev_buf_ + di_off + 8u, 4);
+      memcpy(&do_val, dev_buf_ + regs.do_off, 4);
+      memcpy(&dir_val, dev_buf_ + regs.dir_off, 4);
       uint32_t bank = (do_off & 0xFFFu) >> 2;
       uint32_t di_val = (do_val & dir_val) | (bank < GPIO_BANKS ? gpio_di_high_[bank] : 0u);
       if (gi2c_.on) {
@@ -832,10 +833,11 @@ void Core::dev_store(uint32_t off, uint32_t size, uint64_t value, bool plain_dev
     // (simulator._hook_gpio_write: the bank's levels -- an output pin at its DO
     // bit, an input pin high -- logged for the host)
     memcpy(dev_buf_ + off, &value, size);
-    uint32_t do_off = (off & ~3u) - ((f & DF_GPIO_DO) ? 0u : 4u);
+    const GpioRegs regs = gpio_regs(off, f);
+    uint32_t do_off = regs.id;
     uint32_t do_val, dir_val;
-    memcpy(&do_val, dev_buf_ + do_off, 4);
-    memcpy(&dir_val, dev_buf_ + do_off + 4, 4);
+    memcpy(&do_val, dev_buf_ + regs.do_off, 4);
+    memcpy(&dir_val, dev_buf_ + regs.dir_off, 4);
     uint32_t levels = (do_val & dir_val) | ~dir_val;
     uint32_t bank = do_off >> 2;
     bool log;

@@ -157,6 +157,7 @@ class AliMipsSimulator:
         self._upper_ram_mapped = bool(share_memory_with._upper_ram_mapped) if share_memory_with is not None else False
         self._upper_ram_pending = None
         self._mapped_ram_size = self.ram_size if self._upper_ram_mapped else min(self.ram_size, 0x0F000000)
+        self.ram_window = None              # a second view of the whole DDR in kuseg (set_ram_window)
         # The vendor platform (platforms.py): the memory map and the base devices;
         # loadFile() switches to the loaded image's (a second core: its first core's)
         self.platform = share_memory_with.platform if share_memory_with is not None else platforms.ALI
@@ -709,10 +710,11 @@ class AliMipsSimulator:
     # run() redoes it (as it did with ErrorEPC under the forced ERL).
     native_status = True
 
-    def _setup_kuseg_tlb(self):
+    def _setup_kuseg_tlb(self, window=None):
         """Install the wired TLB entry that maps kuseg 1:1 (a stub run once on
         a scratch page) and check it: a kuseg load with ERL clear reads RAM.
-        False if that cannot be done (the forced ERL stays)."""
+        False if that cannot be done (the forced ERL stays).  window: the
+        second entry instead, for the RAM window there (set_ram_window)."""
         import struct
         page = 0x0EFFF000                   # (physical; below the 0x0F000000 flash window)
         in_ram = self._mapped_ram_size > page
@@ -727,10 +729,13 @@ class AliMipsSimulator:
         def entry_lo(pa):
             return ((pa >> 12) << 6) | (2 << 3) | 0x7                        # PFN, uncached, D, V, G
 
-        install = (li(0x1FFFE000) + [mtc0(5)] + li(0) + [mtc0(10)] + li(entry_lo(0)) + [mtc0(2)] +
-                   li(entry_lo(0x10000000)) + [mtc0(3)] + li(0) + [mtc0(0)] + li(1) + [mtc0(6)] +
+        # entry 0: the lower 512 MB; entry 1, for a RAM window: the 512 MB around it (set_ram_window)
+        base = 0 if window is None else window & ~0x1FFFFFFF
+        index = 0 if window is None else 1
+        install = (li(0x1FFFE000) + [mtc0(5)] + li(base) + [mtc0(10)] + li(entry_lo(base)) + [mtc0(2)] +
+                   li(entry_lo(base + 0x10000000)) + [mtc0(3)] + li(index) + [mtc0(0)] + li(index + 1) + [mtc0(6)] +
                    [0x42000002, 0])                                          # tlbwi
-        check = [0x3C090000, 0x8D2A0000, 0]                                  # lui t1, 0; lw t2, 0(t1)
+        check = [0x3C090000 | (window or 0) >> 16, 0x8D2A0000, 0]            # lui t1, 0 / the window; lw t2, 0(t1)
         saved = [mu.reg_read(r) for r in (UC_MIPS_REG_T0, UC_MIPS_REG_T1, UC_MIPS_REG_T2, UC_MIPS_REG_PC)]
         saved_ram = bytes(self._ram_view[page:page + 64]) if in_ram else None
         ok = False
@@ -1695,9 +1700,16 @@ class AliMipsSimulator:
         for h in self._virgin_hooks.values():
             self.mu.hook_del(h)
         self._virgin_hooks.clear()
+        window = self.ram_window
+        self.set_ram_window(None)
+        self._map_high_ram(False)
         self.ram_size = size
         self._mapped_ram_size = min(size, 0x0F000000)
-        self.ram_buffer = ctypes.create_string_buffer(size)
+        if size > 0x10000000:
+            import mmap                 # (its pages take memory only once they are used)
+            self.ram_buffer = (ctypes.c_char * size).from_buffer(mmap.mmap(-1, size))
+        else:
+            self.ram_buffer = ctypes.create_string_buffer(size)
         ram_ptr = ctypes.addressof(self.ram_buffer)
         new_low = min(size, 0x0F000000)
         for base in (0x80000000, 0xA0000000, 0x00000000):
@@ -1707,6 +1719,46 @@ class AliMipsSimulator:
         self._ram_halfwords = self._ram_view.cast('H') if sys.byteorder == 'little' else None
         self._ram_words_len = (self._mapped_ram_size >> 2) if self._ram_words is not None else 0
         self._on_ram_size_changed()
+        self._map_high_ram(True)
+        self.set_ram_window(window)
+        self._flush_tb()
+
+    def _map_high_ram(self, on):
+        """The DDR above 256 MB of a board that has more: physical 0x10000000 up
+        to the device window (the rest is behind the devices, set_ram_window),
+        where a smaller board shows its flash's linear tail."""
+        import ctypes
+        size = min(self.ram_size, self.platform.dev_phys) - 0x10000000
+        if size <= 0:
+            return
+        tail = self.rom_size - 0x400000
+        for seg in (0x00000000, 0x80000000, 0xA0000000):
+            if on:
+                if tail > 0:
+                    self.mu.mem_unmap(seg + 0x10000000, tail)
+                self.mu.mem_map_ptr(seg + 0x10000000, size, UC_PROT_ALL, ctypes.addressof(self.ram_buffer) + 0x10000000)
+            else:
+                self.mu.mem_unmap(seg + 0x10000000, size)
+        if not on:
+            self._map_flash_linear_tail()
+
+    def set_ram_window(self, base):
+        """Show the whole DDR a second time from `base` in kuseg on (None: not
+        any more), between runs.  A CPU with the fixed memory mapping (no TLB)
+        reaches another range of the bus through kuseg than through KSEG0: the
+        S3922's MIPS core has all its 512 MB of DDR, cached, at 0x40000000 --
+        also what the flash window and the devices hide in KSEG0 and KSEG1 --
+        and its main code keeps the heap there (chips/s3922.py)."""
+        import ctypes
+        if base == self.ram_window:
+            return
+        if self.ram_window is not None:
+            self.mu.mem_unmap(self.ram_window, self.ram_size)
+        self.ram_window = base
+        if base is not None:
+            self.mu.mem_map_ptr(base, self.ram_size, UC_PROT_ALL, ctypes.addressof(self.ram_buffer))
+            if not self.force_erl and not self._setup_kuseg_tlb(base):
+                self.log(f"Warning: the RAM window at 0x{base:08X} is not reachable for the CPU")
         self._flush_tb()
 
     def loadFileTruncated(self, filename, max_bytes):
@@ -2336,8 +2388,8 @@ class AliMipsSimulator:
         return int.from_bytes(uc.mem_read(address, size), 'little')
 
     def _hook_mac_reset_read(self, uc, access, address, size, value, user_data):
-        """ETHERNET_MAC_0 +0 (0xB802C000): the software-reset bit 3 reads back
-        clear -- the reset completes at once (nothing else of the MAC is
+        """ETHERNET_MAC_0 +0 (0xB802C000; the S3922's is at 0xB802D000,
+        chips/s3922.py): the software-reset bit 3 reads back clear -- the reset completes at once (nothing else of the MAC is
         modelled).  Without it the T650i's network driver spun on the bit
         forever and its task starved the UI."""
         self._device_access(uc)
@@ -2356,11 +2408,12 @@ class AliMipsSimulator:
         driver's timeout path used, so the firmware ends up in the same state,
         without waiting a second for every PHY register it probes."""
         self._device_access(uc)
-        v = self._mmio_word(0x2C07C)
+        mdio = address & 0xFFFFFC
+        v = self._mmio_word(mdio)
         if v & 0x80000000:
-            self._mmio_write_word(0x2C07C, v & 0x7FFFFFFF)
+            self._mmio_write_word(mdio, v & 0x7FFFFFFF)
             if v & 0x08000000:                       # a read: the data a bus without a PHY gives
-                self._mmio_view[0x2C082:0x2C084] = b'\xFF\xFF'
+                self._mmio_view[mdio + 6:mdio + 8] = b'\xFF\xFF'
 
     # Graphics engine (GE_M36F, registers at 0xB800A000).  A command written to
     # +4 is executed at once by the ge_m36f model (it draws into RAM, see
@@ -5446,7 +5499,7 @@ class AliMipsSimulator:
         step = self.busy_pending
         if self._irc_frames or any(
             (o.pending is not None if type(o).__name__ == 'SeeStart'
-             else type(o).__name__ not in ('VideoOutput', 'VideoOutputM36F'))
+             else type(o).__name__ not in ('VideoOutput', 'VideoOutputM36F', 'VideoOutputS3922'))
             for s in self.slice_services if (o := getattr(s, '__self__', None)) is not None
         ):
             step = min(step, self.batch_timeout_us / 1e6)

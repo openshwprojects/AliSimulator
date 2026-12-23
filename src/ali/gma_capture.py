@@ -71,6 +71,16 @@ a head in RAM whose second word is the bitmap address, and at +EC (0x6AEC) the
 256-entry ARGB8888 CLUT palette address for CLUT2/4/8/ACLUT88 layers.
 de_registers() and de_layers() read that the way the hardware does, at the
 moment of the capture.
+
+The S3922's display engine (chips/s3922.py) has the same lists and layer bases
+but another register layout, read here from its driver (the Amiko HD9265+'s
+register setter at 0x807DF1E4 and its callers): +4 holds the pixel format in
+bits 12..15 (for formats 0 and 1 a variant in bits 4..5; DE2_FORMATS: the two
+the firmwares seen use), +20 the pitch in pixels, +2C the bitmap's width << 16 |
+height, +90 and +94 the window on the output, first << 16 | last column and
+line, +98 the layer's alpha in its low byte, and +A0 the address of a block in
+RAM whose word +10 is the bitmap address.  The output's size is in 0xB8006204
+(height << 16 | width): a 1280 x 720 OSD fills a 1920 x 1080 window.
 """
 import ctypes
 import struct
@@ -469,6 +479,11 @@ DE_FORMATS = {
 }
 
 
+# the S3922's layers: (+4 bits 12..15, for formats 0 and 1 also bits 4..5) -> the GE's HW format codes
+DE2_FORMATS = {(1, 1): 0x05, (3, 0): 0x01}
+DE2_OUTPUT_SIZE = 0x6204            # its output frame, height << 16 | width
+
+
 def de_registers(ram, dev):
     """{register offset: value} the display engine's enabled register lists
     set (a later list's value for a register wins)."""
@@ -501,6 +516,8 @@ def de_layers(ram, dev):
     for base in DE_LAYERS:
         head = regs.get(base + 0xE0)
         if not head:
+            if regs.get(base + 0xA0) and regs.get(base + 0x2C) and base + 0x94 in regs:
+                layers.append(_de2_layer(ram, dev, regs, base))
             continue
         fmt = DE_FORMATS.get(regs.get(base, 0) & 0x1F)
         palette = (regs.get(base + 0xEC) or regs.get(0x6AEC) or 0) & phys
@@ -520,6 +537,32 @@ def de_layers(ram, dev):
     return layers
 
 
+def _de2_layer(ram, dev, regs, base):
+    """A layer of the S3922's display engine, as de_layers() describes them:
+    x and y on the output frame, whose size and the window's are there too."""
+    control, size = regs.get(base + 4, 0), regs[base + 0x2C]
+    cols, rows = regs.get(base + 0x90, 0), regs[base + 0x94]
+    fmt = control >> 12 & 0xF
+    hw = DE2_FORMATS.get((fmt, control >> 4 & 3 if fmt < 2 else 0))
+    out = struct.unpack_from('<I', dev, DE2_OUTPUT_SIZE)[0]
+    x0, y0 = cols >> 16 & 0x1FFF, rows >> 16 & 0x1FFF
+    return {
+        'base': base,
+        'enabled': hw is not None,
+        'format': hw,
+        'bitmap': _w(ram, regs[base + 0xA0], 0x10) & _phys(ram),
+        'palette': 0,
+        'width': size >> 16,
+        'height': size & 0xFFFF,
+        'pitch': regs.get(base + 0x20, 0) & 0xFFFF,
+        'x': x0,
+        'y': y0,
+        'window': ((cols & 0x1FFF) - x0 + 1, (rows & 0x1FFF) - y0 + 1),
+        'output': (out & 0xFFFF, out >> 16),
+        'alpha': regs.get(base + 0x98, 0xFF) & 0xFF,
+    }
+
+
 def render_de_layer(ram, layer):
     """rgba uint8 (h, w, 4) of a display-engine layer's bitmap."""
     fmt, width, height = layer['format'], layer['width'], layer['height']
@@ -533,7 +576,7 @@ def render_de_layer(ram, layer):
             return _clut_rgba(pal, raw)
         px = g._decode(raw, fmt, pfreg, pal)
         return np.clip(px[..., [1, 2, 3, 0]] + 0.5, 0, 255).astype(np.uint8)
-    return g.decode_rgba_u8(raw, fmt, pfreg)
+    return g.decode_rgba_u8(raw, fmt, pfreg, layer.get('alpha', 0xFF))
 
 
 DE_TIMING_REG = 0x600C              # b16-26 total lines of the output TV mode (625 PAL, 525 NTSC, 750 720p, 1125 1080i)
@@ -621,7 +664,7 @@ def _render_head_on_bg(ram, h, screen, background):
 
 def _render_de_on_bg(ram, layer, screen, background):
     fmt, width, height = layer['format'], layer['width'], layer['height']
-    if fmt not in ge_m36f._PACKED16_FMTS:
+    if fmt not in ge_m36f._PACKED16_FMTS or 'window' in layer:
         return None
     x0, y0 = layer['x'], layer['y']
     W, H = screen
@@ -752,7 +795,16 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
         rgba = render_de_layer(ram, layer)
         lx, ly = layer['x'], layer['y']
         rh, rw = rgba.shape[:2]
-        if lx + rw > W or ly + rh > H:
+        if 'window' in layer:            # (the S3922: the window on its output frame, to the canvas)
+            (ww, wh), (ow, oh) = layer['window'], layer['output']
+            rx, ry = W / (ow or W), H / (oh or H)
+            tw, th = round(ww * rx), round(wh * ry)
+            if tw <= 0 or th <= 0:
+                continue
+            if (tw, th) != (rw, rh):
+                rgba = _resample_to(rgba, th, tw)
+            lx, ly = round(lx * rx), round(ly * ry)
+        elif lx + rw > W or ly + rh > H:
             out_w, out_h = max(W, lx + rw), max(H, ly + rh)
             rx, ry = W / out_w, H / out_h
             rgba = _resample_to(rgba, max(1, round(rh * ry)), max(1, round(rw * rx)))

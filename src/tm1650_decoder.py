@@ -32,7 +32,9 @@ GPIO_DO_OFFSETS = (0x054, 0x0D4, 0x0F4, 0x354, 0x454)  # the DO (data-out) regis
                                                        # bank's DI register is DO - 4, its DIR register DO + 4
 GPIO_EXTRA_DO_OFFSETS = (0x0E8,)                       # older SDKs' third bank (the Cabletech URZ0083Q's, the
                                                        # Strong SRT 8115's firmware), which has no number here
-_ALL_GPIO_DO_OFFSETS = GPIO_DO_OFFSETS + GPIO_EXTRA_DO_OFFSETS
+GPIO_BANK_6 = (0x7F4,)                                # the S3922's seventh bank, GPIO 192..223: a number only
+                                                       # (ali/gpio_s3922.py reports its banks as these)
+ALL_GPIO_DO_OFFSETS = GPIO_DO_OFFSETS + GPIO_EXTRA_DO_OFFSETS + GPIO_BANK_6
 
 
 class PanelDecoder:
@@ -76,13 +78,13 @@ class PanelDecoder:
     @staticmethod
     def _gpio_to_offset_bit(gpio_num):
         """GPIO pin number -> (DO register offset, bit position)."""
-        bank = min(gpio_num // 32, len(_ALL_GPIO_DO_OFFSETS) - 1)
-        return _ALL_GPIO_DO_OFFSETS[bank], gpio_num - 32 * bank
+        bank = min(gpio_num // 32, len(ALL_GPIO_DO_OFFSETS) - 1)
+        return ALL_GPIO_DO_OFFSETS[bank], gpio_num - 32 * bank
 
     @staticmethod
     def gpio_number(offset, bit):
         """(DO register offset, bit position) -> GPIO pin number, -1 for another register."""
-        return _ALL_GPIO_DO_OFFSETS.index(offset) * 32 + bit if offset in _ALL_GPIO_DO_OFFSETS else -1
+        return ALL_GPIO_DO_OFFSETS.index(offset) * 32 + bit if offset in ALL_GPIO_DO_OFFSETS else -1
 
     def log(self, msg):
         if not self.dump_enabled and not msg.startswith(self.TAG):

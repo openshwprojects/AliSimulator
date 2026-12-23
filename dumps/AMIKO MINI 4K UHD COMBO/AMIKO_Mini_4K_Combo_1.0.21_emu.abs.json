@@ -4,14 +4,18 @@
     "brand": "Amiko",
     "model": "Mini 4K UHD Combo",
     "type": "4K UHD DVB-S2X + DVB-T2/C H.265/HEVC combo receiver with Conax CA card reader and USB Wi-Fi",
-    "board": "7C000A00 (bootloader version \"M2662A 1.0.1\", 8 MB SPI flash, ALi M2662A / C3922 ARMv7-A platform)",
-    "soc": "ALi M2662A / C3922 (ARMv7-A CPU, DECV_HEVC_0, NIM_C3501h_0)",
-    "family": "M3801 (chips/m3801.py, NCRC chunk container only; CPU is ARMv7-A rather than MIPS32)",
+    "board": "7C000A00 (bootloader version \"M2662A 1.0.1\", 8 MB SPI flash, 512 MB DDR, S3922 platform)",
+    "soc": "ALi M2662A / S3922 with 512 MB DDR (MIPS 74Kf main CPU, an ARM core for the first boot step; chip ID 0x3922; get_clock_3922, DECV_HEVC_0/1, NIM_C3501h_0/1 + NIM_COFDM_0)",
+    "family": "S3922 (chips/s3922.py)",
     "demod": "internal DVB-S2X (NIM_C3501h_0) + DVB-T2/C combo",
     "tuner": "Airoha AV20xx",
     "flash": "8 MB SPI",
-    "panel": null,
-    "irCoding": "nec"
+    "panel": {
+      "chip": "CH455 (TM1650-compatible)",
+      "scl": 180,
+      "sda": 181
+    },
+    "irCoding": "necfirst"
   },
   "image": {
     "kind": "update",
@@ -30,14 +34,17 @@
     "note": "Unpacked from AMIKO_Mini_4K_Combo_1.0.21_emu.zip in the Amiko/Amiko Mini 4K UHD Combo folder."
   },
   "simulator": {
-    "boots": false,
-    "application": false,
-    "display": false,
-    "panelText": [],
-    "note": "Does not boot on the MIPS32 simulator (run_dump_amiko_mini_4k_arm_layout.py): the 8 MB image uses ALi's standard NCRC chunk container (magic 0x23010010 at 0x000000, HEAD descriptor at 0x250, LZMA-compressed maincode(AV) at 0x078000 decompressing to 15.84 MB), but the ALi M2662A / C3922 is an ARMv7-A 4K combo SoC with an ARM exception vector table at 0x800 and CP15 SCTLR access at 0x820."
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on "
+    ],
+    "note": "Boots as a 512 MB S3922 board (chips/s3922.py, run_dump_mini_4k_uhd_combo_app_starts.py, run_dump_mini_4k_combo_capture_screen.py): the simulator does the ARM core's part of the start (it copies the MIPS bootloader at 0x5C00 to 0x81000200, as the HEAD record at 0x250 says, and releases the MIPS core), the bootloader unpacks maincode(AV) (\"7C000A001021\", 15.84 MB) to 0x80000200, and the application drives the CH455 front panel on GPIO 180 / 181 (\" ON \" -> \" on \") and draws through the graphics engine.  What it draws is its hardware check's message, \"SW is not designed for this HW, please change back to offical SW!\": the application compares the first three bytes of the box's own serial number with the System ID (7C000A00), and a firmware file holds no box's serial, so it stays there and takes no remote key."
   },
   "desc": [
-    "Amiko Mini 4K UHD Combo firmware v1.0.21 EMU (2020-09-08) for the 4K Ultra HD H.265/HEVC combo receiver based on the ALi M2662A / C3922 ARMv7-A platform with 8 MB SPI flash.",
-    "Demonstrates ALi's 4K SoC architecture, packaging ARMv7-A binaries inside the standard ALi NCRC chunk layout alongside LZMA-compressed TDS maincode."
+    "Amiko Mini 4K UHD Combo firmware v1.0.21 EMU (2020-09-08) for the 4K Ultra HD H.265/HEVC combo receiver based on the ALi M2662A / S3922 platform with 8 MB SPI flash.",
+    "The flash starts with a small ARM boot program (0x800) that loads the MIPS bootloader and stops; everything after it, the application included, is MIPS32 code. Uses a \"maincode(AV)\" chunk, a CH455 (TM1650-compatible) 4-digit LED panel on GPIO 180 / 181, and the Amiko 0x60xx remote control table (\"necfirst\" coding)."
   ]
 }
