@@ -10,14 +10,16 @@ Echosonic ESR-250's "3510-" one (an M3510A) --, the M36xx update images
 (HDCPKey "Demo s3602", a maincode named after the M3602 / M3606 demo
 projects, or a main-code chunk whose version names the M3601S / M3606) M3602,
 and everything else -- the M3801 dumps among them -- falls back to the M3801.
-Also checks chunk_chain() on one image's known layout.
+Also checks chunk_chain() on one image's known layout, and that maincode() and
+uses_256m_ddr(), which keep their results per image, do not take one build of a
+box for another that differs in its compressed maincode only.
 """
 import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
 import chips
-from chips.base import chunk_chain
+from chips.base import chunk_chain, maincode, uses_256m_ddr
 import dump_catalog
 from simulator import resolve_dump
 
@@ -212,6 +214,29 @@ ok = chain == want
 failures += not ok
 print(f"  [{'PASS' if ok else 'FAIL'}] chunk_chain(URZ0083_V1.2.5.abs): "
       + ", ".join(f"{name}@0x{off:06X} ({version})" for off, name, version in chain))
+
+import lzma
+import struct
+
+
+def build(word):
+    """A 1 MB image with a SEE chunk and a 4 KB maincode of `word` only; its first
+    and last 256 bytes and those at a quarter are the same for every word."""
+    code = lzma.compress(struct.pack("<I", word) * 1024, format=lzma.FORMAT_ALONE)
+    image = bytearray(b"\xFF" * 0x100000)
+    for at, cid, body, nxt, name in ((0, 1, b"", 0x20000, b"bootloader"), (0x20000, 0x01FE0101, code, 0x60000, b"maincode"),
+                                     (0x80000, 0x02FE0101, b"", 0, b"seecode")):
+        image[at:at + 0x80 + len(body)] = struct.pack(">IIII", cid, 0x20000, nxt, 0) + name.ljust(0x70, b"\0") + body
+    return image
+
+
+low, high = 0x3C02AFC0, 0x3C02BFC0          # lui $v0 of SYS_FLASH_BASE_ADDR on a 128 / 256 MB box
+got = [(maincode(image)[:4], uses_256m_ddr(image)) for image in (build(low), build(high), build(low))]
+want = [(struct.pack("<I", word), word == high) for word in (low, high, low)]
+ok = got == want
+failures += not ok
+print(f"  [{'PASS' if ok else 'FAIL'}] maincode() and uses_256m_ddr() tell two builds with different maincodes apart"
+      + ("" if ok else f": {got}"))
 
 from chips.m3329 import M3329
 for m3329_dump, want_spi in (

@@ -74,7 +74,7 @@ def _mc_flags(mc):
     """Cached (is_c3507, is_c3503c, has_clock_3503d) for unpacked `maincode` `mc`."""
     if not mc:
         return (False, False, False)
-    key = (len(mc), mc[:64], mc[-64:])
+    key = hash(mc)              # (a bytes object works it out once)
     cached = _mc_flags_cache.get(key)
     if cached is not None:
         return cached

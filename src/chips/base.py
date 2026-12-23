@@ -19,9 +19,10 @@ def word_after_store(old, address, base, size, value):
 
 
 def _image_key(image):
-    n = len(image)
-    mid = n // 4
-    return (n, bytes(image[:256]), bytes(image[mid:mid + 256]), bytes(image[max(0, n - 256):]))
+    """What the results kept per image are kept under: all of it.  Two builds of
+    a box may differ in nothing but their compressed maincode, so samples do not
+    tell them apart (113 of the dumps were taken for a sister build)."""
+    return hashlib.md5(image).digest()
 
 
 def count_lui(code, hi_val):
