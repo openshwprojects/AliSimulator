@@ -8,7 +8,9 @@ Its OSD is drawn through the GE at 0xB800A000 into GMA layer 0 at 0xB8006300
 application opens its "System Setup" menu while the external FD650K 4-digit
 display on GPIO 24 / 23 shows "nenu" ("menu"), captured and compared with
 a54_screen.png.  Then the remote's DOWN and RIGHT (extended-NEC coding "ext00")
-navigate the menu, compared with a54_nav.png.
+navigate the menu, compared with a54_nav.png; on the way the front panel's
+down and up buttons do what the remote's keys do (this board takes a button at
+the second read, front_panel.py).
 
 Usage: python run_dump_a54_capture_screen.py [--make-expected]
 """
@@ -31,6 +33,6 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Ferguson Ariva 54 (firmware V1.3B1)",
     retries=2,
-    navigation=[("DOWN", 2000), ("RIGHT", 2000)],
+    navigation=[("DOWN", 2000), (("buttons", "DOWN", "UP"), 2000), ("RIGHT", 2000)],
     nav_settle_s=45,      # the periodic "Warning: This STB is not signed!" toast stays static >8 s before closing
 )

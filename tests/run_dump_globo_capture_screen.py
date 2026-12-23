@@ -9,7 +9,8 @@ compared with
 globo_screen.png.  Then the IR remote drives it: MENU opens the main
 menu (six tiles: channel edit, channel scan, media player, settings, USB), RIGHT
 moves the highlight, EXIT returns to live TV, whose channel banner reappears;
-that screen is compared with globo_nav.png.  The TM1650 front panel is
+that screen is compared with globo_nav.png.  In the menu the front panel's down
+and up buttons do what the remote's keys do.  The TM1650 front panel is
 decoded alongside (" ON " while booting, then the application's text).
 
 Usage: python run_dump_globo_capture_screen.py [--make-expected]
@@ -30,7 +31,7 @@ screen_regression.run(
     settle_s=60,
     min_ge_ops=900,       # after the channel banner (~600 commands) has timed out
     title="Globo STB HD N3",
-    navigation=[("MENU", 200000), ("RIGHT", 2000), ("EXIT", 100000)],
+    navigation=[("MENU", 200000), (("buttons", "DOWN", "UP"), 2000), ("RIGHT", 2000), ("EXIT", 100000)],
     nav_diff_pct=1.0,
     nav_settle_s=600,     # the channel banner after EXIT slides in and times out (firmware seconds, which take
                           # minutes of wall time on a loaded machine); the stable screen is compared

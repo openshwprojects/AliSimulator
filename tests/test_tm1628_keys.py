@@ -128,6 +128,14 @@ def main():
     dec.press_key(TM1628Decoder.key_code(9, 1))      # KS9 / K1: byte 4, bit 0
     check(cpu.read_keys() == [0, 0, 0, 0, 0x01], "KS9/K1 lands in the last byte, bit 0")
     check(cpu.read_keys() == [0, 0, 0, 0, 0], "one read by default")
+    # a click in tv_gui.py's window, press_key() without a number: these boards take a key at its second read
+    for dump, name in (("CABLETECH URZ0083Q/Cabletech URZ0083Q/EN25Q32B.bin", "▼"), ("CABLETECH_urz0194s_v1_0_8.bin", "◀"),
+                       ("srt8115.BIN", "▲")):                    # (KS9 / K1 on all three)
+        board, keys, _desc = front_panel.make_panel(dump, log_handler=lambda m: None)
+        bcpu = BitBang(board)
+        board.press_key(dict(keys)[name])
+        got = [bcpu.read_keys()[4] for _ in range(6)]
+        check(got == [1, 1, 1, 0, 0, 0], f"{dump}: a click is seen by three reads: {got}")
     check(dec.key_reads_answered == 6 and dec.key_read_count == 6, "every key read answered and counted")
     cpu.frame(0x44)
     cpu.frame(0xC0, 0x7F)                            # display writes still work after key reads

@@ -25,28 +25,29 @@ import report_artifacts
 from tm1650_decoder import TM1650Decoder
 
 SCL, SDA = 31, 9
-DO, DI = 0x054, 0x050
+GPIO_DO = (0x054, 0x0D4, 0x0F4, 0x354, 0x454)       # each bank's DO register, its DI register 4 below
 
 
 class BitBang:
     """The CPU side: DO register writes go to the decoder, DI reads through its override."""
 
-    def __init__(self, dec):
-        self.dec, self.do = dec, (1 << SCL) | (1 << SDA)
-        self.dir = (1 << SCL) | (1 << SDA)         # both output while the CPU drives
-        dec.on_gpio_write(0xB8000000 + DO, 4, self.do)
+    def __init__(self, dec, scl=SCL, sda=SDA):     # (both pins in one bank)
+        self.SCL, self.SDA, self.DO, self.DI = scl % 32, sda % 32, GPIO_DO[scl // 32], GPIO_DO[scl // 32] - 4
+        self.dec, self.do = dec, (1 << self.SCL) | (1 << self.SDA)
+        self.dir = (1 << self.SCL) | (1 << self.SDA)    # both output while the CPU drives
+        dec.on_gpio_write(0xB8000000 + self.DO, 4, self.do)
 
     def set(self, scl=None, sda=None):
         if scl is not None:
-            self.do = (self.do & ~(1 << SCL)) | (scl << SCL)
+            self.do = (self.do & ~(1 << self.SCL)) | (scl << self.SCL)
         if sda is not None:
-            self.do = (self.do & ~(1 << SDA)) | (sda << SDA)
-        self.dec.on_gpio_write(0xB8000000 + DO, 4, self.do)
+            self.do = (self.do & ~(1 << self.SDA)) | (sda << self.SDA)
+        self.dec.on_gpio_write(0xB8000000 + self.DO, 4, self.do)
 
     def read_sda(self):
         di = self.do & self.dir                     # the simulator's loopback for output bits
-        di = self.dec.di_override(DI, di) & ~self.dir | (self.do & self.dir)
-        return (di >> SDA) & 1
+        di = self.dec.di_override(self.DI, di) & ~self.dir | (self.do & self.dir)
+        return (di >> self.SDA) & 1
 
     def start(self):
         self.set(scl=1, sda=1); self.set(sda=0); self.set(scl=0)
@@ -57,17 +58,17 @@ class BitBang:
     def write_byte(self, b):
         for i in range(7, -1, -1):
             self.set(sda=(b >> i) & 1); self.set(scl=1); self.set(scl=0)
-        self.dir &= ~(1 << SDA); self.set(sda=1)    # release SDA for the ACK
+        self.dir &= ~(1 << self.SDA); self.set(sda=1)   # release SDA for the ACK
         self.set(scl=1); ack = self.read_sda(); self.set(scl=0)
-        self.dir |= 1 << SDA
+        self.dir |= 1 << self.SDA
         return ack == 0
 
     def read_byte(self):
-        self.dir &= ~(1 << SDA); self.set(sda=1)    # SDA input: the chip drives it
+        self.dir &= ~(1 << self.SDA); self.set(sda=1)   # SDA input: the chip drives it
         v = 0
         for _ in range(8):
             self.set(scl=1); v = (v << 1) | self.read_sda(); self.set(scl=0)
-        self.dir |= 1 << SDA
+        self.dir |= 1 << self.SDA
         self.set(sda=1); self.set(scl=1); self.set(scl=0)   # NACK
         return v
 
@@ -148,6 +149,25 @@ def main():
     report_artifacts.panel(dec.digits, "display after the write in between", dec.get_display_text())
     check(bus.key_read() == code & ~0x40, "and the key read after it answers the released code")
     check(TM1650Decoder.parse_key_byte(code | 0x40) == "0x4E PRESSED KI2/DIG3", "parse_key_byte names the key")
+
+    # a click in tv_gui.py's window, press_key() without a number: as many reads as the board needs (front_panel.py)
+    for dump, needs, what in (("other/sat_main_ali3329-s15125_dump_eeprom_by_h2h_ok.bin", 3, "the M3329 board"),
+                              ("FERGUSON ARIVA 54/A54_20190926_V1.3B1.abs", 2, "the Ariva 54"),
+                              ("OPTICUM X110P/Opticum_X110p_M3606_MCAS+EMU_VER1.0.11C_20110715.abs", 2, "the X110p's 2011 build"),
+                              ("GLOBO HD-XS2/Sw_Globo_HD-XS2_Reta_pol_1.3.5_2015-06-22.abs", 1, "the HD-XS2")):
+        board, keys, _desc = front_panel.make_panel(dump, log_handler=lambda m: None)
+        bbus = BitBang(board, front_panel.panel_spec(dump)["scl"], front_panel.panel_spec(dump)["sda"])
+        down = dict(keys)["▼"]
+        board.press_key(down)
+        got = [bbus.key_read() for _ in range(12)]
+        held = got.count(down | 0x40)
+        check(needs <= held <= needs + 1 and got == [down | 0x40] * held + [down] * (12 - held),
+              f"{what} takes a key at read {needs}: a click is seen by {held}, then released")
+    # images of one board can differ: the X110p's 1.2.5B steps twice at two reads, its builds up to 1.23C need them
+    reads = {v: front_panel.make_panel(f"OPTICUM X110P/{v}.abs", log_handler=lambda m: None)[0].hold_reads
+             for v in ("Software_mcas_x110p_1.2.0B_2012-04-13", "Software_mcas_x110p_1.23C_2012-07-12",
+                       "Software_patch_x110p_1.24C_PVR_2012-09-06", "Software_mcas_x110p_1.2.5B_2012-10-10")}
+    check(list(reads.values()) == [2, 2, 1, 1], f"the X110p's builds up to 1.23C hold a click for two reads, later ones for one: {reads}")
 
     # the Ferguson Ariva T650i's FD650K (front_panel.py): its own digit order and segment wiring,
     # fed the bytes its bootloader and application really write

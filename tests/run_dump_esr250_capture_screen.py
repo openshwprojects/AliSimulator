@@ -22,7 +22,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 FEATURED = {"device": "Echosonic Mini ESR-250", "chips": ["ALi M3510A (as M3503)", "TM1650-compatible"],
             "shows": ["boots to screen", "reacts to remote", "panel keys"]}
@@ -36,5 +35,5 @@ screen_regression.run(
     min_colours=16,
     panel_text="Strt",
     title="Echosonic Mini ESR-250",
-    navigation=[("DOWN", 1000), (("panel", TM1650Decoder.key_code(2, 1, pressed=False)), 1000)],
+    navigation=[(("buttons", "DOWN", "UP"), 1000), ("DOWN", 1000), (("panel", "DOWN"), 1000)],
 )

@@ -7,9 +7,10 @@ and maincode ("S3606H-1.0.0"), and starts the SEE program on the second core at
 0xA6000200.  With an empty channel database the application writes " on " ->
 "noCH" to its TM1650-compatible front panel on GPIO 62 / 63 and opens the
 16-bpp ARGB1555 "Edit Channel" main menu OSD (14 GE commands, 1,832 colours),
-captured and compared with s16_eu_screen.png.  Pressing DOWN on its 0x80xx
-European remote table ("necfirst" coding) steps to the "Installation" page,
-compared with s16_eu_nav.png.
+captured and compared with s16_eu_screen.png.  The front panel's down button
+(KI2/DIG4) steps to the "Installation" page, the remote's UP (0x80xx European
+remote table, "necfirst" coding) back and its DOWN there again, compared with
+s16_eu_nav.png.
 
 Usage: python run_dump_s16_eu_capture_screen.py [--make-expected]
 """
@@ -20,7 +21,7 @@ import screen_regression
 
 FEATURED = {"device": "Openbox S16 EU (ALi 3606C, Eu1129)",
             "chips": ["ALi S3606H (C3603)", "S3501", "AV2011", "TM1650-compatible"],
-            "shows": ["boots to screen", "SEE second core", "front panel", "remote navigation"]}
+            "shows": ["boots to screen", "SEE second core", "front panel", "panel keys", "remote navigation"]}
 
 screen_regression.run(
     dump="OPENBOX S16/OPENBOX-S16_Eu1129.abs",
@@ -35,5 +36,6 @@ screen_regression.run(
     max_diff_pct=0.0,
     title="Openbox S16 EU (ALi S3606H / M3606C, Eu1129)",
     retries=1,
-    navigation=[("DOWN", 15000)],
+    navigation=[(("panel", "DOWN"), 15000), ("UP", 15000), ("DOWN", 15000)],
+    nav_redraw_s=5,         # short steps: about a minute after its first screen the box restarts by itself
 )

@@ -10,7 +10,8 @@ acknowledging that check, it shut down into standby after 4 retries.  With
 the SEE co-processor's program running on the second core (chips/see.py) and
 the AV2011 model attached, it opens its main menu with the TM1650-compatible
 front panel on GPIO 9 / 8 showing "noCH" (x110p_screen.png); the remote's
-DOWN moves the highlight down to "Installation" (x110p_nav.png).
+DOWN moves the highlight down to "Installation" (x110p_nav.png), and the front
+panel's down and up buttons (KI1 and KI3/DIG4) do what the remote's do.
 
 Usage: python run_dump_x110p_capture_screen.py [--make-expected]
 """
@@ -33,5 +34,5 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Opticum HD X110p (update 1.0.11C MCAS+EMU)",
     retries=1,
-    navigation=[("DOWN", 2000)],
+    navigation=[(("buttons", "DOWN", "UP"), 2000), ("DOWN", 2000)],
 )

@@ -643,8 +643,8 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   read high before every START. While released lines read 0 it took the bus
   for busy and never reached its chip; now the TM1650 model drives SDA low
   only while it acknowledges or sends a 0 bit, and the application writes
-  " on ", "Strt", "noCH" and reads its three buttons (KI1/DIG4 and KI7/DIG4
-  step its menu, KI2/DIG4 is power). GPIO numbers are the SDK driver's:
+  " on ", "Strt", "noCH" and reads its three buttons (KI1/DIG4 up, KI7/DIG4
+  down, KI2/DIG4 power). GPIO numbers are the SDK driver's:
   banks 0xB8000054, 0D4, 0F4, 354, 454, 3D4 for GPIO 0..191 (older SDKs' third
   bank, 0xB80000E8, is watched too). The Amiko HD8155, HD8265+ and HD8260+ drive
   a **CH455** (`tm1650_decoder.py`: TM1650-compatible I2C addresses with bit 0
@@ -665,7 +665,15 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   itself).
   `press_key()` on any decoder
   presses a matrix position (or a button); `src/tv_gui.py` shows the display and the matrix as
-  buttons. The Cabletech firmwares scan their flash database for 12-17 minutes
+  buttons. A press lasts as many key reads as the board needs (`hold_reads`): most
+  drivers take a key at the first read that shows it, but the Cabletechs', the SRT
+  8115's, the Ariva 54's and the V8 UHD's at the second and the M3329 board's at the
+  third -- a press of one read does nothing there --, and the X110p's builds up to 1.23C
+  now and then miss one they see only once, while later ones can step twice at two. So
+  the number goes by build where images of one board differ. Which button is which was
+  read off the UIs' key maps or found by pressing, and compared with the remote's key of
+  that name where a screen can tell them apart. The Cabletech firmwares scan their flash
+  database for 12-17 minutes
   (about 90k timer ticks) before the first screen.
 
 * **I2C masters** (`ali/i2c_scb.py`, the SDK's "SCB": 0xB8018200 and 0xB8018700
@@ -1395,7 +1403,7 @@ whose highlight DOWN moves, about 2) and `run_dump_hdxs2_capture_screen.py`
 application on its crypto engine first: its main menu, whose highlight RIGHT
 moves, about 3) and `run_dump_hdxs2_reta_capture_screen.py` (the Reta image
 of the same pack: its first-install wizard, where DOWN picks German and the
-wizard switches language, then the front panel's down button English, about
+wizard switches language, then the front panel's down button picks English, about
 3) and `run_dump_m3329_capture_screen.py`
 (the M3329 board: its channel banner, its panel showing the channel number,
 then the panel's MENU button opens its Channel menu and the remote's DOWN
@@ -1406,7 +1414,9 @@ Opticum's wizard with the IR remote through the language and aspect-ratio
 pages into the channel search and checks that the progress screen keeps
 changing. The screen regressions take a `navigation` sequence too: remote keys
 (through the emulated IR receiver and the firmware's own key table) or front
-panel keys (through the panel decoder) pressed after the first screen, each
+panel buttons by name (`("panel", "DOWN")`: a click as in the window, through the
+panel decoder; `("buttons", "DOWN", "UP")` checks two of them against the remote's
+keys: the same two screens) pressed after the first screen, each
 required to change the screen, the last screen compared with a second expected
 screen (`*_nav.png`; each step waits for its own change to appear and then
 for the GE to go quiet, and the final capture waits until the screen has become

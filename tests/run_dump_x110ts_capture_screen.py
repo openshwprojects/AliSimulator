@@ -20,7 +20,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 # this box's card at the top of the report (run_all_tests.py reads it from the source)
 FEATURED = {"device": "Opticum X110TS (official update 1.4.0C)", "chips": ["ALi M3606 (C3603)", "S3501"],
@@ -35,5 +34,5 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Opticum X110TS (official update 1.4.0C)",
     retries=2,
-    navigation=[("MENU", 10000), (("panel", TM1650Decoder.key_code(1, 4, pressed=False), 1), 2000)],
+    navigation=[("MENU", 10000), (("buttons", "DOWN", "UP"), 2000), (("panel", "DOWN"), 2000)],
 )

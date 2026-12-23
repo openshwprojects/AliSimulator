@@ -10,9 +10,10 @@ the channel banner of its last channel, "37" with its Arabic name, drawn by
 the CPU into an OSD region (OSD_M3327C: gma_capture.m3327_regions, the
 palette written through a port); compared with m3329_screen.png, its front
 panel (a TM1650-compatible chip on GPIO 15 / 16) showing the channel number.
-The panel's MENU button (KI4/DIG4, held for a dozen of the driver's polls)
-opens the "Channel" menu and the remote's DOWN moves its highlight to Radio
-Channel (m3329_nav.png): the remote's codes come from the application's own
+The panel's MENU button (KI4/DIG4) opens the "Channel" menu, where its down and
+up buttons do what the remote's keys do -- its driver takes a key at the third
+read, a shorter press is none -- and the remote's DOWN moves the highlight to
+Radio Channel (m3329_nav.png): the remote's codes come from the application's own
 key table (chips/m3329.M3329.remote_frame).
 
 Usage: python run_dump_m3329_capture_screen.py [--make-expected]
@@ -21,7 +22,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 FEATURED = {"device": "satellite receiver board s15125 (2005)", "chips": ["ALi M3329", "TM1650-compatible panel"],
             "shows": ["boots to screen", "front panel", "panel keys", "remote navigation"]}
@@ -36,5 +36,5 @@ screen_regression.run(
     panel_text="OO37",        # (channel 37; the decoder reads the 7-segment 0 as O)
     title="ALi M3329 board s15125 (2005)",
     retries=1,
-    navigation=[(("panel", TM1650Decoder.key_code(4, 4, pressed=False), 12), 20000), ("DOWN", 2000)],
+    navigation=[(("panel", "MENU"), 300000), (("buttons", "DOWN", "UP"), 2000), ("DOWN", 2000)],
 )

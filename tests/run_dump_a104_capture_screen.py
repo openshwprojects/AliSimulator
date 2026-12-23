@@ -8,7 +8,8 @@ about 2 minutes): an ALi C3505 H.265/HEVC DVB-S2 satellite receiver
 database the application opens its "System Setup" menu while the FD650K front
 panel on GPIO 107 / 110 shows "nenu" ("menu"), captured and compared with
 a104_screen.png.  Then the remote's DOWN and RIGHT (the extended-NEC coding
-"ext00") navigate the menu, compared with a104_nav.png.
+"ext00") navigate the menu, compared with a104_nav.png; on the way the front
+panel's down and up buttons do what the remote's keys do.
 
 Usage: python run_dump_a104_capture_screen.py [--make-expected]
 """
@@ -31,5 +32,5 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Ferguson Ariva 104 (firmware V1.3B1)",
     retries=2,
-    navigation=[("DOWN", 2000), ("RIGHT", 2000)],
+    navigation=[("DOWN", 2000), (("buttons", "DOWN", "UP"), 2000), ("RIGHT", 2000)],
 )

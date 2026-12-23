@@ -49,11 +49,11 @@ from tm1650_decoder import TM1650Decoder
 # SCL = GPIO 57, SDA = GPIO 58; no display is soldered on this box, the chip only scans its three
 # buttons, but the firmware still writes " ON " at boot and its application "noCH" (digits in the
 # standard layout).  The application drives the bus open-drain (tm1650_decoder.py) and polls the
-# keys: KI1/DIG4 and KI7/DIG4 step the home menu's highlight (one down, the other -- presumably
-# up -- wrapping round to the same tile of its two-row column), KI2/DIG4 is power (standby,
-# "oFF "); the other 25 positions do nothing there.  Both the flash dump (M3822P.bin) and the
-# update images (T2GEN265_*.abs) are this board.
-_R265_LITE = dict(chip="tm1650", scl=57, sda=58, labels={(1, 4): "▼", (7, 4): "▲", (2, 4): "PWR"})
+# keys: KI1/DIG4 is up and KI7/DIG4 down (told apart in its settings list -- in the home menu's
+# two rows both wrap round to the same tile), KI2/DIG4 is power (standby, "oFF "); the other 25
+# positions do nothing there.  Both the flash dump (M3822P.bin) and the update images
+# (T2GEN265_*.abs) are this board.
+_R265_LITE = dict(chip="tm1650", scl=57, sda=58, labels={(1, 4): "▲", (7, 4): "▼", (2, 4): "PWR"})
 
 # The Ferguson Ariva T650i / T750i / T760i panel (an FD650K): eight keys on DIG1 / DIG2 of rows
 # KI4..KI7, which their PAN_FD650K driver turns into the panel codes 0xFFFF0001..80 their UIs map
@@ -80,11 +80,23 @@ _V8_UHD_GLYPHS = {
 }
 
 
-def _fd650k(scl, sda):
+def _fd650k(scl, sda, hold_reads=1):
     return dict(chip="tm1650", scl=scl, sda=sda, digit_order=(2, 3, 1, 0),
-                seg_map=(1, 5, 6, 0, 7, 2, 4, 3), labels=_FERGUSON_KEYS)
+                seg_map=(1, 5, 6, 0, 7, 2, 4, 3), labels=_FERGUSON_KEYS, hold_reads=hold_reads)
 
-# (substring of the dump's path, case-insensitive) -> panel spec
+
+def _v9_super():
+    return dict(chip="tm1650", scl=107, sda=110, digit_order=(3, 2, 1, 0), seg_map=(0, 6, 4, 2, 1, 7, 5, 3),
+                labels={(1, 1): "PWR", (2, 1): "MENU", (3, 1): "▲", (4, 1): "▼", (5, 1): "◀", (6, 1): "▶", (7, 1): "OK"})
+
+
+def _x110(hold_reads=1):
+    return dict(chip="tm1650", scl=9, sda=8, labels={(1, 4): "▼", (2, 4): "PWR", (3, 4): "▲"}, hold_reads=hold_reads)
+
+
+# (substring of the dump's path, case-insensitive) -> panel spec.  hold_reads: how many of the firmware's key reads
+# see a pressed key (press_key()'s default, a click in tv_gui.py), where one is too short: such a driver takes a key
+# only once it has read it twice, or more often; measured on the board's images: none loses a click, none steps twice
 PANELS = [
     ("dump_maciej", dict(chip="tm1650", scl=31, sda=9, labels={(1, 4): "▲", (2, 4): "▼"})),
     # the Globo STB HD N3 dump ("Ali_3801_Globo_DVBT_dump SPI 4mb.bin"; the Globo HD-XS2 is another board)
@@ -92,8 +104,8 @@ PANELS = [
     # the official Opticum / Globo update for the HD T90, STB HD N2 and N3: the same boards
     ("T90", dict(chip="tm1650", scl=31, sda=9, labels={(1, 4): "▲", (2, 4): "▼"})),
     # keys found on its first-install wizard: KS9/K1 = down, KS9/K2 = up, KS10/K1 = power
-    # (standby: the panel shows "oFF "); the other 17 positions do nothing there
-    ("URZ0083Q", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6),
+    # (standby: the panel shows "oFF "); the other 17 positions do nothing there.  A key counts from its second read
+    ("URZ0083Q", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6), hold_reads=3,
                       seg_map=(4, 2, 0, 6, 7, 3, 1, 5),
                       labels={(9, 1): "▼", (9, 2): "▲", (10, 1): "PWR"})),
     # its bootloader prints "stb: 14 clock: 31 data: 9 / nec 16312 attach ok / digit: 4 seg: 16":
@@ -108,10 +120,11 @@ PANELS = [
                      seg_map=(3, 7, 1, 5, 6, 2, 0, 4), labels={})),
     # Cabletech URZ0194S: the URZ0083Q's bootloader build, remote (same wake code) and panel bus,
     # but its digits use the standard segment layout (" ON ", "----", "noCH" come out as is) and
-    # its keys differ (found on its wizard): KS7/K1 = left and KS9/K1 = right step the highlighted
-    # value, KS8/K1 = menu (its main menu opens), KS8/K2 = down, KS9/K2 = power (standby "oFF ")
-    ("urz0194", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6),
-                     labels={(7, 1): "◀", (9, 1): "▶", (8, 1): "MENU", (8, 2): "▼", (9, 2): "PWR"})),
+    # its keys differ (found on its wizard, each compared with that key of the remote): KS7/K1 =
+    # right and KS9/K1 = left step the highlighted value, KS8/K1 = menu (its main menu opens),
+    # KS8/K2 = down, KS9/K2 = power (standby "oFF "); a key counts from its second read
+    ("urz0194", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6), hold_reads=3,
+                     labels={(7, 1): "▶", (9, 1): "◀", (8, 1): "MENU", (8, 2): "▼", (9, 2): "PWR"})),
     # Strong SRT 8115 (MC6422-M3801): the Cabletech URZ0083Q's panel -- the same 3-wire bus and
     # pins (GPIO 31 clocks, 9 carries the data, 11 strobes), digits in RAM 0, 2, 4, 6 with the same
     # segment wiring (its font table is the URZ0083Q's byte for byte: '0' = 0xDD, '1' = 0x05,
@@ -119,8 +132,8 @@ PANELS = [
     # application.  Its panel code reads 5 key bytes, takes the first that is neither 0 nor 0x3F
     # and looks it up in a table of {value, code, byte index} (0x8052EB78): byte 4 = 1 (KS9/K1)
     # up, 2 (KS9/K2) down, 8 (KS10/K1) power -- the URZ0083Q's table has up and down the other
-    # way round, as its keys were found by pressing them
-    ("srt8115", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6),
+    # way round, as its keys were found by pressing them.  A key counts from its second read
+    ("srt8115", dict(chip="tm1628", clk=31, dio=9, stb=11, digit_addrs=(0, 2, 4, 6), hold_reads=3,
                      seg_map=(4, 2, 0, 6, 7, 3, 1, 5),
                      labels={(9, 1): "▲", (9, 2): "▼", (10, 1): "PWR"})),
     # Ferguson Ariva 52E (M3606-class, bootloader "HSJ2"): its drivers are named PAN_PT6964_0, a
@@ -182,15 +195,16 @@ PANELS = [
     # GTMedia V9 Super (128 MB M3505 / C3505): FD650_0 ("PAN_FD650_0") on GPIO bank 3, SCL = GPIO 107,
     # SDA = GPIO 110, digits 0x6E, 0x6C, 0x6A, 0x68 from the left and segments a..g, DP on bits
     # 0, 6, 4, 2, 1, 7, 5, 3 (read off its font table at mc+0x7F5A06: '0'=0xD7, '1'=0x50, 'b'=0xB6,
-    # 'o'=0x36, 't'=0xA6 -> "boot")
-    ("V9Super", dict(chip="tm1650", scl=107, sda=110, digit_order=(3, 2, 1, 0),
-                     seg_map=(0, 6, 4, 2, 1, 7, 5, 3), labels=_FERGUSON_KEYS)),
-    ("V9_Super", dict(chip="tm1650", scl=107, sda=110, digit_order=(3, 2, 1, 0),
-                      seg_map=(0, 6, 4, 2, 1, 7, 5, 3), labels=_FERGUSON_KEYS)),
+    # 'o'=0x36, 't'=0xA6 -> "boot").  Its driver sends the raw key bytes on as panel codes, and its UI's key map
+    # (0x804B36D0 in V400, the same in all three images) has DIG1 of KI1..KI7 -- power, menu, up, down, left,
+    # right, OK -- and KI3/DIG2, power too; the Factory Test Page it opens without a serial shows no panel key
+    ("V9Super", _v9_super()),
+    ("V9_Super", _v9_super()),
     # Ferguson Ariva 54 (the C3503D, chips/c3503.py): the same FD650K and layout on GPIO bank 0
     # (0xB8000054), SCL = GPIO 24, SDA = GPIO 23 (" On ", " on ", "nenu" on its external IR/LED
-    # eye; the Ariva 53's board_cfg leaves its panel I2C attach pointer NULL -- no display)
-    ("A54_", _fd650k(24, 23)),
+    # eye; the Ariva 53's board_cfg leaves its panel I2C attach pointer NULL -- no display).  Unlike its
+    # sisters' (Ariva 104, 255), its keys count from their second read
+    ("A54_", _fd650k(24, 23, hold_reads=3)),
     ("PICCO_S2", dict(chip="tm1650", scl=24, sda=23, labels={})),
     ("AMIKO_Mira2_wifi", dict(chip="tm1650", scl=24, sda=23, labels={})),
     ("MIRA WIFI 2", dict(chip="tm1650", scl=24, sda=23, labels={})),
@@ -304,16 +318,20 @@ PANELS = [
     # from the bootloader, "Strt" and the channel number ("OOO1") from the application (with its
     # LNB fault line not pulled up -- the sidecar's gpioPullUps -- it showed "LnbP" instead).  Its
     # panel code maps three DIG4 positions (a {code, key byte} table in its main code): KI1/DIG4
-    # down, KI2/DIG4 power, KI3/DIG4 up -- held for two reads, a key steps twice
-    ("X110TS", dict(chip="tm1650", scl=9, sda=8, labels={(1, 4): "▼", (2, 4): "PWR", (3, 4): "▲"})),
-    ("X110p", dict(chip="tm1650", scl=9, sda=8, labels={(1, 4): "▼", (2, 4): "PWR", (3, 4): "▲"})),
+    # down, KI2/DIG4 power, KI3/DIG4 up
+    ("X110TS", _x110()),
+    # the X110p's builds up to 1.23C (July 2012) now and then miss a key they read only once; from 1.24C
+    # (September 2012) on one read is enough, and at two the 1.2.5B steps twice
+    ("X110p_M3606_MCAS", _x110(2)), ("x110p_1.2.0", _x110(2)), ("x110p_1.23", _x110(2)), ("X110p", _x110()),
     # Globo HD-XS2 (both builds): on GPIO bank 4, SCL = GPIO 135, SDA = GPIO 134 -- " ON " from the
     # bootloader, " on " from the application; its UI's key map has three panel keys (codes 0xFF04,
     # 0xFF02, 0xFF01): KI1/DIG4 power (standby, "oFF "), KI2/DIG4 up and KI3/DIG4 down -- they move
     # the Reta image's language list; the SmartHD main menu's row of tiles takes neither
     ("HD-XS2", dict(chip="tm1650", scl=135, sda=134, labels={(1, 4): "PWR", (2, 4): "▲", (3, 4): "▼"})),
-    ("M3515-COMBO", dict(chip="tm1650", scl=135, sda=134, labels={(1, 4): "PWR", (2, 4): "▲", (3, 4): "▼"})),
-    ("140_TWIN", dict(chip="tm1650", scl=135, sda=134, labels={(1, 4): "PWR", (2, 4): "▲", (3, 4): "▼"})),
+    # Opticum XS65 Combo and Twin: the same pins and codes, but their UI's key map has 0xFF02 (KI2/DIG4) as down
+    # and 0xFF01 (KI3/DIG4) as up
+    ("M3515-COMBO", dict(chip="tm1650", scl=135, sda=134, labels={(1, 4): "PWR", (2, 4): "▼", (3, 4): "▲"})),
+    ("140_TWIN", dict(chip="tm1650", scl=135, sda=134, labels={(1, 4): "PWR", (2, 4): "▼", (3, 4): "▲"})),
     # Echosonic Mini ESR-250 (M3510A, the M3503 family): the HD-XS2's pins, SCL = GPIO 135, SDA =
     # GPIO 134 (bank 4 bits 7 / 6 toggle) -- "__-_", "___-", "-ON-" while it starts, then "Strt"
     # from the application.  Its UI's key map holds the raw key bytes as panel
@@ -327,7 +345,11 @@ PANELS = [
     # a table of seven DIG4 positions (0x8044375C), of which its UI's key map takes three: KI1/DIG4
     # up, KI2/DIG4 power, KI3/DIG4 down (their codes 0xFFFF0010 / 40 / 02)
     ("_S60_", dict(chip="tm1650", scl=62, sda=63, labels={(1, 4): "▲", (2, 4): "PWR", (3, 4): "▼"})),
-    ("S16_", dict(chip="tm1650", scl=62, sda=63, labels={(1, 4): "▲", (2, 4): "PWR", (3, 4): "▼"})),
+    # Openbox S16 (all its images): the S60's pins, but all seven DIG4 positions are keys, and other ones: each was
+    # pressed on three of the images and gave the screen of that key of the remote
+    ("S16_", dict(chip="tm1650", scl=62, sda=63,
+                  labels={(1, 4): "MENU", (2, 4): "▼", (3, 4): "▲", (4, 4): "◀", (5, 4): "▶", (6, 4): "OK",
+                          (7, 4): "PWR"})),
     # Strong Prima VIII (MC6501-M3801, the GD25Q32B flash dump): two buttons straight on GPIO 31
     # and 9, polled by its application, which sends them on as the panel keys 0xFFFF0001 / 0002
     # (its CH455 driver, "PAN_CH455_0", sits on a software I2C bus with no pins: GPIO 127)
@@ -338,8 +360,9 @@ PANELS = [
     # the M3329 board s15125 (chips/m3329.py): a TM1650-compatible chip on SCL = GPIO 15, SDA =
     # GPIO 16, driven by its "pan bin" chunk's code (unpacked to 0xA01FA000) -- "  --" from the
     # bootloader, then the channel number ("0037"); its panel key map (0x8003E0AC) has the seven
-    # DIG4 positions: KI1 down, KI2 up, KI3 OK, KI4 menu, KI5 left, KI6 right, KI7 power
-    ("ali3329-s15125", dict(chip="tm1650", scl=15, sda=16,
+    # DIG4 positions: KI1 down, KI2 up, KI3 OK, KI4 menu, KI5 left, KI6 right, KI7 power.  A key
+    # counts from its third read, however long it is held
+    ("ali3329-s15125", dict(chip="tm1650", scl=15, sda=16, hold_reads=4,
                             labels={(1, 4): "▼", (2, 4): "▲", (3, 4): "OK", (4, 4): "MENU", (5, 4): "◀",
                                     (6, 4): "▶", (7, 4): "PWR"})),
     # Opticum X80 Premium (M3329C / M3101C, 2 MB SPI): CH455 / TM1650 on SCL = GPIO 30, SDA = GPIO 31
@@ -435,7 +458,8 @@ def make_panel(dump, log_handler=None):
     else:
         dec = TM1650Decoder(scl_gpio=spec["scl"], sda_gpio=spec["sda"], log_handler=log_handler,
                             digit_order=spec.get("digit_order", (0, 1, 2, 3)),
-                            seg_map=spec.get("seg_map", TM1650Decoder.STANDARD_SEG_MAP))
+                            seg_map=spec.get("seg_map", TM1650Decoder.STANDARD_SEG_MAP),
+                            hold_reads=spec.get("hold_reads", 1))
         keys = [(labels.get((ki, dig), f"{ki}-{dig}"), TM1650Decoder.key_code(ki, dig, pressed=False))
                 for ki in range(1, 8) for dig in range(1, 5)]
         desc = f"TM1650 on SCL {spec['scl']} / SDA {spec['sda']}, keys KI1-7 × DIG1-4"

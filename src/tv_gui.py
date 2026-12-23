@@ -35,9 +35,10 @@ Under the remote: the front panel's 4-digit LED display (what the firmware
 writes to its LED-driver chip over bit-banged GPIO: a TM1650 on I2C or a
 TM1628-class 3-wire chip, chosen per dump in front_panel.py) and its key
 matrix as buttons; the firmware's panel driver polls the chip's key register
-and the decoder answers a pressed button once (dump_maciej
-reacts to KI1/DIG4 = up and KI2/DIG4 = down; each press is delivered as one
-key event, the firmware repeats a key for every poll it is held).
+and the decoder answers a clicked button for as many polls as the board needs
+to take it, one on most (front_panel.py's hold_reads): one key event
+(dump_maciej reacts to KI1/DIG4 = up and KI2/DIG4 = down, and repeats a key
+for every poll it is held).
 
 The keys go through the emulated M6303 IR receiver as NEC frames: the
 firmware's own interrupt handler, NEC decoder and key table turn them into

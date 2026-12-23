@@ -15,9 +15,11 @@ chips/m3821.py.  That screen is compared with r265lite_screen.png; the HD2015
 front panel (a TM1650 on GPIO 57 / 58, no display soldered on the box) must
 show the application's "noCH" (stage 2 of the bootloader writes " ON ", the
 application " on ", "Strt", then "noCH" over its open-drain bus).  Then the
-box's own down button (the panel's KI1/DIG4, one key read) moves the highlight
-down to "Ustawienia systemu" and the IR remote (press_key, the application's
-own key table) opens that tile's description with INFO; the result is
+box's own down button (the panel's KI7/DIG4) moves the highlight
+down to "Ustawienia systemu", in whose list -- opened with OK, left with EXIT --
+the down and up (KI1/DIG4) buttons do what the remote's keys do, and the IR
+remote (press_key, the application's own key table) opens that tile's
+description with INFO; the result is
 compared with r265lite_nav.png -- the same screen the remote's DOWN, INFO
 gave.  (The menu refuses a move onto a greyed-out tile: "Media player" and
 "Dysk USB" are disabled without a USB device, so RIGHT then DOWN is ignored.)
@@ -28,9 +30,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
-DOWN_BUTTON = TM1650Decoder.key_code(1, 4, pressed=False)      # KI1 / DIG4
 
 screen_regression.run(
     dump="Opticum Blue R265 Lite/T2GEN265_1.1.5-2022-08-01.abs",
@@ -41,5 +41,5 @@ screen_regression.run(
     min_colours=16,
     panel_text="noCH",
     title="Opticum Blue R265 Lite",
-    navigation=[(("panel", DOWN_BUTTON, 1), 1000), ("INFO", 1000)],
+    navigation=[(("panel", "DOWN"), 1000), ("OK", 20000), (("buttons", "DOWN", "UP"), 5000), ("EXIT", 20000), ("INFO", 1000)],
 )

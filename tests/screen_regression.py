@@ -15,9 +15,12 @@ max_diff_pct.
 
 A `navigation` sequence then drives the UI: each step is a remote-control key
 name (sent through the emulated IR receiver and the firmware's own key table,
-see ali/ir_remote.py), ("panel", code) for a front-panel key (answered by the
-panel decoder's key reads: 2 of them see it pressed, ("panel", code, reads)
-another number) or ("wait", seconds) for no key -- the firmware
+see ali/ir_remote.py), ("panel", name) for a click on the front panel's button of
+that name, as in tv_gui.py's window (front_panel.py has the button's position and
+how long the board needs it held; "DOWN" is the one marked with that arrow),
+("buttons", name, other) for two of them beside the remote's keys of the same
+names -- the remote's two keys, then the panel's, which must show the same two
+screens again -- or ("wait", seconds) for no key -- the firmware
 goes on by itself for that long --, with the least number of pixels the step
 must change.  Every step's screen goes to the report and the last one is compared
 with <name>_nav.png (also made by --make-expected).
@@ -46,6 +49,8 @@ from simulator import AliMipsSimulator, default_engine, flash_size_for
 EXPECTED_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "expected")   # the expected screens
 
 MAX_FRAMES = 6          # distinct intermediate frames attached to the report
+
+BUTTONS = {"UP": "▲", "DOWN": "▼", "LEFT": "◀", "RIGHT": "▶", "POWER": "PWR"}    # a remote key's name: front_panel.py's label
 
 
 def _cpp_lib():
@@ -160,7 +165,8 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
     sim.setI2CDump(False)
     uart = []
     sim.setUartHandler(lambda c: uart.append(c))
-    panel, _keys, panel_desc = make_panel(dump, log_handler=lambda m: None)
+    panel, buttons, panel_desc = make_panel(dump, log_handler=lambda m: None)
+    buttons = dict(buttons)                     # front_panel.py's label: the key's code
     panel.dump_enabled = False
     sim.setGpioHandler(panel.on_gpio_write)
     sim.loadFile(dump)
@@ -345,19 +351,24 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
     against_expected(rgb, expected, max_diff_pct, "screen")
 
     # navigation: drive the UI with the remote / the front panel
-    def settle(max_s, quiet_s, min_s=0):
+    def settle(max_s, quiet_s, min_s=0, stood=None):
         """Run until the GE has issued no command for quiet_s seconds of the
         firmware's time (at least min_s, at most max_s): a redraw or a
         banner's timeout must be over, a fixed wait captured half-drawn menus
         and banners that had not gone yet.  Without a GE, until the screen
-        has not changed for quiet_s seconds."""
+        has not changed for quiet_s seconds.  `stood`: a list that gets every
+        screen that stood still for a second on the way."""
         t0 = fw()
         last_ops, last_change = sim.ge_ops, t0
         last_screen = None if ge else sim.capture_screen()
+        kept = None
         while fw() - t0 < max_s:
             if not advance(t0 + max_s):
                 return False
             now = fw()
+            if stood is not None and kept != last_change and sim.ge_ops == last_ops and now - last_change >= 1:
+                stood.append(sim.capture_screen())
+                kept = last_change
             if not ge:
                 screen = sim.capture_screen()
                 if not np.array_equal(screen, last_screen):
@@ -370,16 +381,23 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
                 return True
         return False
 
+    steps = []              # (key, the least number of pixels it must change, how many steps before it showed the same screen)
+    for key, min_px in navigation:
+        if isinstance(key, tuple) and key[0] == "buttons":      # the remote's two keys, then the panel's two buttons
+            steps += [(key[1], min_px, 0), (key[2], min_px, 0), (("panel", key[1]), min_px, 2), (("panel", key[2]), min_px, 2)]
+        else:
+            steps.append((key, min_px, 0))
     previous = rgb
-    for i, (key, min_px) in enumerate(navigation, 1):
+    stood = []              # each step's screens
+    for i, (key, min_px, same_as) in enumerate(steps, 1):
         ops = sim.ge_ops
         try:
             if isinstance(key, tuple) and key[0] == "wait":     # ("wait", seconds): no key, the firmware goes on
                 run_for(key[1])
                 label = f"{key[1]:.0f} s without a key"
-            elif isinstance(key, tuple):                 # ("panel", code[, reads]): a front-panel key
-                panel.press_key(key[1], hold_reads=key[2] if len(key) > 2 else 2)
-                label = f"panel key {key[1]}"
+            elif isinstance(key, tuple):                 # ("panel", name): a click on that button of the front panel
+                panel.press_key(buttons[key[1] if key[1] in buttons else BUTTONS[key[1]]])
+                label = f"panel {key[1]}"
             else:
                 addr, cmd = sim.press_key(key)
                 label = f"{key} (NEC 0x{addr:02X}/0x{cmd:02X})"
@@ -399,15 +417,21 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
             if (sim.ge_ops - ops >= 2 or not ge) and \
                     _diff_pixels(sim.capture_screen(), previous) >= min_px:
                 break
-        settle(nav_redraw_s, 8, min_s=min(20, nav_redraw_s))
+        stood.append([])
+        settle(nav_redraw_s, 8, min_s=min(20, nav_redraw_s), stood=stood[-1])
         after = sim.capture_screen()
+        stood[-1].append(after)
         changed = _diff_pixels(after, previous)
-        step = f"{key[0]}{key[1]:.0f}" if isinstance(key, tuple) and key[0] == "wait" else key[1] if isinstance(key, tuple) else key
+        step = f"{key[0]}{key[1]:.0f}" if isinstance(key, tuple) and key[0] == "wait" else "_".join(key) if isinstance(key, tuple) else key
         path = report_artifacts.path(f"{name}_nav_{i}_{str(step).replace('+', 'plus').replace('-', 'minus')}.png")
         gma_capture.save_png(path, after)
         shot(path, f"navigation step {i}: {label}: {sim.ge_ops - ops} GE commands, {changed} pixels changed")
         check(changed >= min_px, f"navigation step {i}: {label} changed the screen "
                                  f"({changed} pixels, need {min_px}; {sim.ge_ops - ops} GE commands)")
+        if same_as:             # (a notice the firmware puts up now and then may lie over some of these, not over all)
+            off = min(_diff_pixels(a, b) for a in stood[-1] for b in stood[-1 - same_as])
+            check(off < min_px, f"navigation step {i}: {label} does what the remote's {key[1]} did "
+                                f"({off} pixels differ, allowed {min_px - 1})")
         # (the IR receiver's state: a frame waits in the queue until the firmware has drained
         # the previous one's FIFO and acknowledged its interrupt, see simulator._irc_service)
         print(f"[{time.time() - start:6.1f}s] navigation {i}: {label}: {sim.ge_ops - ops} GE commands, "

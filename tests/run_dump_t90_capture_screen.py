@@ -13,7 +13,8 @@ on the Globo N3: MENU opens the home menu (six tiles, "Edycja kanałów"
 highlighted; the panel shows dashes), RIGHT moves the highlight to "Skan
 kanałów", EXIT returns to live TV and its no-signal box (the panel shows the
 channel number); that screen is compared with t90_nav.png, the same picture
-as t90_screen.png.
+as t90_screen.png.  In the menu the front panel's down and up buttons do what
+the remote's keys do.
 
 Usage: python run_dump_t90_capture_screen.py [--make-expected]
 """
@@ -36,7 +37,7 @@ screen_regression.run(
     title="Opticum HD T90 (official update 1.3.2)",
     retries=2,
     # the menu changes some 670,000 pixels, RIGHT 200,000 (two tiles), EXIT back to the box 670,000
-    navigation=[("MENU", 200000), ("RIGHT", 2000), ("EXIT", 100000)],
+    navigation=[("MENU", 200000), (("buttons", "DOWN", "UP"), 2000), ("RIGHT", 2000), ("EXIT", 100000)],
     nav_diff_pct=1.0,
     nav_settle_s=600,     # a channel banner may still be up after EXIT on a loaded machine; the stable
                           # screen is compared

@@ -153,7 +153,7 @@ class TM1650Decoder(PanelDecoder):
     DIGIT_ADDRS = {0x68: 0, 0x6A: 1, 0x6C: 2, 0x6E: 3}
 
     def __init__(self, scl_gpio=61, sda_gpio=74, log_handler=None, on_transaction=None,
-                 digit_order=(0, 1, 2, 3), seg_map=PanelDecoder.STANDARD_SEG_MAP):
+                 digit_order=(0, 1, 2, 3), seg_map=PanelDecoder.STANDARD_SEG_MAP, hold_reads=1):
         self.native = None
         self.native_press = None
         super().__init__(log_handler)
@@ -162,6 +162,7 @@ class TM1650Decoder(PanelDecoder):
         self.scl_offset, self.scl_bit = self._gpio_to_offset_bit(scl_gpio)
         self.sda_offset, self.sda_bit = self._gpio_to_offset_bit(sda_gpio)
         self.on_transaction = on_transaction
+        self.hold_reads = hold_reads    # the key reads that see a pressed key, unless press_key() says how many
 
         # I2C state
         self._prev_scl = 1
@@ -496,13 +497,15 @@ class TM1650Decoder(PanelDecoder):
         """Key-scan byte of the key at row KI<ki> (1..7), column DIG<dig> (1..4)."""
         return ((0x40 if pressed else 0) | ((ki - 1) & 7) << 3 | 0x04 | ((dig - 1) & 3)) & 0xFF
 
-    def press_key(self, code, hold_reads=1):
-        """Press a front-panel key: the next hold_reads key reads answer `code`
-        with its pressed bit (0x40) set, later reads the same code released
-        (bit 6 clear), as the chip reports the last key.  `code` as returned
-        by key_code() (the pressed bit is added here).  Any thread may call it.
-        dump_maciej's panel driver turns every poll that sees the key pressed
-        into a key event, so hold_reads=1 is one press."""
+    def press_key(self, code, hold_reads=None):
+        """Press a front-panel key: the next hold_reads key reads (None: the
+        board's number, self.hold_reads) answer `code` with its pressed bit
+        (0x40) set, later reads the same code released (bit 6 clear), as the
+        chip reports the last key.  `code` as returned by key_code() (the
+        pressed bit is added here).  Any thread may call it.  dump_maciej's
+        panel driver turns every poll that sees the key pressed into a key
+        event, so one read is one press there."""
+        hold_reads = self.hold_reads if hold_reads is None else hold_reads
         self._press_reads_left_v = hold_reads
         self._key_byte = (code | 0x40) & 0xFF
         if self.native_press is not None:

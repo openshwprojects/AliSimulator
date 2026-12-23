@@ -23,7 +23,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 FEATURED = {"device": "Opticum HD S60 (universal update 1.0.4.1)", "chips": ["ALi M3601S (C3603)", "S3501"],
             "shows": ["boots to screen", "remote navigation", "panel keys"]}
@@ -37,5 +36,5 @@ screen_regression.run(
     max_diff_pct=1.0,
     title="Opticum HD S60 (universal update 1.0.4.1)",
     retries=1,
-    navigation=[("OK", 20000), ("DOWN", 2000), (("panel", TM1650Decoder.key_code(3, 4, pressed=False)), 2000)],
+    navigation=[("OK", 20000), (("buttons", "DOWN", "UP"), 2000), ("DOWN", 2000), (("panel", "DOWN"), 2000)],
 )

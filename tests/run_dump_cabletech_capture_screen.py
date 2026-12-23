@@ -20,9 +20,7 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1628_decoder import TM1628Decoder
 
-DOWN, UP = TM1628Decoder.key_code(9, 1), TM1628Decoder.key_code(9, 2)
 
 # this box's card at the top of the report (run_all_tests.py reads it from the source)
 FEATURED = {"device": "Cabletech URZ0083Q", "chips": ["ALi M3801", "TM1628-class", "MxL603"],
@@ -38,5 +36,5 @@ screen_regression.run(
     panel_text="noCH",
     title="Cabletech URZ0083Q",
     retries=2,            # its byte-wise flash scan hits the sporadic async-stop race more often
-    navigation=[(("panel", DOWN), 20000), (("panel", DOWN), 20000), (("panel", UP), 20000), ("DOWN", 20000)],
+    navigation=[(("panel", "DOWN"), 20000), (("panel", "DOWN"), 20000), (("panel", "UP"), 20000), ("DOWN", 20000)],
 )

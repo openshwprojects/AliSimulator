@@ -10,9 +10,9 @@ at I2C 0x33 on bit-banged GPIO 6 / 7) answering its 0x350100C0 chip ID so GMA
 layer 0 stays visible, the application drives its FD650K front panel on GPIO 135
 / 134 (" ON " -> " on " -> "LOC1" -> "LOC2") and draws its Polish first-install
 wizard ("1 Wybierz język", compared with xs65_twin_screen.png); remote DOWN
-switches the wizard to German ("Auswahl Sprache"), and the front panel's down
-button (KI3/DIG4, held for 12 reads) steps twice through English back to Polish
-(with "[EXIT] Wstecz" in the footer, compared with xs65_twin_nav.png).
+switches the wizard to German ("Auswahl Sprache") and UP back to Polish (now
+with "[EXIT] Wstecz" in the footer), and the front panel's down and up buttons
+(KI2 and KI3/DIG4) do the same (compared with xs65_twin_nav.png).
 
 Usage: python run_dump_xs65_twin_capture_screen.py [--make-expected]
 """
@@ -20,7 +20,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 FEATURED = {
     "device": "Opticum XS65 Twin (1.4.0 Retail PL)",
@@ -37,8 +36,6 @@ screen_regression.run(
     panel_text="LOC2",
     title="Opticum XS65 Twin (1.4.0 Retail PL)",
     retries=2,
-    navigation=[
-        ("DOWN", 20000),
-        (("panel", TM1650Decoder.key_code(3, 4, pressed=False), 12), 20000),
-    ],
+    navigation=[(("buttons", "DOWN", "UP"), 20000)],
+    nav_diff_pct=0.01,          # each page draws the title's large translucent "1" over the last: its edges grow a little
 )

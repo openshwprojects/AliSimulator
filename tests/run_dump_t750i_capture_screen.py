@@ -23,7 +23,6 @@ import os
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 import screen_regression
-from tm1650_decoder import TM1650Decoder
 
 # this box's card at the top of the report (run_all_tests.py reads it from the source)
 FEATURED = {"device": "Ferguson Ariva T750i (firmware V1.20B2)", "chips": ["ALi M3821", "MxL603"],
@@ -44,6 +43,5 @@ screen_regression.run(
     # panel exit before the countdown starts the channel search (a step's settling waits for the
     # GE to go quiet, which the wizard's per-second countdown never does), panel down, then the
     # remote's right: the main menu's next page
-    navigation=[(("panel", TM1650Decoder.key_code(4, 2, pressed=False), 1), 100000),
-                (("panel", TM1650Decoder.key_code(4, 1, pressed=False), 1), 2000), ("RIGHT", 5000)],
+    navigation=[(("panel", "EXIT"), 100000), (("panel", "DOWN"), 2000), (("buttons", "DOWN", "UP"), 2000), ("RIGHT", 5000)],
 )
