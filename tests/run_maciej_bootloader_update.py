@@ -26,6 +26,16 @@ from maciej_uart import BootloaderClient
 APP_BANNER = "ELEKTRODA ALI M3801 TEST FOR MACIEJ"
 
 
+def same_file(member, path):
+    """Whether a release ZIP's member (its bytes) is the repository's file: byte for byte, but a text file
+    whatever its line ends -- the ZIPs hold LF, git on Windows checks text files out with CRLF
+    (core.autocrlf)."""
+    data = Path(path).read_bytes()
+    if Path(path).suffix in ('.py', '.txt'):
+        member, data = member.replace(b"\r\n", b"\n"), data.replace(b"\r\n", b"\n")
+    return member == data
+
+
 class SimulatorTransport:
     """The byte transport shared by the hardware client and this integration.
 

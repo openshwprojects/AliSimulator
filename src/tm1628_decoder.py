@@ -58,8 +58,9 @@ class TM1628Decoder(PanelDecoder):
 
     def __init__(self, clk_gpio=31, dio_gpio=9, stb_gpio=11, digit_addrs=(0, 2, 4, 6),
                  seg_map=PanelDecoder.STANDARD_SEG_MAP, vfd_14seg=False,
-                 log_handler=None, on_frame=None, glyphs=None):
+                 log_handler=None, on_frame=None, glyphs=None, hold_reads=1):
         super().__init__(log_handler)
+        self.hold_reads = hold_reads        # the key reads that see a pressed key, unless press_key() says how many
         self.clk_offset, self.clk_bit = self._gpio_to_offset_bit(clk_gpio)
         self.dio_offset, self.dio_bit = self._gpio_to_offset_bit(dio_gpio)
         self.stb_offset, self.stb_bit = self._gpio_to_offset_bit(stb_gpio)
@@ -261,13 +262,15 @@ class TM1628Decoder(PanelDecoder):
     def key_code(ks, k):
         """Key at scan line KS<ks> (1..10) and K<k> (1..2) as a code for
         press_key(): byte index * 8 + bit, with the TM1628 key byte layout
-        (KS odd: bits 0-1, KS even: bits 3-4, one byte per KS pair)."""
+        (KS odd: bits 0-1, KS even: bits 3-4, one byte per KS pair).  K3 is
+        the bit after K2, where the GTMedia V8 UHD's TM1629 has a key."""
         return ((ks - 1) // 2) * 8 + ((ks - 1) % 2) * 3 + (k - 1)
 
-    def press_key(self, code, hold_reads=1):
-        """Press a front-panel key: the next hold_reads key reads answer with
-        the key's bit set (code from key_code()), later reads with no key.
-        Any thread may call it."""
+    def press_key(self, code, hold_reads=None):
+        """Press a front-panel key: the next hold_reads key reads (None: the
+        board's number, self.hold_reads) answer with the key's bit set (code
+        from key_code()), later reads with no key.  Any thread may call it."""
+        hold_reads = self.hold_reads if hold_reads is None else hold_reads
         self.key_bytes = [0x00] * self.KEY_BYTES
         self.key_bytes[code // 8] |= 1 << (code % 8)
         self._press_reads_left = hold_reads

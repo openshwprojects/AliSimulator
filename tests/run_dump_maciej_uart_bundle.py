@@ -24,7 +24,7 @@ from unittest.mock import patch
 import uuid
 import zipfile
 
-from run_maciej_bootloader_update import SimulatorTransport
+from run_maciej_bootloader_update import SimulatorTransport, same_file
 
 ROOT = Path(__file__).resolve().parents[1]
 BIN = ROOT / "firmware/maciej_app/bin"
@@ -126,7 +126,7 @@ def run(args):
         assert bundle.testzip() is None, "Broken ZIP CRC"
         assert sorted(bundle.namelist()) == sorted(sources), "Unexpected ZIP contents"
         for name, source in sources.items():
-            assert bundle.read(name) == source.read_bytes(), f"Stale ZIP member: {name}"
+            assert same_file(bundle.read(name), source), f"Stale ZIP member: {name}"
             (extracted / name).write_bytes(bundle.read(name))
     (extracted / "README_UART.txt").read_bytes().decode("ascii")
     help_result = subprocess.run([sys.executable, "-I", str(extracted / "maciej_uart.py"),

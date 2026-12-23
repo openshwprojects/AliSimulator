@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 from maciej_image import extract_application, validate_image
 from maciej_uart import BootloaderClient, FLASH_SIZE, MAIN_OFFSET, validate_maincode
-from run_maciej_bootloader_update import APP_BANNER, SimulatorTransport
+from run_maciej_bootloader_update import APP_BANNER, SimulatorTransport, same_file
 
 BIN = ROOT / "firmware/maciej_app/bin"
 STEM = "elektroda_ali_m3801_maciej_v3"
@@ -71,7 +71,7 @@ def check_artifacts():
         assert bundle.testzip() is None, "Broken ZIP CRC"
         assert sorted(bundle.namelist()) == sorted(sources), "Unexpected ZIP members"
         for name, source in sources.items():
-            assert bundle.read(name) == source.read_bytes(), "Stale ZIP member: " + name
+            assert same_file(bundle.read(name), source), "Stale ZIP member: " + name
         bundle.read("README_UART.txt").decode("ascii")
     print("[PASS] Shipped v3 manifest, flash/payload/app hashes, preservation, and ZIP bytes", flush=True)
     return flash, manifest

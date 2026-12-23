@@ -52,7 +52,7 @@ import numpy as np                                                   # noqa: E40
 
 from maciej_image import extract_application, validate_image        # noqa: E402
 from maciej_uart import BootloaderClient, FLASH_SIZE, MAIN_OFFSET, validate_maincode   # noqa: E402
-from run_maciej_bootloader_update import APP_BANNER, SimulatorTransport  # noqa: E402
+from run_maciej_bootloader_update import APP_BANNER, SimulatorTransport, same_file  # noqa: E402
 from front_panel import make_panel                                  # noqa: E402
 from tm1650_decoder import TM1650Decoder                             # noqa: E402
 from ali.usb_host import VirtualHub, VirtualKeyboard, VirtualModem, VirtualMouse, VirtualStick   # noqa: E402
@@ -161,7 +161,7 @@ def check_artifacts():
                "README_UART.txt": BIN / "README_UART_v4.txt"}
     with zipfile.ZipFile(BIN / "maciej_uart_v4.zip") as bundle:
         ok = bundle.testzip() is None and sorted(bundle.namelist()) == sorted(sources) and \
-            all(bundle.read(n) == p.read_bytes() for n, p in sources.items())
+            all(same_file(bundle.read(n), p) for n, p in sources.items())
         bundle.read("README_UART.txt").decode("ascii")
     check(ok, "maciej_uart_v4.zip holds the current updater, payload and ASCII instructions")
     return flash, application, manifest

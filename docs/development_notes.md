@@ -651,9 +651,11 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   as display-enable in mode byte 0x48), and the Opticum HD X4 220 drives a
   **Lemontree EuP MCU** at I2C 0x28 on SCL 62 / SDA 171 (`lemontree_decoder.py`:
   8-byte CRC-16/XMODEM frames for 4-digit display and key polling). The S3922
-  Amikos have a CH455 on GPIO 180 / 181, the GTMedia V8 UHD a TM1628-class chip
-  on 181 / 180 / 186 with 16-segment digits, whose words the decoder reads as the
-  7-segment digit next to them (`glyphs` in `front_panel.py` for "5"/"S" and "t").
+  Amikos have a CH455 on GPIO 180 / 181, the GTMedia V8 UHD a TM1629 on
+  181 / 180 / 186 with 16-segment digits, which the decoder shows as 7-segment
+  ones (`glyphs` in `front_panel.py`: the letters the box draws with the digit's
+  middle and diagonals), and three keys (down, up, power), each a bit of the first
+  key byte, which its driver takes at the second equal read (`hold_reads`).
   The Strong Prima VIII has no LED driver -- its CH455 driver talks to a
   software I2C bus with no pins -- but two **buttons straight on GPIO 31
   (channel up) and 9 (channel down)**, pulled up, which its application polls

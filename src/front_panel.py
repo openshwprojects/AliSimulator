@@ -26,8 +26,10 @@ follow the firmware's GPIO writes and answer its key reads.
     uPD16312-class chip on the same bus with STB = GPIO 14, its digits in
     grids 4, 2, 3, 1 with their own segment wiring (" ON ", "----", then the
     channel number "0004"); its firmwares' key maps have no panel keys.  The
-    Ferguson Ariva 52E's PT6964 sits on CLK = GPIO 65, DIO = GPIO 66, STB =
-    GPIO 64 (its segment wiring is not known).
+    GTMedia V8 UHD's TM1629 (CLK = GPIO 181, DIO = GPIO 180, STB = GPIO 186)
+    has 16-segment digits and three keys, bits 0 to 2 of the first key byte:
+    down, up and power.  The Ferguson Ariva 52E's PT6964 sits on CLK = GPIO 65,
+    DIO = GPIO 66, STB = GPIO 64 (its segment wiring is not known).
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -61,6 +63,21 @@ _R265_LITE = dict(chip="tm1650", scl=57, sda=58, labels={(1, 4): "▼", (7, 4): 
 # channel-editing menu, down moves that menu's highlight)
 _FERGUSON_KEYS = {(4, 1): "▼", (4, 2): "EXIT", (5, 1): "◀", (5, 2): "MENU", (6, 1): "▶", (6, 2): "PWR",
                   (7, 1): "▲", (7, 2): "OK"}
+
+# The GTMedia V8 UHD's 16-segment digits: bits 0, 1 = a, 2 = b, 3 = c, 4, 5 = d, 6 = e, 7 = f, 11, 12 = g, 9 and
+# 14 the middle upright, 8, 10, 13 and 15 the diagonals.  Its font (the pairs of a character and its word at
+# 0x81E559C4 in the bootloader and 0x80FB529C in the main code) draws many letters in the digit's left half or
+# with the middle and the diagonals, which the segments a..g alone show as something else or not at all: these
+# words, and the 7-segment look of the letters they are (q like g, K like H, V like U, Z like 2)
+_V8_UHD_GLYPHS = {
+    0x4870: 0x5F, 0x0860: 0x58, 0x4A60: 0x5E, 0x48E1: 0x7B,     # a c d e
+    0x4AA1: 0x6F, 0x48C0: 0x74, 0x4000: 0x10, 0x4233: 0x30,     # g h i I
+    0x4821: 0x1E, 0x4223: 0x1E, 0xC600: 0x76, 0x0060: 0x38,     # j J K l
+    0x81CC: 0x37, 0x0AC1: 0x73, 0x4A81: 0x6F, 0xD206: 0x50,     # N p q R
+    0x48A1: 0x6D, 0x5A10: 0x78, 0x4203: 0x78, 0x4060: 0x1C,     # s t T u
+    0x2040: 0x1C, 0x24C0: 0x3E, 0x4AA0: 0x6E, 0x4300: 0x6E,     # v V y Y
+    0x4500: 0x6E, 0x2820: 0x5B, 0x2433: 0x5B,                   # Y (the main code's) z Z
+}
 
 
 def _fd650k(scl, sda):
@@ -210,12 +227,14 @@ PANELS = [
     # SDA = GPIO 181 (" ON " -> " on ")
     ("HD9265+", dict(chip="tm1650", scl=180, sda=181, labels={})),
     ("AMIKO_Mini_4K", dict(chip="tm1650", scl=180, sda=181, labels={})),
-    # GTMedia V8 UHD (S3922): a TM1628-class chip on CLK = GPIO 181, DIO = GPIO 180, STB = GPIO 186 with
-    # 16-segment digits, a RAM word each from RAM 2: bits 0, 1 = a, 2 = b, 3 = c, 4, 5 = d, 6 = e, 7 = f,
-    # 11, 12 = g, 9 and 14 the middle upright (its font table at 0x80F10528: '0' = 0x00FF, '1' = 0x180C,
-    # '2' = 0x1877); "boot" -> " on " -> "Strt", whose 'S' and 't' the seven segments miss
+    # GTMedia V8 UHD (S3922): a TM1629 (PAN_TM1629_0) on CLK = GPIO 181, DIO = GPIO 180, STB = GPIO 186 with
+    # 16-segment digits, a RAM word each from RAM 2 (_V8_UHD_GLYPHS); "boot" -> " on " -> "Strt".  Its three
+    # keys, from the driver's table of key words (0x80FB53F0) and the names its Factory Test Page has for their
+    # panel codes (0x801A2DF0): word 1 = 0xFFFF005C down, 2 = 0xFFFF0054 up, 4 = 0xFFFF0044 power.  The driver
+    # takes a key at its second equal read
     ("GTMedia_V8UHD", dict(chip="tm1628", clk=181, dio=180, stb=186, digit_addrs=(2, 4, 6, 8),
-                           seg_map=(0, 2, 3, 4, 6, 7, 11, 15), glyphs={0x48A1: 0x6D, 0x5A10: 0x78}, labels={})),
+                           seg_map=(0, 2, 3, 4, 6, 7, 11), glyphs=_V8_UHD_GLYPHS, hold_reads=3,
+                           labels={(1, 1): "▼", (1, 2): "▲", (1, 3): "PWR"})),
     # Amiko T58 (4 MB SPI, single-CPU M3821) and Amiko Eco TC-200 (8 MB SPI, dual-CPU M3821A): CH455
     # (PAN_CH455_0) on GPIO bank 4, SCL = GPIO 128, SDA = GPIO 129 (" ON " -> " on ")
     ("AMIKO_T58", dict(chip="tm1650", scl=128, sda=129, labels={})),
@@ -408,10 +427,11 @@ def make_panel(dump, log_handler=None):
                             digit_addrs=spec.get("digit_addrs", (0, 2, 4, 6)),
                             seg_map=spec.get("seg_map", TM1628Decoder.STANDARD_SEG_MAP),
                             vfd_14seg=spec.get("vfd_14seg", False), glyphs=spec.get("glyphs"),
-                            log_handler=log_handler)
-        keys = [(labels.get((ks, k), f"{ks}-{k}"), TM1628Decoder.key_code(ks, k))
-                for ks in range(1, 11) for k in (1, 2)]
-        desc = f"TM1628 on CLK {spec['clk']} / DIO {spec['dio']} / STB {spec['stb']}, keys KS1-10 × K1-2"
+                            hold_reads=spec.get("hold_reads", 1), log_handler=log_handler)
+        matrix = sorted({(ks, k) for ks in range(1, 11) for k in (1, 2)} | set(labels))     # (a TM1629 has more K lines)
+        keys = [(labels.get((ks, k), f"{ks}-{k}"), TM1628Decoder.key_code(ks, k)) for ks, k in matrix]
+        desc = (f"TM1628 on CLK {spec['clk']} / DIO {spec['dio']} / STB {spec['stb']}, "
+                f"keys KS1-10 × K1-{max(k for _ks, k in matrix)}")
     else:
         dec = TM1650Decoder(scl_gpio=spec["scl"], sda_gpio=spec["sda"], log_handler=log_handler,
                             digit_order=spec.get("digit_order", (0, 1, 2, 3)),

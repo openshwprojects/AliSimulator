@@ -441,7 +441,7 @@ class TvGui:
         self.keys.put(key)
 
     def press_panel(self, code):
-        self.panel.press_key(code)              # answered by the next key read (one key event)
+        self.panel.press_key(code)              # answered by the next key reads the board needs (one key event)
 
     def save(self):
         self.keys.put("__save__")

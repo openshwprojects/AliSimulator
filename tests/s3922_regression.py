@@ -1,6 +1,6 @@
 """
 Shared body of the S3922 regressions (run_dump_hd9265_*_app_starts.py,
-run_dump_mini_4k_*_app_starts.py, run_dump_v8uhd_app_starts.py): the flash
+run_dump_mini_4k_*_app_starts.py, run_dump_v8_uhd_app_starts.py): the flash
 image's layout -- the NCRC chunk chain, the ARM core's boot code at 0x800 and
 the HEAD record that names the MIPS bootloader --, then a boot
 (chips/s3922.py) until the application has drawn, with the checks on what it
@@ -22,16 +22,20 @@ from simulator import AliMipsSimulator, default_engine, flash_size_for, resolve_
 
 STEP = 1_000_000                        # instructions between the run's checks of its targets
 SETTLE_S = 3                            # emulation time given to the drawing after the last target
+KEY_S = 10                              # and to the application to take a panel key
 
 
 def run(dump, title, bootloader, load_address, main_chunk, names, panel, min_ge_ops, uart=(), limit=400_000_000,
-        retries=1):
+        retries=1, panel_keys=None):
     """bootloader: the first chunk's version, whose code the HEAD record sends
     to load_address; main_chunk: (offset, name, version) of the main code,
     which names each of `names`; panel: the texts the front panel shows, in
     this order; min_ge_ops: the graphics-engine commands the application's
-    screen takes; uart: texts of the UART output.  `retries` boots again on the
-    Unicorn engine (its slice-stop race, README "Things learned")."""
+    screen takes; uart: texts of the UART output; panel_keys: (address of the
+    word where the application keeps the last panel key, {label in
+    front_panel.py: panel code}), each of which is pressed on that screen.
+    `retries` boots again on the Unicorn engine (its slice-stop race, README
+    "Things learned")."""
     print(f"=== Regression Test: {title} ===")
     path = resolve_dump(dump)
     with open(path, "rb") as f:
@@ -63,7 +67,7 @@ def run(dump, title, bootloader, load_address, main_chunk, names, panel, min_ge_
         sim.setSPIDump(False)
         sim.setI2CDump(False)
         sim.setUartHandler(lambda c, out=out: out.append(c if isinstance(c, str) else chr(c)))
-        decoder, _keys, desc = make_panel(path, log_handler=lambda m: None)
+        decoder, keys, desc = make_panel(path, log_handler=lambda m: None)
         decoder.dump_enabled = False
         sim.setGpioHandler(decoder.on_gpio_write)
         sim.loadFile(path)
@@ -108,6 +112,17 @@ def run(dump, title, bootloader, load_address, main_chunk, names, panel, min_ge_
     check(shown(), f"front panel ({desc}): {' -> '.join(f'[{t}]' for t in panel)} (seen: {texts})")
     check(sim.ge_ops >= min_ge_ops, f"{sim.ge_ops} graphics-engine commands ({min_ge_ops} wanted)")
     check(colours >= 10, f"the display engine's layers show the application's screen ({colours} colours)")
+    if panel_keys and error is None:
+        address, codes = panel_keys
+        got = {}
+        for label, code in keys:
+            if label in codes:
+                decoder.press_key(code)         # as long as a click in the GUI
+                end = sim._vtime() + KEY_S
+                while got.get(label) != codes[label] and sim._vtime() < end:
+                    sim.run(max_instructions=sim.instruction_count + STEP // 5)
+                    got[label] = int.from_bytes(sim.peek(address, 4), "little")
+        check(got == codes, f"each panel key arrives as its code: {', '.join(f'{k} 0x{v:08X}' for k, v in got.items())}")
     check(error is None, "the simulator runs on without an error")
     print(f"\n[{'PASS' if ok else 'FAIL'}] {title}")
     sys.exit(0 if ok else 1)

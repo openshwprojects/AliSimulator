@@ -3,6 +3,7 @@
 of the start is done by the simulator, the MIPS bootloader ("M3922---0.1.0") runs at 0x81E00200 and unpacks
 maincode, the application drives its 16-segment front panel ("boot" -> " on " -> "Strt") and draws its
 Factory Test Page (run_dump_v8_uhd_capture_screen.py) -- there is no user database in an update image.
+The box's three panel keys, pressed on that page, reach it as the codes it calls DOWN, UP and POWER.
 """
 import s3922_regression
 
@@ -15,4 +16,5 @@ s3922_regression.run(
     names=["ALI_S3922", "get_clock_3922"],
     panel=["boot", " on ", "Strt"],
     min_ge_ops=1000,
+    panel_keys=(0x80FEE5B4, {"▼": 0xFFFF005C, "▲": 0xFFFF0054, "PWR": 0xFFFF0044}),
 )
