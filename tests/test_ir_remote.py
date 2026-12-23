@@ -261,6 +261,9 @@ def main():
         ("254Combo_20200423_V1.32B3.abs", "ext00"),
         ("Ferguson_A255_V1.32B4.abs", "ext00"),
         ("Ferguson_A255 Slim_V1.30B4_20231103_EU.abs", "ext00"),
+        ("Ferguson_255comboS_V1.29B6_27122021.abs", "ext00"),
+        ("GTMedia_V9Super_MP_20201020_v400.bin", "ext00"),
+        ("Freesat_V9Super_v373.bin", "ext00"),
     ):
         if ir_remote.coding_for(dump_name) != want_coding:
             print(f"[FAIL] coding_for({dump_name!r}) -> {ir_remote.coding_for(dump_name)!r}, expected {want_coding!r}")

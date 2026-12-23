@@ -11241,7 +11241,7 @@ Combines the Ariva 154 Combo's dual DVB-S2 / DVB-T2/C front ends with the Ariva 
 * **Tuner:** RDA Microelectronics RDA5816 at I2C 0x0C (DVB-S2) + Rafael Micro R840 at I2C 0x1A (DVB-T2/C)
 * **Flash:** 8 MB SPI
 * **Front panel:** FD650K (TM1650-compatible) (SCL 107, SDA 108)
-* **IR coding:** nec
+* **IR coding:** ext00
 * **Image:** update, V1.29B6* (maincode "V1.29B6*"; bootloader "39094-01047"), 2021-12-27, 8388608 bytes, SHA-1 a780cf8437dc2b872d8f85e68b49caa5bfd6dd7a
 * **Layout:** HASG4 0x000000 (39094-01047, 2021-12-27), HDCPKey 0x02FE00 (00000001, 2018-10-31), maincode 0x030000 (V1.29B6*, 2021-12-27), seecode 0x43F400 (M3505 SEE, 2021-12-27), osd_string 0x5BF400 (1.1.0, 2021-12-27), ARIVA255Slim 0x5F0000 (1.0.0, 2017-11-1), seeback 0x61FF80 (1.0.0, 2021-12-27), data 0x68FF80 (1.0.0, 2021-12-27), cipluskey 0x6F0000 (1.0.0, 2017-11-1), defaultdb 0x700000 (1.0.0, 2017-11-1), userdb 0x72FF80 (1.0.0, 2021-12-27)
 * **Source:** [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_255Combo_s/software/Ferguson_Ariva_255_Combo_S_20231103-EU_version.zip), Ferguson (2023-11-03). Archive Ferguson_255comboS_V1.29B6_27122021.abs from FERGUSON ARIVA 255 COMBO S; added for expanded coverage.
@@ -12014,7 +12014,7 @@ Uses the pre-Mars partition layout on 8 MB SPI flash (`osd_string` at 0x180000 b
 * **Tuner:** Airoha AV2011 DVB-S2
 * **Flash:** 8 MB SPI
 * **Front panel:** FD650 (TM1650-compatible, PAN_FD650_0) (SCL 107, SDA 110)
-* **IR coding:** nec
+* **IR coding:** ext00
 * **Image:** dump, 00000001 (maincode "00000001"; bootloader "M3505---0.1.0"), 2017-09-16, 8388608 bytes, SHA-1 6aab7eca708af1bdd975d8a35ae4ae43505f3422
 * **Layout:** bootloader 0x000000 (M3505---0.1.0, 2017-11-17), platform 0x06FE00 (00000001, 2020-3-14), upg_maincode 0x070000 (00000001, 2017-09-16), upg_osd_string 0x0DE000 (0.0.1, 2017-11-23), upg_seecode 0x0E0000 (00000001, 2017-09-16), seecode 0x120000 (M3505 SEE, 2020-3-17), Logo 0x260000 (1.0.0, 2017-11-17), osd_string 0x280000 (1.1.0, 2020-3-14), Main Code 0x2B0000 (M3505, 2020-3-17), Softcam Key 0x5B0000 (1.0.0, 2017-06-27), Web TV 0x5D0000 (1.0.0, 2017-06-27), Preset DataBase 0x650000 (1.1.0, 2020-3-17), User Database 0x68FF80 (1.0.0, 2020-3-17)
 * **Source:** [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia (2020-10-20). Archive Freesat_V9Super_v373.bin from GTMEDIA V9 SUPER; added for expanded coverage.
@@ -12035,7 +12035,7 @@ Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 11
 * **Tuner:** Airoha AV2011 DVB-S2
 * **Flash:** 8 MB SPI
 * **Front panel:** tm1650 (SCL 107, SDA 110)
-* **IR coding:** nec
+* **IR coding:** ext00
 * **Image:** dump, 00000001 (maincode "00000001"; bootloader "M3505---0.1.0"), 2017-09-16, 8388608 bytes, SHA-1 0fe72c52086cff7d8e62784781889f60911b0ba4
 * **Layout:** bootloader 0x000000 (M3505---0.1.0, 2017-11-17), platform 0x06FE00 (00000001, 2019-7-4), upg_maincode 0x070000 (00000001, 2017-09-16), upg_osd_string 0x0DE000 (0.0.1, 2017-11-23), upg_seecode 0x0E0000 (00000001, 2017-09-16), seecode 0x120000 (M3505 SEE, 2019-7-4), Logo 0x260000 (1.0.0, 2017-11-17), osd_string 0x280000 (1.1.0, 2019-7-4), Main Code 0x2B0000 (M3505, 2019-7-4), Softcam Key 0x5B0000 (1.0.0, 2017-06-27), Web TV 0x5D0000 (1.0.0, 2017-06-27), Preset DataBase 0x650000 (1.1.0, 2019-7-4), User Database 0x68FF80 (1.0.0, 2019-7-4)
 * **Source:** [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia (2020-10-20). Archive GTMedia_V9Super20190704.bin from GTMEDIA V9 SUPER; added for expanded coverage.
@@ -12056,7 +12056,7 @@ Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 11
 * **Tuner:** Airoha AV2011 DVB-S2
 * **Flash:** 8 MB SPI
 * **Front panel:** FD650 (TM1650-compatible, PAN_FD650_0) (SCL 107, SDA 110)
-* **IR coding:** nec
+* **IR coding:** ext00
 * **Image:** update, V210.400 MP (Main Code "M3505", 2020-10-20; bootloader "M3505---0.1.0", 2017-11-17; seecode "M3505 SEE"; Libcore 17.8.0@SDK4.0ia.17.8_20161212, Application 1.0.0@SDK4.0ia.17.8_20161212), 2020-10-20, 8388608 bytes, SHA-1 c9fdd3743b2bf9c61fc12a987e02e302f0cf9adb
 * **Layout:** bootloader 0x000000 (M3505---0.1.0, 2017-11-17), platform 0x06FE00 (00000001, FREESAT1 / V9SUPERXXXXXXXXX), upg_maincode 0x070000 (00000001), upg_osd_string 0x0DE000 (0.0.1), upg_seecode 0x0E0000 (00000001), seecode 0x120000 (M3505 SEE, 2020-10-20), Logo 0x260000 (1.0.0), osd_string 0x280000 (1.1.0), Main Code 0x2B0000 (M3505, 2020-10-20, LZMA -> 8.89 MB at 0x80000200), tempdata 0x5A8000 (1.0.0), Softcam Key 0x5B0000 (1.0.0), Web TV 0x5D0000 (1.0.0), Preset DataBase 0x650000 (1.1.0), User Database 0x68FF80 (1.0.0)
 * **Source:** [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia (2020-10-20). Archive GTMedia_V9Super_MP_20201020_V400.zip from the Freesat / Freesat V9 Super directory on satedu.cba.pl; fetched 2026-11-03.

@@ -143,7 +143,8 @@ def ir16_to_nec(ir16):
 #          neither -- 2026-10-14), the Ferguson Ariva T650i, T750i and T760i
 #          (the last two, on the default "nec", ignored DOWN on their
 #          first-install wizards, whose countdown then started the channel
-#          search; under "necfirst" too their DOWN moves the highlight) and the Comsat
+#          search; under "necfirst" too their DOWN moves the highlight), the Ariva
+#          255 Combo S and the GTMedia V9 Super (the same, 2026-12-23) and the Comsat
 #          TE 1050 HD (dump.bin; both Libcore 8.1c): extended NEC whose two
 #          address bytes are both rev8(hi) (0x00 on the Strongs' remotes, 0x01
 #          on the Cabletech's and the Ferguson's, 0xDF on the Comsat's),
@@ -174,7 +175,7 @@ IR_CODINGS = [("dump_maciej", "nec"), ("Ali_3801_Globo", "nec"), ("T90", "nec"),
               ("srt8115", "ext00"), ("urz0195", "ext00"), ("PRIMA VIII", "ext00"), ("Prima_VIII", "ext00"),
               ("T650i", "ext00"), ("T750i", "ext00"), ("T760i", "ext00"), ("A104_", "ext00"),
               ("A204_", "ext00"), ("A154", "ext00"), ("A254", "ext00"), ("254Combo", "ext00"),
-              ("A255", "ext00"), ("A53_", "ext00"), ("A54_", "ext00"),
+              ("A255", "ext00"), ("255combo", "ext00"), ("A53_", "ext00"), ("A54_", "ext00"), ("V9Super", "ext00"), ("V9_Super", "ext00"),
               ("dump.bin", "ext00"), ("URZ0083_", "ext00"), ("KM00183", "ext00"), ("THT501", "ext00"),
               ("ESR-250", "necfirst"), ("_S60_", "necfirst"), ("S16_", "necfirst"), ("Software_S50", "necfirst"),
               ("ALI3606_", "necfirst"), ("amiko_0A0", "necfirst"), ("OPTIMUSS_underline", "necfirst"), ("optimuss.underline", "necfirst"), ("OPTIMUSS-underline", "necfirst"), ("underline.3in1", "necfirst"), ("underline_3in1", "necfirst"), ("Edision.vip3", "necfirst"), ("miniplus_highspeed", "necfirst"), ("miniplus.highspeed", "necfirst"),

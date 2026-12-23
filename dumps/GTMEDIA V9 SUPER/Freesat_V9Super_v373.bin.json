@@ -15,7 +15,7 @@
       "scl": 107,
       "sda": 110
     },
-    "irCoding": "nec"
+    "irCoding": "ext00"
   },
   "image": {
     "kind": "dump",

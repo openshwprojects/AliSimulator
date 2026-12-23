@@ -27,7 +27,7 @@
       "scl": 107,
       "sda": 108
     },
-    "irCoding": "nec"
+    "irCoding": "ext00"
   },
   "image": {
     "kind": "update",
