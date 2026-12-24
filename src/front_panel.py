@@ -454,6 +454,12 @@ PANELS = [
     ("EL 9119 HDMI", _m3105(8, 7)),
     ("SAMTEL7000mpg4", _m3105(8, 7)),
     ("EL 999 MPEG4", _m3105(9, 10)),
+    # Startrack 140 HD (M3618, chips/m3801.py): a CH455 (uPAN_CH455_0) on the pins of the M3801 boxes, " ON " -> " on " ->
+    # "Strt" -> "noCH".  Its driver knows the M3105 boxes' seven keys and one more, EXIT on DIG3 (the panel codes it
+    # reports for them, 0xFF20 .. 0xFF08, are in its key table)
+    ("StarTrack 140 HD", dict(chip="tm1650", scl=31, sda=9,
+                              labels={(1, 4): "▼", (2, 4): "▲", (3, 4): "OK", (4, 4): "MENU", (5, 3): "EXIT", (5, 4): "◀",
+                                      (6, 4): "▶", (7, 4): "PWR"})),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

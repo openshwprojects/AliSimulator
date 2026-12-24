@@ -315,6 +315,18 @@ M3503).
   12, 13 and 15, and waits for the right answer for ever
   (`run_dump_sr150_board_check.py`). That is its maker's copy protection; the chip
   is not in the dump, and the simulator does not model it or make up an answer.
+  The M3618 (Startrack 140 HD, `dumps/STARTRACK 140 HD/`: 4 MB of SPI flash, SDK
+  4.0 of February 2014) is a DVB-S2 member of the M3801 family, as the M3612 of the
+  Amiko HD8140, and needed nothing new: an S3501 and an AV2012 on SCB0, a CH455 on
+  GPIO 31 / 9 with the M3105D boxes' seven keys and EXIT on one more position. There
+  is no channel in its dump, so it opens its main menu by itself. With a signal on
+  one transponder and the transport stream behind it, that transponder's search finds
+  "AliSimulator TV" and the banner shows the stream's clock and guide
+  (`run_dump_startrack_140hd_signal_capture_screen.py`). Two oddities there are the
+  firmware's own: the time line of its programme guide starts at a wrong time, since
+  it adds the region's offset from UTC twice (3 hours early for its default,
+  Argentina; right with the offset switched off), and it calls a channel without
+  pictures "Scrambled".
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),
@@ -1631,7 +1643,9 @@ asked over the serial port (`panel_serial.py`). The Strong SRT 8115's applicatio
 for the key itself, behind a dark screen, and then restarts its box, as other
 firmwares do after a factory reset or an update: it sets the chip's watchdog to
 overflow within milliseconds (0xFFFFF000 and up; the boxes' real watchdogs start
-seconds before the overflow) and waits in a `b .` loop. In all of these but the
+seconds before the overflow) and waits in a `b .` loop. So does the Startrack 140
+HD's, with the time on its panel; it reads the remote all along but takes no key in
+the first seven seconds (`down_s` in its test). In all of these but the
 first the simulator runs no code from there on; when the key comes, or at once
 for a restart, the box starts again in a new simulator with what it kept
 (`loadFile(..., kept=...)`), as the window and `remote_survey.py --power` do it.
@@ -1652,8 +1666,8 @@ and 60DF708F, at 0x180 of its flash), and the one its application knows sends
 of each kind off and on: the Prima VIII (PMU), the Amiko T58 (8051 core), the
 URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium and the
 EL-9119 (the M3329's loop and the M3105's), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
-two forms), the StarSat SR-X4000D (the one on the serial port), the SRT 8115
-(the watchdog) and the Neosat NEO 2015 (the jump to the flash, `in_place`);
+two forms), the StarSat SR-X4000D (the one on the serial port), the SRT 8115 and
+the Startrack 140 HD (the watchdog) and the Neosat NEO 2015 (the jump to the flash, `in_place`);
 `test_standby.py` checks the controllers and the watchdog alone,
 `test_panel_mcu.py` and `test_panel_serial.py` the microcontrollers.
 

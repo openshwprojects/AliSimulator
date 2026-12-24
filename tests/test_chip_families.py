@@ -118,6 +118,7 @@ EXPECTED = [
     ("PICCO_S2_v.1248.abs", "C3503"),                             # Edision Picco S2: bootloader "3510DB 1.1.1", no SEE, get_clock_3503D (C3503D)
     ("STB_HD_T90_N2-3_1.3.2PVR_2014-01-05.abs", "M3801"),
     ("Edision.optimuss.underline.3in1.0E06080emu_1.3.79.abs", "M3801"),  # Edision Optimuss Underline 3in1: ALi M3612 (single-CPU S3811, chip ID 0x3811)
+    ("STARTRACK 140 HD/StarTrack 140 HD M3618 V2018.abs", "M3801"),  # Startrack 140 HD: ALi M3618, 4 MB SPI (single CPU, SDK 4.0, S3501 + AV2012)
     ("srt8115.BIN", "M3801"),
     ("CABLETECH_urz0194s_v1_0_8.bin", "M3801"),
     ("EN25Q32B.bin", "M3801"),

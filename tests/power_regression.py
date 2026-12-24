@@ -35,17 +35,18 @@ BOOT_S = 200            # the firmware's time to its first screen, at most
 OFF_S = 60              # ... from POWER to a dark screen, and from there to the standby
 
 
-def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8, in_place=False):
+def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8, in_place=False, down_s=0):
     """Exits the process with the test's result.  way: how this box goes off,
     "bootloader", "controller" or "application" (see above).  settle_s: how long
     after its first drawing the application takes the key (some save their settings
     first), and how long its second start gets before the comparison.  min_colours:
     what counts as a screen, more than a bootloader's bar.  in_place: the
-    application's restart is a jump to the start of the flash, not the watchdog."""
+    application's restart is a jump to the start of the flash, not the watchdog.
+    down_s: how long after the dark screen the application takes no key yet."""
     print(f"=== {title}: POWER switches it off and on again ===")
     for left in range(1 if default_engine() == "cpp" else 2)[::-1]:     # (Unicorn's slice-stop race, see screen_regression.py)
         try:
-            ok = _run(dump, way, settle_s, max_diff_pct, min_colours, in_place)
+            ok = _run(dump, way, settle_s, max_diff_pct, min_colours, in_place, down_s)
             break
         except SimulatorCrash as e:
             print(f"[{'WARN' if left else 'FAIL'}] {e}" + ("; booting again" if left else ""))
@@ -54,7 +55,7 @@ def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8, in_place
     sys.exit(0 if ok else 1)
 
 
-def _run(dump, way, settle_s, max_diff_pct, min_colours, in_place):
+def _run(dump, way, settle_s, max_diff_pct, min_colours, in_place, down_s):
     name = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("run_dump_", "")
     start, ok, sim = time.time(), True, None
     panel, _buttons, _description = make_panel(dump, log_handler=lambda m: None)
@@ -127,6 +128,7 @@ def _run(dump, way, settle_s, max_diff_pct, min_colours, in_place):
     does = "controller" if sim.standby is not None and sim.standby.off else "bootloader" if sim.platform.in_standby(sim) else "application"
     check(does == way, {"controller": "the main processor has no power", "bootloader": "the bootloader waits for the key",
                         "application": "the application waits for the key"}[does])
+    run_for(down_s)
     shot("the box is off")
     sim.press_key("OK")
     run_for(3)

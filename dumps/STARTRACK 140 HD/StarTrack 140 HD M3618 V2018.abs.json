@@ -1,0 +1,45 @@
+{
+  "file": "StarTrack 140 HD M3618 V2018.abs",
+  "device": {
+    "brand": "Startrack",
+    "model": "140 HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player (2014)",
+    "board": "V2018 (by the file's name)",
+    "soc": "ALi M3618 (by the file's name and the maincode chunk's, \"M3618 DVB-S\"; the single-CPU M3801 / S3811 family, chip ID 0x3811, as the M3612 of the Amiko HD8140)",
+    "family": "M3801 (chips/m3801.py)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501_0) on SCB0 at I2C 0x33",
+    "demodModel": {"chip": "s3501", "address": 51},
+    "tuner": "Airoha AV2012 DVB-S2 on SCB0 at I2C 0x63",
+    "tunerModel": {"chip": "av2012", "address": 99},
+    "flash": "4 MB SPI",
+    "panel": {"chip": "CH455 (TM1650-compatible, uPAN_CH455_0)", "scl": 31, "sda": 9},
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3618 DVB-S (the maincode chunk's, 2014-4-14; application 1.0.0@SDK4.0bd.8.21_20140212, Libcore 8.21.0)",
+    "date": "2014-04-14",
+    "size": 4194304,
+    "sha1": "7ff19fff722d223d978d0c276bd1383d2d0d0343",
+    "layout": "bootloader 0x000000 (1.0.0, 2012-02-06, id 0x23010010), HDCPKey 0x04FE00 (Demo M3501, 2012-02-06), maincode 0x050000 (M3618 DVB-S, 2014-4-14, 1915001 bytes, 6.7 MB unpacked to 0x80000200), Boot logo 0x280000 (1.0.0, 2012-02-06), Menuback 0x290000 (1.0.0, 2012-02-06), biss_key 0x2A0000 (1.0.0, 2013-11-27), ota_config 0x2B0000 (1.0.0, 2013-11-27), defaultdb 0x2C0000 (1.1.0, 2014-2-19), userdb 0x2DFF80 (1.0.0, 2014-4-14, to the end of the flash)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/4j7g13jcklwdstf/Dump_StarTrack_140_HD_M3618_V2018.rar/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2014-11-20",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump and a text file).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", " on ", "Strt", "noCH"],
+    "note": "Boots as the M3801 family (2026-12-24) without anything of its own.  The bootloader shows \" ON \" on the front panel's CH455 (SCL = GPIO 31, SDA = GPIO 9) and unpacks the main code; the application (ALi's SDK 4.0 of February 2014) shows \" on \" after 38 s, \"Strt\" and \"noCH\": there is no channel in this dump, so after a minute it opens its HD main menu (Installation, System Setup, Edit Channel, Tools, Media Player).  The panel's driver knows eight keys, seven on DIG4 (down, up, OK, MENU, left, right, POWER) and EXIT on DIG3, and each does what the remote's does.  Its key table has five remotes (codes 0x02xx, 0x00xx, 0x04xx, 0x14xx, 0x80xx); the simulator sends the one with the most keys, 0x04xx.  POWER: \"oFF \" for three seconds, then the clock, \"21OO\"; the application reads the remote but takes no key for the first seven seconds, and the next POWER restarts the box by the watchdog (a minute; run_dump_startrack_140hd_power.py).  Antenna Setup tunes the AV2012 to the satellite's first transponder: Thaicom 5, 3408 V 5000, 1745 MHz with the driver's 3 MHz offset for narrow carriers.  With a signal there, the search of that transponder finds the test stream's channel, and the box shows its banner with the two programmes (run_dump_startrack_140hd_signal_capture_screen.py); after 12 s it says \"Scrambled\", for that stream has tables only, no pictures.  The programme guide's time line starts at another time than the clock beside its title says, 3 hours early: the firmware adds the region's offset from UTC (Argentina) twice; with the offset switched off it is right.  Without the demodulator in the sidecar the application stops at \"ERROR: reset nim failed!!!\"."
+  },
+  "desc": [
+    "Startrack 140 HD: the 4 MB flash of an ALi M3618 box, read by Kazmi Elecom.  The M3618 is an HD chip with one CPU, as the M3612 in the Amiko HD8140; the demodulator is a separate S3501.",
+    "The satellite list has 17 entries, of which one is switched on: Thaicom 5 in the C band, with 54 transponders.  There is no channel."
+  ]
+}

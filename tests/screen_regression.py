@@ -112,7 +112,7 @@ class SimulatorCrash(Exception):
 def run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct=0.0, min_colours=8,
         panel_text=None, title=None, retries=1, navigation=(), nav_diff_pct=None, nav_settle_s=0,
         signal=False, tuner=True, mux=False, slice_instructions=5_000_000, probe_s=10,
-        signal_frequencies=None, ge=True, wake_on=None, nav_redraw_s=120):
+        signal_frequencies=None, ge=True, wake_on=None, nav_redraw_s=120, nav_slice=5_000_000):
     """Boot `dump`, wait for min_ge_ops GE commands plus settle_s seconds, capture,
     compare with `expected` (a PNG in tests/expected/).  Exits the process
     with the test's result.  A run the simulator itself crashes (the asynchronous
@@ -135,7 +135,10 @@ def run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct=0.0, mi
     screen alone tells drawn (min_ge_ops is not looked at) and when a redraw
     is over (no change for a while).
     nav_redraw_s: how long a navigation step waits for its redraw to end; a
-    page that redraws all the time never goes quiet, so it waits this long."""
+    page that redraws all the time never goes quiet, so it waits this long.
+    nav_slice: the instructions run between two looks at the screen during the
+    navigation, seconds of an idle firmware's time; for a screen that is up for
+    a few seconds only, less."""
     print(f"=== {title or dump}: capture and verify the OSD drawn through the graphics engine ===")
     if default_engine() == "cpp":
         retries = 0     # the retries cover Unicorn's slice-stop race; the C++ core is deterministic,
@@ -145,7 +148,7 @@ def run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct=0.0, mi
             _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_colours,
                  panel_text, title, navigation, max_diff_pct if nav_diff_pct is None else nav_diff_pct,
                  nav_settle_s, signal, tuner, mux, slice_instructions, probe_s, signal_frequencies, ge, wake_on,
-                 nav_redraw_s)
+                 nav_redraw_s, nav_slice)
         except SimulatorCrash as e:
             if attempt < retries:
                 print(f"[WARN] simulator crashed ({e}); booting again (retry {attempt + 1} of {retries})")
@@ -157,7 +160,7 @@ def run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct=0.0, mi
 
 def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_colours, panel_text, title,
          navigation, nav_diff_pct, nav_settle_s, signal, tuner, mux, slice_instructions, probe_s, signal_frequencies,
-         ge=True, wake_on=None, nav_redraw_s=120):
+         ge=True, wake_on=None, nav_redraw_s=120, nav_slice=5_000_000):
     make_expected = "--make-expected" in sys.argv or os.environ.get("MAKE_EXPECTED") == "1"
     name = os.path.splitext(os.path.basename(expected))[0].replace("_screen", "")
     sim = AliMipsSimulator(rom_size=flash_size_for(dump), log_handler=lambda m: None)
@@ -284,7 +287,7 @@ def _run(dump, expected, boot_limit_s, settle_s, min_ge_ops, max_diff_pct, min_c
         crash here is retried from a fresh boot like one during the boot."""
         before = fw()
         try:
-            sim.run(max_instructions=sim.instruction_count + 5_000_000, max_vtime=until)
+            sim.run(max_instructions=sim.instruction_count + nav_slice, max_vtime=until)
         except Exception as e:
             raise SimulatorCrash(f"{type(e).__name__}: {e} at {time.time() - start:.0f} s (after the boot)") from e
         if (sim.mu.reg_read(UC_MIPS_REG_PC) & ~1) == 0:

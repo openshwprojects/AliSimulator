@@ -10,7 +10,7 @@ For building a small C application for `dump_maciej.bin`, preserving its factory
 
 | Chip | Module | Chip ID | Receivers | Images | Second CPU (SEE) |
 |---|---|---|---|---|---|
-| ALi M3801 / M3612 (the silicon reports itself as S3811) | `src/chips/m3801.py` | 0x3811 | DVB-T HD, DVB-C HD, DVB-S2 HD and DVB-S2 + DVB-T2/C combo | 18 (+ the SDK test program `ali_sdk.bin`) | no |
+| ALi M3801 / M3612 / M3618 (the silicon reports itself as S3811) | `src/chips/m3801.py` | 0x3811 | DVB-T HD, DVB-C HD, DVB-S2 HD and DVB-S2 + DVB-T2/C combo | 19 (+ the SDK test program `ali_sdk.bin`) | no |
 | ALi M3601A / M3601E / M3601S / M3602 / M3606 (the M36xx family) | `src/chips/m3602.py` | 0x3602 (M3602), 0x3603 (M3601 / M3606) | DVB-T, DVB-C and DVB-S2 HD | 73 | M3601A / M3606 / S3606H: yes (the `seecode` chunk) |
 | ALi M3503 / M3510 / M3511 / M3515 / M3516A / M3516C / M3516F | `src/chips/m3503.py` | 0x3503 (0x35030001 rev B on M3510B / M3511 / M3515 / M3516) | DVB-S2 HD and DVB-S2 + DVB-T2/C combo (128 / 256 MB DDR3) | 20 | ESR-250: no; the others: yes |
 | ALi C3503C / C3503D / C3507 (M3510C / M3510D / M3507) | `src/chips/c3503.py` | 0x3503 (0x3503C000 on C3503C, 0x3503D000 on C3503D), 0x3507 (C3507) | DVB-S2 HD | 5 | no |
@@ -63,7 +63,7 @@ With "Signal + TS" on, the tuner reports a lock and the demultiplexer model (`sr
 
 ## Tested devices
 
-One row per box (120 boxes, 195 images; the SDK test program `ali_sdk.bin` is not listed). "Boots", "App runs" and "OSD drawn" are what the sidecar records for the box's images; "Remote", "UART console" and "Signal + TS" mean a test in `tests/` covers it on that box (a `-` there means not tested, not necessarily not working).
+One row per box (121 boxes, 196 images; the SDK test program `ali_sdk.bin` is not listed). "Boots", "App runs" and "OSD drawn" are what the sidecar records for the box's images; "Remote", "UART console" and "Signal + TS" mean a test in `tests/` covers it on that box (a `-` there means not tested, not necessarily not working).
 
 | Box | SoC | Front panel (GPIO) | Tuner | Images | Boots | App runs | OSD drawn | Remote | UART console | Signal + TS |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -179,6 +179,7 @@ One row per box (120 boxes, 195 images; the SDK test program `ali_sdk.bin` is no
 | Satellite board s15125 (2005) | M3329 | TM1650-compatible (SCL 15, SDA 16) | - | 1 | yes | yes | yes | yes | - | - |
 | Skystar 1500 super plus | M3328F | TM1628-class 3-wire (CLK 15, DIO 16, STB 7) | internal DVB-S ("5812" tuner) | 1 | yes | yes | yes | yes | - | - |
 | StarSat SR-X4000D | M3329C | SMTM51 MCU on the first UART (0xB8001300) | internal DVB-S | 1 | yes | yes | yes | yes | - | - |
+| Startrack 140 HD | M3618 / M3801 | CH455 (SCL 31, SDA 9) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | yes |
 | Startrack M3328F A1-5812 | M3328F | 74HC164 + 4-digit LED and 8 keys (CLK 4, DATA 5, DIG 11 / 12 / 18 / 14, scan 3 / 2) | internal DVB-S ("5812" tuner) | 1 | yes | yes | yes | yes | - | - |
 | Startrack SR-140 plus | M3328 | 74HC164 + 4-digit LED and 8 keys (CLK 15, DATA 5, DIG 11 / 12 / 18 / 14, scan 3 / 2) | internal DVB-S (AV2020 tuner) | 1 | yes | yes | yes | yes | - | - |
 | Startrack SR-150 | M3105D | FD650K (SCL 9, SDA 10) | - (S3501) | 1 | yes | yes (stops at its start: waits for the maker's copy-protection chip) | no | - | - | - |
