@@ -33,6 +33,16 @@ def sha256(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def one_box(transport):
+    """The application's restart (start.S: platform_restart) first sets the chip's watchdog to go off
+    at once, and jumps to the original loader itself when no reset has come after 0.3 s.  Without a
+    watchdog the simulator takes that for a box that restarts itself (ali/standby.py): it stops, for
+    its owner to start a new one.  This test is about the other way, in one simulator that keeps
+    running: with the watchdog's model attached the counter only counts (its overflow is recorded),
+    and the application goes on to its jump."""
+    transport.sim.attach_watchdog()
+
+
 def run_smoke(args, prefix):
     from maciej_image import package_image
     import maciej_uart as updater
@@ -47,6 +57,7 @@ def run_smoke(args, prefix):
     image = output / "initial.bin"
     image.write_bytes(package.flash)
     transport = SimulatorTransport(image, engine=args.engine)
+    one_box(transport)
     result = {"engine": args.engine, "mode": "restart/capture smoke",
               "flash_sha256": sha256(package.flash), "restarts": []}
     try:
@@ -108,6 +119,7 @@ def run(args, prefix):
     initial_path = output / "initial.bin"
     initial_path.write_bytes(initial.flash)
     transport = SimulatorTransport(initial_path, engine=args.engine)
+    one_box(transport)
     report = {"engine": args.engine, "initial_flash_sha256": sha256(initial.flash),
               "simulator_instances": 1, "guest_state_patched": False,
               "updates": [], "source_sha256": sha256(source_bytes)}
