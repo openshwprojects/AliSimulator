@@ -298,10 +298,12 @@ def wake_codes(image):
     in which its bootloader waits in standby, 0xDEADBEAD in $fp: constants (LUI
     rt, 0x0237; ORI rt, rt, 0x50AF), or the first of the four words at 0x180 of
     the flash image, up to the one byte 0x141 names (the URZ0083's, URZ0086's);
-    on the M3329 those at 0x140, 0x14C, 0x150 and 0x154, up to byte 0x12D's."""
+    on the M3105 those at 0x160; on the M3329 those at 0x140, 0x14C, 0x150 and
+    0x154, up to byte 0x12D's."""
     import numpy as np
     w = np.frombuffer(image, dtype="<u4", count=len(image) // 4)
-    tables = {0x180: ([0x180, 0x184, 0x188, 0x18C], 0x141), 0x140: ([0x140, 0x14C, 0x150, 0x154], 0x12D)}
+    tables = {0x180: ([0x180, 0x184, 0x188, 0x18C], 0x141), 0x160: ([0x160, 0x164, 0x168, 0x16C], 0x141),
+              0x140: ([0x140, 0x14C, 0x150, 0x154], 0x12D)}
     codes = []
     for i in np.flatnonzero((w[:-1] == 0x3C1EDEAD) & (w[1:] == 0x37DEBEAD)).tolist():
         upper = {}
@@ -378,12 +380,14 @@ def own_codings(ram, table):
     be told.  The function that does it, the SDK's scan_code_to_msg_code(),
     takes one or the other address byte of a received code; it is found in a
     RAM image (numpy uint8 array) by its reads of the key's count and code,
-    2($a0) and 4($a0), and run on every key."""
+    2($a0) and 4($a0), and run on every key.  (The M3105's compiler reads
+    bytes there: the count's low one, the code's first and last.)"""
     import numpy as np
     codes = [c for c in table.values() if c <= 0xFFFF]
     w = ram[:min(len(ram), 0x2000000) & ~3].view("<u4")
-    for i in np.flatnonzero((w & 0xFFE0FFFF) == 0x94800002).tolist() if codes else ():     # lhu rt, 2($a0)
-        if i < 24 or not ((w[i + 1:i + 5] & 0xFFE0FFFF) == 0x8C800004).any():              # lw rt, 4($a0)
+    for i in np.flatnonzero((w & 0xFBE0FFFF) == 0x90800002).tolist() if codes else ():     # lhu or lbu rt, 2($a0)
+        load = w[i + 1:i + 5] & 0xFFE0FFFF
+        if i < 24 or not ((load == 0x8C800004) | (load & 0xFFFFFFFC == 0x90800004)).any():  # lw rt, 4($a0), or lbu of 4..7
             continue
         end = np.flatnonzero(w[i:i + 24] == 0x03E00008)                                    # jr $ra
         start = np.flatnonzero((w[i - 24:i] & 0xFFFF8000) == 0x27BD8000)                   # addiu $sp, $sp, -n

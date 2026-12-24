@@ -1,0 +1,45 @@
+{
+  "file": "SAMTEL7000mpg4M3105D AV2012.abs",
+  "device": {
+    "brand": "Samtel",
+    "model": "7000 Galaxy",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4 (2013)",
+    "board": "-",
+    "soc": "ALi M3105D (by the file's name; \"OST M3105\", \"OST3105D\" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33 on the first hardware master (0xB8001200)",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63 on the same master",
+    "flash": "2 MB SPI (STO_SFLASH_0)",
+    "panel": {"chip": "FD650K (TM1650-compatible, PAN_FD650K)", "scl": 8, "sda": 7},
+    "irCoding": "necfirst",
+    "demodModel": {"chip": "s3501", "address": 51},
+    "tunerModel": {"chip": "av2012", "address": 99}
+  },
+  "image": {
+    "kind": "dump",
+    "version": "OST M3105 (the maincode chunk's; bootloader DMB01---1.0.0, application 1.0.0@SDK4.0ab.6.10_GLS_T_20120723, Libcore 6.10.0)",
+    "date": "2013-09-30",
+    "size": 2097152,
+    "sha1": "4c2ae3998ec60c22c0b8640db7295fde4e26aad9",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x20000): bootloader 0x00000 (DMB01---1.0.0), maincode 0x20000 (OST M3105, 1207665 bytes of LZMA, 4.2 MB unpacked to 0x80000200), radioback 0x150000 (the radio background, LZMA), caskey 0x158000 (1.1.0), defaultdb 0x160000 (1.1.0, 2007-12-19), userdb 0x16FF80 (1.0.0, to the end of the flash)"
+  },
+  "source": {
+    "url": "http://www.mediafire.com/file/hvnl8d8lp6pfi01/SAMTEL_7000_Galaxy_MPEG4_M3105D_AV2012.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2014-11-06",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump and a text file).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", " on ", "Strt", "OO72"],
+    "note": "Boots as the M3329 family (2026-12-24), as the other M3105 boxes do; the notes are in the EL-9119's sidecar (dumps/ECHOLINK EL-9119).  The application shows the banner of its last channel, \"0072 Ahlebait(Arabsat 5A-C)\", and then \"No Signal!\", on a 625-line output.  Its menu is another one, with six icons: MENU opens \"Edit Channel\" (TV Channel List, Radio Channel List, Delete All), DOWN goes to \"Installation\" (run_dump_samtel7000_capture_screen.py).  The front panel's FD650K is on the same pins and has the same seven buttons; the panel shows \"Strt\" while the application starts.  The application knows two remotes with the same keys, the customer codes 0x11BF and 0x0202 (98 entries from 0x80319CE0: codes 0x11xx, 0x02xx and the panel's); the simulator sends the first.  In standby the panel shows \"O5OO\": the box is set to GMT+5."
+  },
+  "desc": [
+    "Samtel 7000 Galaxy: the 2 MB flash of an ALi M3105D box, read by Kazmi Elecom.  The application, which calls the box \"Samtel 7000 Galaxy\", is built on ALi's SDK 4.0 (Libcore 6.10.0, built on 18 December 2012), like the Echolink EL-9119's.",
+    "The channel list holds Arabsat 5A's C-band channels (DTV1, DTV2, SABZBAAT, DHOOM, DHARTI, ..., Ahlebait, Noor TV); the last one watched is 72, Ahlebait."
+  ]
+}

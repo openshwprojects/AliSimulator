@@ -38,11 +38,15 @@ class S3501(RegisterSlave):
     # When locked (nim_s3503 / nim_s3501 drivers): CR04[5:0] = 0x3F (AGC, TR, CR,
     # Viterbi/LDPC, frame sync, MPEG lock), CR68[1:0] = 1 (DVB-S2), CR6B = 0x68
     # (map_type 3 = QPSK in bits 7:5, code_rate 4 = 3/4 in bits 4:1), CR28/29/73
-    # SNR/AGC, CR6C..6E symbol rate 27500 kSym/s (0x006B6C).
+    # SNR/AGC, CR6C..6E symbol rate 27500 kSym/s (0x006B6C), CR45/46 the signal's SNR:
+    # the driver divides the 16 bits by 32, multiplies by CR07[4:0] (15) / 21 and takes
+    # off 27 for tenths of a decibel (the M3105 boxes', 0x80187DB8 in the EL-9119's), 13.0 dB.
     LOCK_REGS = {
         0x04: 0x3F,
         0x28: 0x80,
         0x29: 0x80,
+        0x45: 0x80,
+        0x46: 0x1B,
         0x68: 0x01,
         0x6B: 0x68,
         0x6C: 0x6C,

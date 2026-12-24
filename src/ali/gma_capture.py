@@ -56,6 +56,10 @@ the first of a chain of 16-byte region headers in RAM on OSD_M3327C / OSD_S36
 256-entry palette, which the driver writes through a port (0xB80041AC /
 0xB80041C8) and the simulator records, a 4 bpp region using one bank of 16.
 The application's PAL output (0xB800400C) is scaled to the canvas.
+The M3105 -- to its drivers an M3101 from revision 6 on -- has a newer OSD
+behind the same registers: its region headers are 64 bytes, with the pixel
+format as one of the GE's codes, the bitmap's size and pitch apart from the
+window it is shown in, and whole addresses (m3327_wide_headers).
 
 The newer display engine of the Ferguson T750i (an M3821 with the SDK's
 dual-CPU build) and C3505 family has graphics layers G0 at 0xB8006900, G1 at
@@ -377,12 +381,34 @@ M3327_HEADS = ((0x41A4, 0x00001), (0x41C4, 0x10000))    # kept for callers inspe
 M3327_TIMING_REG = 0x400C           # b16-26 the video output's total lines, as DE_TIMING_REG
 M3327_BPP = {0: 2, 1: 4, 2: 8, 3: 4}
 M3327_DIRECT_BPP = {0: 2, 1: 4, 2: 4, 3: 8, 4: 8, 7: 8}
+M3327_WIDE_BPP = {0x8: 2, 0xA: 4, 0xC: 8}      # a 64-byte header's palette formats (the GE's codes, ge_m36f.BPP)
+
+
+def m3327_wide_headers(dev):
+    """Whether the chip's OSD takes 64-byte region headers: OSD_M3327C builds
+    them for an M3101 from revision 6 on -- the M3105 -- and 16-byte ones for
+    every other chip, the chip word's revision byte read as a signed number
+    (so the 0xF0 the older boards' word has here is no revision 6)."""
+    word = struct.unpack_from('<I', dev, 0)[0]
+    return word >> 16 == 0x3101 and 6 <= (word & 0xFF) < 0x80
 
 
 def m3327_regions(ram, dev):
     """The M3329's OSD regions (OSD_M3327 direct framebuffer or OSD_M3327C /
     OSD_S36 16-byte header chain on M3329C / M3329E): [(layer, region dict)] of
     the enabled layers.
+      * the M3105's 64-byte headers (m3327_wide_headers), from 0x41A4 / 0x41C4:
+          +00  b0 the chain's last, b2 shown at another width than the
+               bitmap's, b4-7 the pixel format (M3327_WIDE_BPP: 8 is 2 bpp,
+               0xA 4 bpp, 0xC 8 bpp; the others have no palette), b8 no alpha
+               of the region's own
+          +08  b0-10 x start, b16-26 x end
+          +0C  b0-10 y start, b16-26 y end
+          +10  b0-10 the bitmap's width, b16-26 its height
+          +14  b0-7 the region's alpha, b8-11 the palette bank of a 2 / 4 bpp
+               region, b16-29 the bitmap's pitch in bytes
+          +18  the next header (0 ends)
+          +1C  the bitmap's address
       * OSD_M3327 direct-window mode (0x41A8 / 0x41CC non-zero): 0x41A4 / 0x41C4
         points directly to the pixel framebuffer in RAM, 0x41A8 / 0x41CC holds
         (pitch_bytes << 16) | height, 0x41B0 / 0x41D0 holds (x0 << 16) | x1, and
@@ -398,11 +424,29 @@ def m3327_regions(ram, dev):
           +C  b0-9 y end, b16-25 y start
         a bitmap's rows being the width's bytes rounded up to 16."""
     on = struct.unpack_from('<I', dev, M3327_LAYER_ON)[0]
+    wide = m3327_wide_headers(dev)
     regions = []
     for layer, (reg, bit, mode_shift, stride_reg, x_reg, y_reg) in enumerate(M3327_LAYERS):
         if not (on & bit):
             continue
         raw_head = struct.unpack_from('<I', dev, reg)[0]
+        if wide:
+            a, seen = raw_head & 0x0FFFFFC0, set()
+            while a and a not in seen and len(seen) < 64:
+                seen.add(a)
+                w = tuple(_w(ram, a, 4 * i) for i in range(8))
+                x0, x1 = w[2] & 0x7FF, (w[2] >> 16) & 0x7FF
+                y0, y1 = w[3] & 0x7FF, (w[3] >> 16) & 0x7FF
+                regions.append((layer, {
+                    'header': a, 'words': w, 'format': (w[0] >> 4) & 0xF,
+                    'bpp': M3327_WIDE_BPP.get((w[0] >> 4) & 0xF, 0), 'bank': (w[5] >> 8) & 0xF,
+                    'x0': x0, 'y0': y0, 'width': w[4] & 0x7FF, 'height': (w[4] >> 16) & 0x7FF,
+                    'shown': (x1 - x0 + 1, y1 - y0 + 1),
+                    'bitmap': w[7] & 0x0FFFFFFF, 'pitch': (w[5] >> 16) & 0x3FFF,
+                    'alpha': None if w[0] & 0x100 else w[5] & 0xFF,
+                }))
+                a = 0 if w[0] & 1 else w[6] & 0x0FFFFFC0
+            continue
         seg_base = raw_head & 0x07800000
         a = raw_head & 0x07FFFFF0
         if not a:
@@ -437,7 +481,7 @@ def m3327_regions(ram, dev):
             regions.append((layer, {
                 'header': a, 'words': (w0, w1, w2, w3), 'bpp': bpp, 'bank': (w0 >> 24) & 0xF,
                 'x0': x0, 'y0': y0, 'width': width, 'height': y1 - y0 + 1,
-                'bitmap': seg_base | ((w1 & 0x7FFFF) << 4), 'pitch': (width * bpp // 8 + 15) & ~15,
+                'bitmap': seg_base | ((w1 & 0x7FFFF) << 4), 'pitch': ((width * bpp + 7) // 8 + 15) & ~15,
             }))
             nxt = w0 & 0x7FFFF0
             a = (seg_base | nxt) if (nxt and not (w1 & 0x100000)) else 0
@@ -448,10 +492,12 @@ def render_m3327(ram, region, palette):
     """rgba uint8 (h, w, 4) of an M3327 OSD region through its layer's palette
     ({index: Y << 16 | Cb << 8 | Cr}, chips/m3329.Osd); None if it does not fit."""
     w, h, pitch, a = region['width'], region['height'], region['pitch'], region['bitmap']
+    bpp = region['bpp']
     if w <= 0 or h <= 0 or w > 1024 or h > 1024 or a + h * pitch > ram.size:
         return None
+    if bpp not in (2, 4, 8) or pitch * 8 < w * bpp:     # (no palette format; rows too short for the width)
+        return None
     raw = ram[a:a + h * pitch].reshape(h, pitch)
-    bpp = region['bpp']
     if bpp == 8:
         idx = raw[:, :w].astype(np.int32)
     else:
@@ -788,6 +834,9 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
             rgba = render_m3327(ram, region, m3327_palettes[layer])
             if rgba is None:
                 continue
+            shown = region.get('shown')             # (a 64-byte header's window, when not the bitmap's size)
+            if shown and shown != (region['width'], region['height']) and shown[0] > 0 and shown[1] > 0:
+                rgba = _resample_to(np.ascontiguousarray(rgba), shown[1], shown[0])
             _blend(canvas, _scale_by(rgba, gx, gy), round(region['x0'] * gx), round(region['y0'] * gy))
     # the newer display engine's layers (T750i G0 at 0x6900, C3505 G1 at 0x6A00), on top;
     # Full HD 1920 x 1080 layers are resampled onto the 1280 x 720 canvas like active_heads.

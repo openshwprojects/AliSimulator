@@ -6,6 +6,8 @@ without firmware: a register list in RAM, handed to the display engine at
 2 x 2 bitmap at (16, 8) -- and a second list chained after it moves the
 layer; the capture shows the bitmap's pixels there (a transparent one shows
 the black behind it).  A list whose load-enable bit is clear sets nothing.
+Then the M3329 family's OSD regions, in the three ways its chips have them, and
+the 74HC164 front panel.
 """
 import os
 import struct
@@ -123,6 +125,30 @@ check(len(regs_m3327d) == 1 and regs_m3327d[0][1]['header'] is None
 rgba_m3327d = gma_capture.render_m3327(ram_m3327d, regs_m3327d[0][1], {3: (235 << 16) | (128 | 3) << 8 | (128 | 3)})
 check(rgba_m3327d is not None and rgba_m3327d.shape == (8, 16, 4) and int(rgba_m3327d[0, 0, 3]) == 255,
       f"render_m3327 renders OSD_M3327 direct-framebuffer pixels ({None if rgba_m3327d is None else rgba_m3327d[0, 0].tolist()})")
+
+# the M3105's OSD (an M3101 from revision 6 on): a chain of 64-byte headers, each with its bitmap's own size, pitch and
+# whole address; the second region here is shown at twice its bitmap's size, the first one's rows are longer than its width
+ram_wide = np.zeros(0x200000, np.uint8)
+dev_wide = bytearray(0x10000)
+put(dev_wide, 0, 0x31010006)
+put(dev_wide, gma_capture.M3327_LAYER_ON, 1)
+put(dev_wide, 0x41A4, 0xA0010000)
+put(ram_wide, 0x010000, 0xC0, 0, 31 << 16 | 16, 11 << 16 | 8, 4 << 16 | 16, 24 << 16 | 0xFF, 0xA0010040, 0xA0100000)
+put(ram_wide, 0x010040, 0xA5, 0, 47 << 16 | 32, 23 << 16 | 16, 4 << 16 | 8, 8 << 16 | 2 << 8 | 0xFF, 0xA0010000, 0xA0110000)
+ram_wide[0x100000:0x100000 + 4 * 24] = 3
+ram_wide[0x110000:0x110000 + 4 * 8] = 0x55
+regs_wide = [r for _layer, r in gma_capture.m3327_regions(ram_wide, bytes(dev_wide))]
+check([(r['x0'], r['y0'], r['width'], r['height'], r['bpp'], r['pitch'], r['bank'], r['shown']) for r in regs_wide]
+      == [(16, 8, 16, 4, 8, 24, 0, (16, 4)), (32, 16, 8, 4, 4, 8, 2, (16, 8))],
+      f"m3327_regions decodes the M3105's 64-byte headers ({[{k: v for k, v in r.items() if k != 'words'} for r in regs_wide]})")
+grey = [{3: 235 << 16 | 0x8383, 0x25: 126 << 16 | 0x8383}, {}]
+rgb_wide, _ = gma_capture.capture(ram_wide, bytes(dev_wide), screen=(720, 576), m3327_palettes=grey)
+drawn = [rgb_wide[8:12, 16:32], rgb_wide[16:24, 32:48]]
+check(bool((drawn[0] == 255).all() and (drawn[1] == 128).all()) and int(rgb_wide.astype(int).sum()) == sum(int(d.astype(int).sum()) for d in drawn),
+      f"and capture draws both where they are shown, and nothing else ({drawn[0][0, 0].tolist()}, {drawn[1][0, 0].tolist()})")
+kinds = {word: gma_capture.m3327_wide_headers(struct.pack("<I", word)) for word in (0x31010006, 0x31010007, 0x31010005, 0x310100F0, 0x33290006)}
+check(list(kinds.values()) == [True, True, False, False, False],
+      f"only an M3101 from revision 6 on has them ({', '.join(f'0x{w:08X}: {k}' for w, k in kinds.items())})")
 
 # 74HC164 shift-register multiplexed 4-digit front panel (PAN_COMMON_0, hc164_decoder.py)
 from hc164_decoder import HC164Decoder

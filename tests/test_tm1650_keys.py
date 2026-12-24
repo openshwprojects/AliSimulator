@@ -14,7 +14,8 @@ decoder and checks the bytes it clocks in.  A second copy drives the bus the
 way the Opticum Blue R265 Lite's application does (SCL = GPIO 57, SDA = GPIO
 58 in bank 1): open-drain -- DO stays 0, a line is pulled low by making it an
 output and released by making it an input -- and it checks that both lines
-read high before each START, as that driver does.
+read high before each START, as that driver does.  Then the chip on a hardware
+I2C master (TM1650Slave), as the M3105 boxes' application has it.
 """
 import os
 import sys
@@ -22,7 +23,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 
 import front_panel
 import report_artifacts
-from tm1650_decoder import TM1650Decoder
+from tm1650_decoder import TM1650Decoder, TM1650Slave
 
 SCL, SDA = 31, 9
 GPIO_DO = (0x054, 0x0D4, 0x0F4, 0x354, 0x454)       # each bank's DO register, its DI register 4 below
@@ -198,6 +199,36 @@ def main():
     check(obus.lines() == (1, 1) and hd.state == 'IDLE', "open-drain: the bus is idle and high again")
     check(hd.key_read_count == 2 and hd.i2c_transaction_count == 7,
           f"open-drain: 7 transactions, 2 key reads ({hd.i2c_transaction_count}, {hd.key_read_count})")
+
+    # an M3105 board's FD650K: on two GPIO pins for the bootloader, on a hardware I2C master for the application
+    class Bus:
+        """What TM1650Slave takes of the simulator."""
+        def __init__(self):
+            self.i2c_devices, self.gpio_callback = {0x33: "the demodulator"}, None
+
+    el9119, keys, _desc = front_panel.make_panel("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", log_handler=lambda m: None)
+    gpio = BitBang(el9119, scl=8, sda=7)
+    for addr, data in ((0x48, 0x01), (0x68, 0x00), (0x6A, 0x3F), (0x6C, 0x37), (0x6E, 0x00)):
+        gpio.display_write(addr, data)
+    check(el9119.get_display_text() == " ON ", f"the EL-9119's bootloader, over GPIO 8 / 7: {el9119.get_display_text()!r}")
+    box = Bus()
+    TM1650Slave.attach(box)
+    chip = {a: d for a, d in box.i2c_devices.items() if a != 0x33}
+    check(sorted(chip) == [0x24, 0x27, 0x34, 0x35, 0x36, 0x37], f"on an I2C master it is a slave per command ({[hex(a) for a in sorted(chip)]})")
+    check(chip[0x34].write(b"\x7F") and chip[0x27].read(1) == b"\0" and el9119.get_display_text() == " ON ",
+          "without a panel attached they acknowledge and no key is pressed")
+    box.gpio_callback = el9119.on_gpio_write
+    for addr, data in ((0x24, 0x01), (0x34, 0x3F), (0x35, 0x3F), (0x36, 0x06), (0x37, 0x07)):
+        chip[addr].write(bytes([data]))
+    check(el9119.get_display_text() == "OO17" and el9119.master_writes == 5, f"its application, over the master: {el9119.get_display_text()!r}")
+    power = dict(keys)["PWR"]
+    before = chip[0x27].read(1)[0]
+    el9119.press_key(power)
+    got = [chip[0x27].read(1)[0] for _ in range(3)]
+    check(before == 0 and got == [power | 0x40, power & ~0x40, power & ~0x40] and el9119.master_key_reads == 4 and power | 0x40 == 0x77,
+          f"and its key reads answer the power button once, then released: {[hex(g) for g in got]}")
+    TM1650Slave.detach(box)
+    check(box.i2c_devices == {0x33: "the demodulator"}, "taken off the bus again, the other slaves stay")
 
     # Lemontree EuP MCU 38-byte PT6311 8-character 14-segment VFD frames (Opticum HD X7 Combo)
     from lemontree_decoder import LemontreeDecoder

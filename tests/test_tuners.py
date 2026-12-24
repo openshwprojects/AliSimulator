@@ -1,10 +1,11 @@
 """
 The tuner chip models (tuners.py) on the hardware I2C master model
 (ali/i2c_scb.py), driven register by register the way the firmwares' driver does
-(dump.bin's application, 0x801B0A0C..): slave address at +4, bytes into the
-FIFO at +0x10, the length at +C, a start at +0 (0x41 write, 0x45 read), the
-result flags at +3 and the received bytes popped from +0x10.  Checks what
-each chip answers: the MaxLinear lock registers through the 0xFB read prefix
+(dump.bin's application, 0x801B0A0C..): slave address at +4, the length at +C,
+bytes into the FIFO at +0x10, a start at +0 (0x41 write, 0x45 read), the
+result flags at +3, the number of received bytes at +C -- it must be the length
+asked for, also after a read whose bytes nobody took -- and the bytes popped
+from +0x10.  Checks what each chip answers: the MaxLinear lock registers through the 0xFB read prefix
 (MxL603 0x2B, MxL5007T 0xD8), the R820T's bit-reversed status registers
 read from register 0 (chip id 0x69, PLL lock bit 6 of register 2, a usable
 filter calibration code in register 4), registers read back as written, and
@@ -38,6 +39,8 @@ class FakeUc:
 
 
 class FakeSim:
+    """What the master uses of the simulator.  No access is ever rewound here
+    (test_cp0_timer_interrupt.py, replay_i2c, checks those)."""
     def __init__(self):
         self.i2c_devices = {}
         self.i2c_ack_all = False
@@ -46,6 +49,12 @@ class FakeSim:
         pass
 
     def _device_access(self, uc):
+        pass
+
+    def _dev_replay_of(self, uc, kind, address, data=None):
+        return None
+
+    def _dev_note(self, uc, kind, address, data):
         pass
 
     def log(self, msg):
@@ -65,24 +74,28 @@ def rd(off):
     return uc.mem[BASE + off]
 
 
-def i2c_write(addr7, data):
-    wr(0x0C, 0x00)                      # FIFO reset
+def prepare(address, length):
+    """What the driver writes before every transfer, and again before each retry."""
+    wr(0x00, rd(0x00) & 0x80)
+    wr(0x01, 0x00)
+    wr(0x02, rd(0x02) & 0xF0)
     wr(0x03, 0x0F)
-    wr(0x04, addr7 << 1)
+    wr(0x04, address)
+    wr(0x0C, 0x80 | length)
+
+
+def i2c_write(addr7, data):
+    prepare(addr7 << 1, len(data))
     for b in data:
         wr(0x10, b)
-    wr(0x0C, 0x80 | len(data))
     wr(0x00, 0x41)
     return rd(0x03) & 0x0F == 0x01      # complete, no error = ACK
 
 
 def i2c_read(addr7, n):
-    wr(0x0C, 0x00)
-    wr(0x03, 0x0F)
-    wr(0x04, (addr7 << 1) | 1)
-    wr(0x0C, 0x80 | n)
+    prepare((addr7 << 1) | 1, n)
     wr(0x00, 0x45)
-    if rd(0x03) & 0x0F != 0x01:
+    if rd(0x03) & 0x0F != 0x01 or rd(0x0C) & 0x1F != n:     # (the driver waits for n bytes, and gives up)
         return None
     return bytes(rd(0x10) for _ in range(n))
 
@@ -109,6 +122,10 @@ check(i2c_read(0x60, 1) == b"\x13", "MxL603: a register reads back as written (0
 i2c_write(0x60, [0xFB, 0x2B])
 check(i2c_read(0x60, 1)[0] & 0x03 == 0x03, "MxL603: register 0x2B reports RF and reference lock")
 check(mxl.reads[0x2B] == 1, "MxL603: the model counts the lock-status reads")
+prepare(0x60 << 1 | 1, 3)
+wr(0x00, 0x45)                          # three bytes nobody takes
+i2c_write(0x60, [0xFB, 0x14])
+check(i2c_read(0x60, 1) == b"\x13", "bytes nobody took are gone from the receive FIFO when the next transfer starts")
 
 # MxL5007T: several pairs in one write, lock in 0xD8
 sim.i2c_devices[0x60] = tuners.make("mxl5007t")

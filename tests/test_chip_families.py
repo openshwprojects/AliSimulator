@@ -137,6 +137,10 @@ EXPECTED = [
     ("STARTRACK M3328F/startrackm3328f A1-5812.bin", "M3329"),    # Startrack M3328F: 512 KB parallel NOR M3328F
     ("SKYSTAR 1500 SUPER PLUS/skystar 1500super plus 3328f C1-5812.bin", "M3329"),  # Skystar 1500 super plus: 512 KB parallel NOR M3328F
     ("NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN", "M3329"),     # Neosat NEO 2015 FTA: 1 MB parallel NOR M3328G (chip ID 0x3327)
+    ("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", "M3329"),  # Echolink EL-9119: 2 MB SPI M3105D ("DMB01---1.0.0", SDK 4.0, DVB-S2 MPEG-4)
+    ("ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs", "M3329"),  # Echolink EL-9119 HDMI: the same (the name has the demodulator's number)
+    ("SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", "M3329"),  # Samtel 7000 Galaxy: the same
+    ("STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin", "M3329"),    # Startrack SR-150: the same, another maker's build
     ("AX502Combo_HSJU_V1.28B22_PVR+mcas+sharing_170410..abs", "M3503"),  # Opticum AX 502 Combo: 8 MB SPI 128 MB DDR3 M3516A / M3503 ("HSJU" bootloader, LZO1X)
     ("A103_20141204_V1.27B8.abs", "M3503"),                       # Ferguson Ariva 103: 8 MB SPI 128 MB DDR3 M3511 / M3503 ("HSM9" bootloader, LZO1X + AT88SC)
     ("A153Combo_20150320_V1.28B3.abs", "M3503"),                  # Ferguson Ariva 153 Combo: 8 MB SPI 128 MB DDR3 M3516 / M3503 ("HSJN" bootloader, LZO1X + AT88SC)
@@ -256,6 +260,10 @@ for m3329_dump, want_spi in (
     ("STARTRACK M3328F/startrackm3328f A1-5812.bin", False),
     ("SKYSTAR 1500 SUPER PLUS/skystar 1500super plus 3328f C1-5812.bin", False),
     ("NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN", False),
+    ("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", True),
+    ("ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs", True),
+    ("SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", True),
+    ("STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin", True),
 ):
     with open(resolve_dump(m3329_dump), "rb") as f:
         got_spi = M3329._uses_spi_flash(f.read())
@@ -264,8 +272,12 @@ for m3329_dump, want_spi in (
     print(f"  [{'PASS' if ok else 'FAIL'}] M3329._uses_spi_flash({m3329_dump}): {got_spi}")
 
 # The chip word a bootloader insists on (M3329._required_chip_word): the Neosat NEO 2015's goes on as an
-# M3328G only, ID 0x3327 with 0x08 above the revision byte; no other image of the family has such a check
+# M3328G only, ID 0x3327 with 0x08 above the revision byte; no other image of the family has such a check.
+# And the M3105 (M3329._is_m3105), an M3101 with a start-up path and a DDR memory set-up of its own: four images
+M3105 = ("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", "ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs",
+         "SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", "STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin")
 for m3329_dump, want_word in (
+    *((dump, None) for dump in M3105),
     ("NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN", (0x3327, 0x0800)),
     ("STARTRACK SR-140 PLUS/SR-140 plus 3328B1 AV2020.BIN", None),
     ("STARTRACK M3328F/startrackm3328f A1-5812.bin", None),
@@ -279,11 +291,13 @@ for m3329_dump, want_word in (
     ("ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin", None),
 ):
     with open(resolve_dump(m3329_dump), "rb") as f:
-        got_word = M3329._required_chip_word(f.read())
-    ok = got_word == want_word
+        image = f.read()
+    got_word, got_m3105 = M3329._required_chip_word(image), M3329._is_m3105(image)
+    ok = got_word == want_word and got_m3105 == (m3329_dump in M3105)
     failures += not ok
     print(f"  [{'PASS' if ok else 'FAIL'}] M3329._required_chip_word({m3329_dump}): "
-          + ("none" if got_word is None else f"ID 0x{got_word[0]:04X}, bits 0x{got_word[1]:04X}"))
+          + ("none" if got_word is None else f"ID 0x{got_word[0]:04X}, bits 0x{got_word[1]:04X}")
+          + (", an M3105" if got_m3105 else ""))
 
 print(f"\n[{'PASS' if not failures else 'FAIL'}] chip family detection")
 sys.exit(1 if failures else 0)

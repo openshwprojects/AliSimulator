@@ -1,0 +1,45 @@
+{
+  "file": "EL 9119 HDMI M3501D AV2012.abs",
+  "device": {
+    "brand": "Echolink",
+    "model": "EL-9119 HDMI",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4 (2013)",
+    "board": "-",
+    "soc": "ALi M3105 (\"OST M3105\", \"OST3105D\" in the firmware; the M3501D of the file's name is the demodulator's number: an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33 on the first hardware master (0xB8001200)",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63 on the same master",
+    "flash": "2 MB SPI (STO_SFLASH_0)",
+    "panel": {"chip": "FD650K (TM1650-compatible, PAN_FD650K)", "scl": 8, "sda": 7},
+    "irCoding": "necfirst",
+    "demodModel": {"chip": "s3501", "address": 51},
+    "tunerModel": {"chip": "av2012", "address": 99}
+  },
+  "image": {
+    "kind": "dump",
+    "version": "OST M3105 (the maincode chunk's; bootloader DMB01---1.0.0, application 1.0.0@SDK4.0ab.6.10_GLS_T_20120723, Libcore 6.10.0)",
+    "date": "2013-07-05",
+    "size": 2097152,
+    "sha1": "cc82e3132cfbed52ce19e0587d00f5db23161b29",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x20000): bootloader 0x00000 (DMB01---1.0.0), maincode 0x20000 (OST M3105, 1204631 bytes of LZMA, 4.2 MB unpacked to 0x80000200), radioback 0x150000 (the radio background, LZMA), caskey 0x158000 (1.1.0), defaultdb 0x160000 (1.1.0, 2007-12-19), userdb 0x16FF80 (1.0.0, to the end of the flash)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/d36g967d09959h3/Dump_EL_9119_HDMI_M3501D_AV2012_2Mb.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2014-11-06",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump and a text file).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", " on ", "----", "OO6O"],
+    "note": "Boots as the M3329 family (2026-12-24), as the other M3105 boxes do; the notes are in the EL-9119's sidecar (dumps/ECHOLINK EL-9119).  The application shows the banner of its last channel, \"0060 $PTV SP0RTS(Paksat 1R_C)\", and then \"No Signal!\", on a 625-line output (the EL-9119's has 525).  The front panel's FD650K is on the same pins and has the same seven buttons.  The application knows two remotes with the same keys, the customer codes 0x11BF and 0x0202 (98 entries from 0x80317270: codes 0x11xx, 0x02xx and the panel's); the simulator sends the first.  At POWER the bootloader's loop waits for the button or for either remote's POWER (0x11BF50AF, 0x020250AF in the flash header).  The menus are the EL-9119's (run_dump_el9119_hdmi_capture_screen.py)."
+  },
+  "desc": [
+    "Echolink EL-9119 HDMI: the 2 MB flash of an ALi M3105 box, read by Kazmi Elecom.  The application, which calls the box \"EL-9119\", is the EL-9119's of two months later: ALi's SDK 4.0 (Libcore 6.10.0, built on 18 December 2012).",
+    "The channel database holds Paksat 1R's C-band channels; the last one watched is 60, \"$PTV SP0RTS\"."
+  ]
+}

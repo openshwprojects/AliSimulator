@@ -261,8 +261,9 @@ def channel_records(image):
     number, video PID, name)], found by their two bit-field words -- video_pid
     in bits 6..18 and pcr_pid in 19..31 of the first, prog_number in bits 0..15
     and pmt_pid in 16..28 of the second -- followed within 160 bytes by the
-    UTF-16 service name.  A record counts when its PCR PID is its video PID
-    or its PMT PID and the flag bits are plausible."""
+    UTF-16 service name.  A record counts when its PCR PID is its video PID,
+    its PMT PID or none (0x1FFF, or 0x1FFE in the M3105's databases) and the
+    flag bits are plausible."""
     try:
         from chips.base import chunk_chain
     except ImportError:
@@ -293,7 +294,7 @@ def channel_records(image):
                 pmt, prog = (w2 >> 16) & 0x1FFF, w2 & 0xFFFF
                 mask = (((w1 & 0x0F) == 0) & (video != 0) & (video < 0x1FFF) &
                         (pmt != 0) & (pmt < 0x1FFF) & (prog != 0) &
-                        ((pcr == video) | (pcr == pmt) | (pcr == 0x1FFF)))
+                        ((pcr == video) | (pcr == pmt) | (pcr >= 0x1FFE)))
                 hits = _np.flatnonzero(mask)
                 if len(hits):
                     candidates.extend((align + 4 * hits).tolist())
@@ -306,7 +307,7 @@ def channel_records(image):
             video, pcr = (w1 >> 6) & 0x1FFF, w1 >> 19
             if not pmt or not prog or not video or pmt >= 0x1FFF or video >= 0x1FFF or (w1 & 0x0F):
                 continue
-            if pcr not in (video, pmt, 0x1FFF):
+            if pcr not in (video, pmt, 0x1FFE, 0x1FFF):
                 continue
             # the name: UTF-16 pairs stored without the last character's high
             # byte (the database packs each string one byte short)
@@ -326,15 +327,19 @@ def channel_records(image):
     return out
 
 
-def channel_by_pmt_pid(image, pmt_pid):
+def channel_by_pmt_pid(image, pmt_pid, program=None, streams=()):
     """(programme number, video PID, name) of the image's channel whose PMT is
-    on `pmt_pid`, or None.  With several records (the database keeps old
-    versions) the one whose video PID follows the PMT PID wins, then the
-    most frequent programme number."""
+    on `pmt_pid`, or None.  Two satellites' channels can share a PMT PID and
+    even the programme number: the channel is the one whose video PID is among
+    `streams`, the PIDs filtered along with the PMT's.  Without such a one its
+    programme number must be `program` (when given).  Of several records (the
+    database keeps old versions) one with that number wins, then one whose video
+    PID follows the PMT PID, then the most frequent programme number."""
     records = [r for r in channel_records(image) if r[0] == pmt_pid]
+    records = [r for r in records if r[2] in streams] or [r for r in records if program in (None, r[1])]
     if not records:
         return None
-    records.sort(key=lambda r: (r[2] != pmt_pid + 1, -sum(1 for q in records if q[1] == r[1])))
+    records.sort(key=lambda r: (program not in (None, r[1]), r[2] != pmt_pid + 1, -sum(1 for q in records if q[1] == r[1])))
     pmt, prog, video, name = records[0]
     return prog, video, name
 

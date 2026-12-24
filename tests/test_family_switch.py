@@ -23,7 +23,9 @@ C3603 board of the same family: its chip word carries the product bits and
 its S3501 demodulator answers its chip ID on the I2C bus -- and is gone again
 when the T50 is loaded after it (same family) or dump.bin (M3801).  A
 T760i image puts its board's ATBM7812 demodulator (its sidecar's
-demodModel) at 0x40; the next image's board has none.
+demodModel) at 0x40; the next image's board has none.  At last the M3329
+family's boards, which differ in their flash, their Count rate (also on the
+slow clock of standby) and, the M3105's, in I2C masters and demultiplexers.
 """
 import os
 import sys
@@ -41,7 +43,9 @@ IMAGES = ("M3822P.bin", "dump.bin", "Sw_Globo_HD-XS2_SmartHD_1.3.5_2015-05-08.ab
           "OPTICUM HD X4 220/OPTICUM_HD_X4_220_ps_lemontree_1.3.37.abs",
           "OPTICUM XS65 TWIN/140_TWIN_RETAIL_PL.abs",
           "ECHOLINK EL-700 FTA/flash ECHOLINK EL700FTA mx29lv160.bin",
-          "OPTICUM X80 PREMIUM/dump opticum x80 premium.bin")
+          "OPTICUM X80 PREMIUM/dump opticum x80 premium.bin",
+          "ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin",
+          "OPTICUM 7300 PVR/7300PVR.bin")
 ok = True
 
 
@@ -264,5 +268,40 @@ left = [type(d).__name__ for d in devices(m3329) if id(d) in owners(sim)]
 check(type(sim.chip).__name__ == "M3801" and not left and sim.flash_device is None
       and sim.count_hz == 100_000_000 and sim._ic_en == 0xB8000038 and sim.irc_base == 0x18100,
       f"dump.bin after the M3329: no handler left ({left or 'none'}), 100 MHz Count, IC 0x30/0x38, IRC 0x18100 restored")
+
+
+def slow_clock():
+    """Count's rate on the slow clock of standby (0xB8000068 bit 0), and that the full rate is back after it."""
+    full = sim.count_hz
+    sim._mmio_write(sim.mu, 0x68, 4, 1, None)
+    slow = sim.count_hz
+    sim._mmio_write(sim.mu, 0x68, 4, 0, None)
+    return slow, sim.count_hz == full
+
+
+sim.loadFile(IMAGES[14])
+m3105 = sim.chip
+panel_addresses = [0x24, 0x27, 0x34, 0x35, 0x36, 0x37]
+extra = [*m3105.i2c, *m3105.demultiplexers]
+check(type(m3105).__name__ == "M3329" and chip_word() == 0x31010006 and sim.count_hz == 153_500_000 and len(extra) == 4
+      and set(m3105.i2c) <= set(sim.i2c_masters) and all(id(d) in owners(sim) for d in extra)
+      and demod_id() == bytes([0x01, 0x35, 0xC0, 0x00]) and all(a in sim.i2c_devices for a in panel_addresses),
+      f"the Echolink EL-9119 (M3105): chip word 0x{chip_word():08X}, 153.5 MHz Count, two I2C masters with its S3501 and its "
+      f"front panel, two demultiplexers")
+check(slow_clock() == (900_000, True), "... its slow clock 900 kHz, a 32nd of its 28.8 MHz crystal")
+sim.loadFile(IMAGES[13])
+check(sim.chip is m3105 and chip_word() == 0x310100F0 and sim.count_hz == 108_000_000 and not m3105.i2c and m3105.dmx is None
+      and not any(id(d) in owners(sim) for d in extra) and not set(extra) & set(sim.i2c_masters)
+      and not any(a in sim.i2c_devices for a in (0x33, *panel_addresses)) and slow_clock() == (843_750, True),
+      "the Opticum X80 Premium after it (same family): none of those left, 108 MHz Count, its slow clock 27 MHz / 32")
+sim.loadFile(IMAGES[15])
+check(slow_clock() == (6_750_000, True), "the Opticum 7300 PVR (M3329E): its slow clock 27 MHz / 4")
+sim.loadFile(IMAGES[14])
+extra = [*sim.chip.i2c, *sim.chip.demultiplexers]
+sim.loadFile(IMAGES[1])
+left = [type(d).__name__ for d in (*devices(m3105), *extra) if id(d) in owners(sim)]
+check(type(sim.chip).__name__ == "M3801" and not left and not set(extra) & set(sim.i2c_masters)
+      and not any(a in sim.i2c_devices for a in (0x33, *panel_addresses)) and sim.count_hz == 100_000_000,
+      f"dump.bin after the EL-9119: no handler, I2C master or slave of it left ({left or 'none'})")
 print(f"\n[{'PASS' if ok else 'FAIL'}] chip family switch")
 sys.exit(0 if ok else 1)

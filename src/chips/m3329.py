@@ -60,6 +60,24 @@ POWER has it write all ones and then zero to the chip's reset register
 (0xB8000060) and jump to the start of the flash, 0xAFC00000 (the routine with
 the delay loop at 0x80000614): the box starts anew, in the same simulator.
 
+The M3105 (Echolink EL-9119 and EL-9119 HDMI, Samtel 7000 Galaxy, Startrack
+SR-150: MPEG-4 boxes of 2012 and 2013 with 2 MB of SPI flash) is an M3101 to
+its firmware, from revision 6 on (M3105_REVISION), with DDR memory and an
+application on the later chips' SDK 4.0.  Beyond the family's devices it has two
+hardware I2C masters and two of the M36xx's demultiplexers (_m3105_devices), a
+second video decoder at 0xB8013200 and an OSD with 64-byte region headers
+(ali/gma_capture.m3327_wide_headers); its remote's table is the later chips' too
+(ali/ir_remote.py).  The kernel's millisecond is 153500 Count cycles: half the
+307 MHz that strap bits 0..1 of 0xB8000070, which read 0 here, stand for.  The
+front panel's FD650K hangs on two GPIO pins for the bootloader and on the second
+I2C master for the application (tm1650_decoder.TM1650Slave).  At POWER the
+application enters a loop of the bootloader in the flash: it puts the CPU on a slow
+clock (_clock_control), shows the time on the panel and waits for the panel's
+key or for one of the remote's codes in the flash header (ir_remote.wake_codes).
+The Startrack's application stops where it starts: it asks a chip on the board, on
+GPIO 12, 13 and 15, for an answer and waits for the right one for ever.  That is
+its maker's copy protection; the chip is not in the dump and not modelled.
+
 Recognised by the first chunk's ID, 0xE3000010 (every later image here has
 0x23010010): the M3327 platform's chunk header, which is also the
 bootloader's first instruction (a branch over the header).
@@ -79,8 +97,18 @@ IC_STATUS, IC_ENABLE = 0x38, 0x3C       # the interrupt controller: lines 0..16,
 VIDEO_LINE = 9                          # the video decoder's and the video output's line
 VPO_INT = 0xB8004004
 IRC, IRC_LINE = 0x1100, 7               # the IR receiver
+I2C_BASES = (0x1200, 0x1700)            # the hardware I2C masters; the second is the M3105's
+DMX_BASES = (0x5000, 0x6000)            # the M3105's demultiplexers
 COUNT_HZ = 108_000_000                  # the chip's own rate: the kernel's 108000 cycles are 1 ms
+M3105_COUNT_HZ = 153_500_000            # ... the M3105's: half the 307 MHz its strap bits 0..1, read as 0, stand for
+CLOCK_CONTROL = 0x68                    # bit 0: the slow clock of standby (_clock_control)
 OSD_PALETTE_PORTS = (0x41AC, 0x41C8)    # OSD layer 0's / 1's palette port
+# The M3105's revision byte.  Its bootloader and application take the chip for an
+# M3101 and choose its own paths from revision 6 on (the application reads the byte
+# as a signed number, so the family's 0xF0 is an old M3101 to it); two places tell 6
+# from 7 and later (the audio clock's set-up, 0xB80000E0).  No dump has the real
+# chip's byte: 6 is the first revision the firmware takes for this chip.
+M3105_REVISION = 0x06
 # The remotes: the applications number their keys in three ways.  What each key
 # does was seen on the screen or, for those that need a broadcast (TEXT, SUBTITLE),
 # read in the application's code; a name missing here is a key the remote lacks.
@@ -277,6 +305,8 @@ class M3329(ChipFamily):
     _flash_strap = 0                    # the board's flash size strap (_read_straps)
     _key_config = None                  # where the application's panel / remote configuration is (_find_key_config)
     panel_link = None                   # the front panel's microcontroller (panel_serial.py), on some boards
+    i2c = demultiplexers = ()           # the hardware I2C masters and demultiplexers of an M3105 (_m3105_devices)
+    _slow_clock = False                 # the CPU is on the clock of standby (_clock_control)
 
     @classmethod
     def matches(cls, image):
@@ -323,15 +353,31 @@ class M3329(ChipFamily):
                         return words[j] & 0xFFFF, words[j + 1] & 0xFF00
         return None
 
+    @staticmethod
+    def _is_m3105(image):
+        """Whether the board's chip is an M3105: its bootloader has the
+        start-up path of an M3101 from revision 6 on, and the flash header's
+        byte 0x86 picks there the set-up of the DDR memory controller
+        (0xB8000870..) -- `lui $a1, 0x3101 / ori $a1, $a1, 0xf001` on the way
+        to it -- which the older M3101 does not have.  (The Opticum X80
+        Premium's bootloader has the path, and 0 in that byte.)"""
+        if len(image) <= 0x86 or not image[0x86]:
+            return False
+        words = struct.unpack_from(f"<{min(len(image), 0x2000) // 4}I", image)
+        return any(a == 0x3C053101 and b == 0x34A5F001 for a, b in zip(words, words[1:]))
+
     def default_chip_id(self):
         """M3329E / multi-chip bootloaders check 0x3329 in their early startup
         (`addiu $at, $zero, 0x3329` in the first 8 KB); M3329C / M3101C
         bootloaders only accept 0x0000, 0x3327 or 0x3101 there (hitting sdbbp
         or returning chip ID 0 on 0x3329).  A bootloader that goes on with one
-        chip only gets that one (_required_chip_word)."""
+        chip only gets that one (_required_chip_word), an M3105 board's the
+        M3101's ID (_is_m3105; its bootloader names the 0x3329 too)."""
         required = self._required_chip_word(self.sim.rom_image)
         if required:
             return required[0]
+        if self._is_m3105(self.sim.rom_image):
+            return 0x3101
         if b"\x29\x33\x01\x24" in bytes(memoryview(self.sim.rom_image)[:0x2000]):
             return 0x3329
         return 0x3101
@@ -340,10 +386,13 @@ class M3329(ChipFamily):
         """M3329C (0x3327) checks the package bond-option bits in bits 8..15
         against flash[0x9F] & 0x18 (0x0100 DDR vs 0x0400 SDRAM) above the 0xF0
         revision byte; 0x3101 / 0x3329 / 0x0000 take 0x00F0.  A bootloader that
-        names the bits itself gets those (the M3328G's 0x0800)."""
+        names the bits itself gets those (the M3328G's 0x0800).  An M3105 is
+        the M3101 with its own revision (M3105_REVISION)."""
         required = self._required_chip_word(self.sim.rom_image)
         if required and required[0] == self.chip_id:
             return required[1] | self.chip_variant
+        if self.chip_id == 0x3101 and self._is_m3105(self.sim.rom_image):
+            return M3105_REVISION
         if self.chip_id == 0x3327 and len(self.sim.rom_image) > 0x9F:
             bond = 0x0100 if (self.sim.rom_image[0x9F] & 0x18) else 0x0400
             return bond | self.chip_variant
@@ -380,6 +429,7 @@ class M3329(ChipFamily):
         sim = self.sim
         sim._mmio_on('w', self._sdram_command, SDRAM_CONTROL, SDRAM_CONTROL)
         sim._mmio_on('r', self._read_straps, STRAPS, STRAPS + 1)
+        sim._mmio_on('w', self._clock_control, CLOCK_CONTROL, CLOCK_CONTROL)
         # the UART, a 16550 like the later chips' at 0xB8018300, sits at 0xB8001300;
         # SCI_16550_1 sits at 0xB8001400 on IC line 6
         self._console(True)
@@ -392,7 +442,7 @@ class M3329(ChipFamily):
         self._ve_e = VideoEngine(sim, line=12, reset=(0x60, 0x04), base=0xB8013200)
         self.video_output = VideoOutput(sim, register=VPO_INT, line=VIDEO_LINE, field_bit=0, reset=(0x60, 0x08))
         self._count_hz = sim.count_hz
-        sim.count_hz = COUNT_HZ
+        self._clock(slow=False)
         sim._mmio_on('r', sim._hook_irc_read, IRC + 1, IRC + 1)
         sim._mmio_on('r', sim._hook_irc_read, IRC + 7, IRC + 8)
         sim._mmio_on('w', sim._hook_irc_write, IRC + 7, IRC + 7)
@@ -405,6 +455,60 @@ class M3329(ChipFamily):
         self.snd_ready = ReadyBits(sim, {0x20E3: 0x01, 0x20E4: 0x01})
         self._ir_usr_code = None
         self._nec32_key_table = None
+
+    def _m3105_devices(self, on):
+        """What an M3105's firmware finds beyond the older chips' devices, or
+        away with it.  Its two hardware I2C masters are the later chips'
+        (ali/i2c_scb.py): the demodulator and the tuner (the board's sidecar
+        names them) are on the first, the front panel's chip on the second.
+        The older chips have the first of them too; its registers are plain
+        memory here, which their drivers take for a slave that answers
+        everything.  And its two demultiplexers are the M36xx's
+        (ali/dmx_m36.py), the ring and the PID filters at other registers."""
+        sim = self.sim
+        if on == bool(self.i2c):
+            return
+        from tm1650_decoder import TM1650Slave
+        if on:
+            from ali.dmx_m36 import Demux
+            from ali.i2c_scb import I2cMaster
+            self.i2c = tuple(I2cMaster(sim, base, f"I2C{i}") for i, base in enumerate(I2C_BASES))
+            sim.i2c_masters.extend(self.i2c)
+            TM1650Slave.attach(sim)
+            self.demultiplexers = tuple(Demux(sim, base=base, line=None, enables=0x60, port=0x70, index_bits=5, pmt_first=True)
+                                        for base in DMX_BASES)
+            self.dmx = self.demultiplexers[0]
+        else:
+            for master in self.i2c:
+                master.remove()
+                if master in sim.i2c_masters:
+                    sim.i2c_masters.remove(master)
+            for dmx in self.demultiplexers:
+                dmx.remove()
+            TM1650Slave.detach(sim)
+            self.i2c, self.demultiplexers, self.dmx = (), (), None
+
+    def _clock_control(self, uc, access, address, size, value, user_data):
+        """In standby the bootloader's loop has the CPU on a slow clock (bit 0),
+        and counts its seconds, for the clock on the front panel and for how
+        often it reads the panel's keys, in cycles of that: with Count at its
+        full speed the time ran more than a hundred times too fast."""
+        if bool(value & 1) != self._slow_clock:
+            self.sim._rebase_count()
+            self._clock(slow=not self._slow_clock)
+
+    def _clock(self, slow):
+        """Count's rate.  The slow one is the crystal's 27 MHz by 32, on the
+        M3329E by 4 (843750 and 6750000 cycles a second in the loops); the
+        M3105 boards have a 28.8 MHz one, which 2 in the header's byte 0x9E
+        tells the loop (900000)."""
+        image = self.sim.rom_image
+        self._slow_clock = slow
+        if slow:
+            crystal = 28_800_000 if len(image) > 0x9E and image[0x9E] == 2 else 27_000_000
+            self.sim.count_hz = crystal // (4 if self.chip_id == 0x3329 else 32)
+        else:
+            self.sim.count_hz = M3105_COUNT_HZ if self._is_m3105(image) else COUNT_HZ
 
     def _console(self, on):
         """The first UART is the console's, as on the later chips, or not."""
@@ -590,8 +694,11 @@ class M3329(ChipFamily):
         2006-2008 Globo / Opticum / BigSat / StarSat builds keep
         a flat 8-byte {uint32 nec32, uint32 vkey} table; later M3329C / M3329E
         Libcore builds keep an 8-byte 0x0101 ir_key_map_t table with 8-bit key
-        codes (0x00xx) gated by `IR_USR_CODE` off `$gp`."""
+        codes (0x00xx) gated by `IR_USR_CODE` off `$gp`.  The M3105's SDK 4.0
+        applications have the later chips' table: the standard path."""
         sim = self.sim
+        if self._is_m3105(sim.rom_image):
+            return None
 
         def number(names):
             return names.get(key.upper()) if isinstance(key, str) else int(key)
@@ -629,6 +736,7 @@ class M3329(ChipFamily):
             self.flash = None
         for uart in self.uarts:
             uart.reset()
+        self._m3105_devices(False)
         sim.set_ic_layout(sim.ic_base, sim.ic_base + 8)
         sim._mmio_view[STRAPS + 1] &= ~0x30
         sim.count_hz = self._count_hz
@@ -642,6 +750,8 @@ class M3329(ChipFamily):
         self.uart2.reset()
         self._connect_panel()
         self._configure_flash()
+        self._m3105_devices(self._is_m3105(self.sim.rom_image))
+        self._clock(slow=False)
         super().start()
 
     @staticmethod

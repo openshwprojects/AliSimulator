@@ -39,6 +39,10 @@ counted slices (small budgets right after start-up) and fast with timed slices
                 also with the store in the middle of a translation block,
                 from MIPS16 code, plain and EXTENDed, and two identical stores
                 in consecutive blocks with a pause between them)
+  replay_i2c  - the same on a hardware I2C master (ali/i2c_scb.py): transfers
+                start once, no byte is sent twice or lost, and the driver
+                finds its transfer's length at +C each time (on the C++ core
+                also past the 65,536th byte, where its FIFO's counters wrap)
   shared_putc - the same with the timer ISR printing through the same putc
   false_rewind- (exact) a stop *before* a later pass of a store is not taken
                 for a rewind (no character dropped)
@@ -497,6 +501,51 @@ def scenario_replay_rx(kind, fails):
                        f"{'identical' if got == data else 'LOST/REORDERED bytes'}, {ticks(sim)} ticks", fails)
 
 
+class I2cSlave:
+    """Hands out a running sequence of bytes and keeps what it was sent."""
+    def __init__(self):
+        self.given, self.got = 0, []
+
+    def write(self, data):
+        self.got.append(bytes(data))
+        return True
+
+    def read(self, n):
+        self.given += n
+        return bytes(i % 251 for i in range(self.given - n, self.given))
+
+
+def scenario_replay_i2c(kind, fails, wanted=70_000):
+    # L: send the pass's number (s0) to the slave at 0x33, then read four bytes: wait until the FIFO
+    # holds exactly four (as the firmwares' driver does) and copy them to RX_BUF[s6++]
+    def reg(offset):
+        return offset - 0x100                       # (the master at 0xB8018200, from t6 = the UART's base)
+
+    def put(value, offset):
+        return [addiu(T1, ZERO, value), sb(T1, reg(offset), T6)]
+    loop = put(0x66, 0x04) + put(0x81, 0x0C) + [sb(S0, reg(0x10), T6)] + put(0x41, 0x00) + \
+        put(0x67, 0x04) + put(0x84, 0x0C) + put(0x45, 0x00) + \
+        [lbu(T3, reg(0x0C), T6), andi(T3, T3, 0x1F), addiu(T4, ZERO, 4), beq(T3, T4, 3), NOP, b(-6), NOP]
+    for i in range(4):
+        loop += [lbu(T4, reg(0x10), T6), sb(T4, i, S6)]
+    loop += [addiu(S6, S6, 4), b(-(len(loop) + 2)), addiu(S0, S0, 1)]
+    sim = replay_sim(kind, li(S6, RX_BUF) + [addiu(S0, ZERO, 0)] + loop)
+    slave = sim.i2c_devices[0x33] = I2cSlave()
+    n, t0 = 0, time.time()
+    while time.time() - t0 < 20.0 and n < wanted:
+        before = n
+        sim.run(max_instructions=sim.instruction_count + REPLAY_STEP)
+        n = sim.mu.reg_read(UC_MIPS_REG_S6) - RX_BUF
+        if n == before:
+            break                                   # (the driver waits for a length that never comes)
+    got = bytes(sim.mu.mem_read(RX_BUF, n))
+    bad = sum(1 for i, x in enumerate(got) if x != i % 251)
+    twice = sum(1 for i, x in enumerate(slave.got) if x != bytes([i & 0xFF]))
+    check(n >= wanted and bad == 0 and twice == 0 and ticks(sim) >= 1,
+          f"[{kind}] I2C master under async stops: {n} bytes read (of {wanted}), {bad} wrong, "
+          f"{len(slave.got)} bytes sent, {twice} wrong, {ticks(sim)} ticks", fails)
+
+
 A0, SP_, RA = 4, 29, 31
 def lw(rt, off, base): return 0x8C000000 | base << 21 | rt << 16 | (off & 0xFFFF)
 def jal(target): return 0x0C000000 | ((target >> 2) & 0x03FFFFFF)
@@ -680,6 +729,7 @@ def main():
         scenario_replay_tx_m16(kind, fails, extended=True)
         scenario_replay_tx_pairs(kind, fails)
         scenario_replay_rx(kind, fails)
+        scenario_replay_i2c(kind, fails)
         scenario_shared_putc(kind, fails)
     scenario_false_rewind(fails)
     scenario_counted_external_stop(fails)

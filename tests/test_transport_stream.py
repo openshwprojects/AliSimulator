@@ -8,7 +8,9 @@ dmx_set_pid writes them), the united ring (base, length, threshold), the
 write pointer the firmware reads, the threshold interrupt on line 7 and its
 read-to-clear status, and that the feed stops when the ring is full.  Then a
 signal on one frequency (set_signal(frequencies=...)): the demodulator's lock
-bits and the stream only while the MxL603 model is tuned there.
+bits and the stream only while the MxL603 model is tuned there.  The filters as
+the M3821's driver and as the M3105's set them, and which channel the M3105's
+asks for.
 """
 import os
 import sys
@@ -172,6 +174,65 @@ for index, pid in ((0, ts.PID_PAT), (1, ts.PID_SDT)):
         h(m21.mu, 0, b21 + 0x62, 1, 2, None)
 check(d21.filter_pid(0) == ts.PID_PAT and d21.filter_pid(1) == ts.PID_SDT,
       "an M3821 filter entry is its PID: filters 0 / 1 on the PAT / SDT")
+
+# the M3105's two (the Echolink EL-9119's): the same block at 0xB8005000 / 0xB8006000 with its filters' enable bits at
+# +60 and the filter RAM's port at +70, whose entries have a five-bit number; no interrupt.  Its driver sets the PMT's
+# filter after the elementary streams' and before the PAT's
+el9119 = "ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin"
+m05 = AliMipsSimulator(log_handler=lambda m: None)
+m05.setSPIDump(False)
+m05.setUartHandler(lambda c: None)
+m05.loadFile(el9119)
+d05 = m05.attach_mux(ts.Mux())
+check([d.base for d in m05.chip.demultiplexers] == [0x5000, 0x6000] and d05 is m05.chip.demultiplexers[0] and d05.line is None,
+      "the M3105 has two demultiplexers, at 0xB8005000 and 0xB8006000, without an interrupt line")
+b05 = 0xB8000000 + d05.base
+
+
+def m3105_filter(index, pid):
+    """One PID filter as the M3105's driver sets it: mask, then value."""
+    for kind, data in ((0x00, bytes([0x1F, 0xFF, 0, 0, 0, 0, 0, 0])), (0x20, bytes([pid >> 8, pid & 0xFF, 0, 0, 0, 0, 0, 0]))):
+        m05.mu.mem_write(b05 + 0x74, data)
+        m05.mu.mem_write(b05 + 0x70, bytes([kind | index]))
+        for h in m05._mmio_wr.get((b05 + 0x72) & 0xFFFFFF, []):
+            h(m05.mu, 0, b05 + 0x72, 1, 2, None)
+
+
+m05.mu.mem_write(b05 + 0x60, (1 << 31 | 1 << 17 | 1).to_bytes(4, "little"))
+for index, pid in ((31, 0x0123), (17, ts.PID_SDT), (0, ts.PID_PAT)):
+    m3105_filter(index, pid)
+check(d05.enabled_pids() == {0x0123: 31, ts.PID_SDT: 17, ts.PID_PAT: 0},
+      f"its filters 31, 17 and 0 are read back, enabled ({ {hex(p): i for p, i in d05.enabled_pids().items()} })")
+# a channel change: its database has two channels with programme 2 and a PMT on PID 0x3EA (two satellites'); the streams
+# filtered along with it tell which one is wanted.  When the driver sets the PMT's filter again later -- alone, with the
+# sound's, or with other tables' (the EIT's 0x12, 0x23) -- the channel stays
+m05.poke(0x80400000, bytes([0xFF, 0, 0, 0xFF, 0xFF]).ljust(16, b"\0") + bytes([0x02, 0, 0, 0, 2]))       # (its section filter)
+for video, audio, name in ((0x0069, 0x006A, "Khyber News"), (0x0258, 0x0259, "Paigham TV Pashto")):
+    for pid in (video, audio, 0x03EA, ts.PID_PAT):
+        m3105_filter(4, pid)
+    service = d05.mux.services[0]
+    check((service.name, service.service_id, service.pmt_pid, service.video_pid) == (name, 2, 0x03EA, video),
+          f"filters on 0x{video:04X}, 0x{audio:04X}, the PMT's 0x03EA, then the PAT: the multiplex carries {service.name}")
+    adapted = service.name, service.pmt_pid, service.video_pid, service.audio_pid
+    for again in ((0x03EA,), (service.audio_pid, 0x03EA), (ts.PID_EIT, 0x03EA), (0x0023, ts.PID_EIT, 0x03EA)):
+        for pid in (*again, ts.PID_PAT):
+            m3105_filter(4, pid)
+        service = d05.mux.services[0]
+        check((service.name, service.pmt_pid, service.video_pid, service.audio_pid) == adapted,
+              f"filters on {', '.join(f'0x{p:04X}' for p in again)}, then the PAT: still {service.name}")
+m05.poke(0x80400014, b"\x09")
+for pid in (0x0069, 0x006A, 0x03EA, ts.PID_PAT):
+    m3105_filter(4, pid)
+service = d05.mux.services[0]
+check(d05._program_number_wanted() == 9 and (service.name, service.service_id, service.video_pid) == ("Khyber News", 2, 0x0069),
+      f"the streams count for more than another channel's programme number (9) found in RAM: {service.name}, programme {service.service_id}")
+image05 = bytes(m05.rom_image[:0x200000])
+got = [ts.channel_by_pmt_pid(image05, 0x03EA, *more) for more in ((2, (0x0069,)), (2, (0x0258, 0x0069)), (9,))]
+check([r and r[2] for r in got][0] == "Khyber News" and got[1] is not None and got[2] is None,
+      f"channel_by_pmt_pid takes the programme number and the streams filtered with the PMT ({got})")
+m05.loadFile("dump.bin")
+check(not [h for table in (m05._mmio_rd, m05._mmio_wr) for hs in table.values() for h in hs if getattr(h, "__self__", None) is d05]
+      and d05.service not in m05.slice_services, "with dump.bin loaded after it they are off the bus")
 
 # Rich DVB broadcast streams: EIT schedule (0x50) and PES streams (audio, teletext, subtitles)
 eit_secs = mux.sections_for(ts.PID_EIT)

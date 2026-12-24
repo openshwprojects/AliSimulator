@@ -296,6 +296,25 @@ M3503).
   and "M3328C" below; with such a revision byte (0xF2) each of the four
   bootloaders first calls a routine of the chip's boot ROM (0xBFC00200), which no
   dump holds, so the family's 0xF0 stays and all four print "M3328C".
+  The M3105D boxes (Echolink EL-9119 and EL-9119 HDMI, Samtel 7000 Galaxy,
+  Startrack SR-150: 2 MB of SPI flash, 2012 and 2013) have the same platform with
+  DDR memory, an MPEG-4 decoder and an application on the later chips' SDK 4.0
+  (`m3105_regression.py`, the body of their `run_dump_*_app_starts.py`). Their
+  firmware takes the chip for an M3101 and goes its own ways from revision 6 on,
+  so the chip word reads 0x31010006; `M3329._is_m3105` knows an image by that
+  comparison in the bootloader's start-up together with byte 0x86 of the flash
+  header, which picks the DDR controller's set-up there. What the family's model
+  had to learn: Count at 153.5 MHz (the kernel's millisecond is 153500 cycles,
+  half of the 307 MHz that strap bits 0..1 of 0xB8000070 stand for); the 64-byte
+  region headers OSD_M3327C builds from that revision on, with whole addresses, a
+  pitch and a bitmap size of their own (`gma_capture.m3327_wide_headers`); two
+  hardware I2C masters and two demultiplexers (`M3329._m3105_devices`; see I2C
+  masters and Demultiplexer below); the slow clock of standby; and a remote whose
+  key table is the later SDK's, so `ir_remote.py` finds it as on those chips. The
+  SR-150's application stops where it starts: it asks a chip on the board, over GPIO
+  12, 13 and 15, and waits for the right answer for ever
+  (`run_dump_sr150_board_check.py`). That is its maker's copy protection; the chip
+  is not in the dump, and the simulator does not model it or make up an answer.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),
@@ -723,6 +742,11 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   application's own hardware description (0x8003DCDC / 0x8003B164). The C++ core
   answers GPIO reads itself and leaves them to Python while a press lasts
   (`_cpp_gpio_busy_sync`).
+  The M3105D boards' FD650K hangs on two GPIO pins for the bootloader (SCL 8, SDA 7;
+  9 and 10 on the SR-150) and on the chip's **second I2C master** for the application.
+  It has no slave address: the byte after a START is a command, so on the master it is
+  one slave for each command (`tm1650_decoder.TM1650Slave`), and all of them work on
+  the decoder that follows the pins. Its seven buttons are KI1 to KI7 on DIG4.
   `press_key()` on any decoder
   presses a matrix position (or a button); `src/tv_gui.py` shows the display and the matrix as
   buttons. A press lasts as many key reads as the board needs (`hold_reads`): most
@@ -741,10 +765,15 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   (about 90k timer ticks) before the first screen.
 
 * **I2C masters** (`ali/i2c_scb.py`, the SDK's "SCB": 0xB8018200 and 0xB8018700
-  on the M3801, 0xB8018B00 on the M3821; the tuner and the other board chips
-  hang on them, the LED driver does not). A transfer completes at once and its
+  on the M3801, 0xB8018B00 on the M3821, 0xB8001200 and 0xB8001700 on the M3105; the
+  tuner and the other board chips hang on them, the LED driver only on the M3105's
+  second). A transfer completes at once and its
   slave is looked up in `sim.i2c_devices` ({7-bit address: device};
-  `RegisterSlave` is a chip with a register file). An address nobody models
+  `RegisterSlave` is a chip with a register file). It starts with an empty
+  receive FIFO: the driver waits until that holds exactly the bytes it asked for, so
+  one left over would fail every later read (the C++ core's 16-bit FIFO counters did
+  that after 65,536 bytes; `test_cp0_timer_interrupt.py`, replay_i2c, reads more).
+  An address nobody models
   gets no ACK, which the driver reports as an error at once instead of
   timing out and retrying ten times, as it did before the model. With
   `sim.i2c_ack_all` every address answers and reads give zeros, so a tuner
@@ -754,7 +783,9 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   firmware, a Rafael R820T in the Globo N3). The C3603 (the X110TS) has its
   S3501 DVB-S2 demodulator at 0x33 (`demods.S3501`, a `RegisterSlave`
   with its chip ID in registers 0xA3..0xA6; `chips/m3602.py` puts it on the
-  bus for that chip). A demodulator a board's sidecar names
+  bus for that chip). The M3105D boxes have it on their first master, with an AV2012
+  tuner; from the SNR in its registers 0x45 / 0x46, 13 dB here, the EL-9119's menus
+  make a signal quality of 76 % (3 % without a signal). A demodulator a board's sidecar names
   (`device.demodModel`, `demods.py`) is put on the bus when the image loads
   (`sim.attach_demod()`): the T760i's AltoBeam ATBM7812 at 0x40, 16-bit
   register addresses, its chip ID 0xA8 in register 0 -- without it the
@@ -834,7 +865,20 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   next -- and their UTF-16 names, which the database stores one byte short;
   dump.bin's "Polsat Sport News" is programme 0x1A on PMT PID 0x321, "TVP
   Opole" 0x11 on 0x6A5). Without a record the programme number is searched
-  for in the firmware's section filters in RAM. State of play: dump.bin takes
+  for in the firmware's section filters in RAM. The M3105's two demultiplexers
+  (0xB8005000 and 0xB8006000, `pmt_first`) are the same block with 32 filters: the enable
+  bits are at +0x60, the RAM port at +0x70 with a five-bit filter number (0x00 mask,
+  0x20 value), and the driver polls the ring. It sets a channel's filters in another
+  order, first the elementary streams', then the PMT's, then the PAT's, and later the
+  PMT's and the PAT's again, to keep an eye on them, sometimes just after another
+  table's (the EIT's). So the last PID before the PAT's is
+  the PMT's, and the streams' PIDs say which channel it is: in the EL-9119's database "Khyber
+  News" and "Paigham TV Pashto", on two satellites, are both programme 2 on PMT PID
+  0x3EA. The programme number of the section filter in RAM only decides between two with
+  the same video PID, and on the same PMT PID the multiplex changes only for another
+  channel's video PID.
+  `run_dump_el9119_signal_capture_screen.py` has the box show its channel's
+  guide, change to "Khyber News" and find it in a search. State of play: dump.bin takes
   all of it -- it filters the TDT, its channel's PMT, CAT, SDT, NIT, EIT and
   video / audio PIDs, consumes every packet, sets the chip's real-time clock
   (below) to the TDT's time, and its banner shows that date and time
@@ -1094,9 +1138,13 @@ then every 1000th.
   noticed right after a load / store and rewinds the PC to it, so that access
   and its device handler (memory hook or `mmio_map` callback alike) run again
   on resume. For the device registers whose access has a side effect (UART
-  THR / URBR, SPI response reads, GE commands) the handlers recognise the
+  THR / URBR, SPI response reads, GE commands, the I2C masters' starts and data
+  FIFO) the handlers recognise the
   re-execution and serve / skip the same data; before, this
-  duplicated UART output characters ('bbl_flash_init!') and lost RX bytes.
+  duplicated UART output characters ('bbl_flash_init!') and lost RX bytes, and an
+  I2C read that started twice left a byte too many in the FIFO, after which the
+  driver failed every read of that master (on the M3105 boxes: the front panel's
+  keys, or the demodulator).
   A replayed store lands again after its handler, so a model that defers an
   effect to the next access (the SEE start, `chips/see.py`) must not run it in
   the replay's handler: the store then overwrote what the SEE's boot code had
@@ -1483,7 +1531,9 @@ and `run_dump_neosat_neo2015_capture_screen.py`: "No Signal" once the channel
 banner has gone, then the panel's MENU opens the Channel menu, DOWN / UP and
 RIGHT / LEFT are pressed on the remote and then on the panel, which must show
 the same screens, and the panel's OK opens the TV channel list; half a minute
-each).
+each) and the three M3105D boxes' (`run_dump_el9119_`, `run_dump_el9119_hdmi_` and
+`run_dump_samtel7000_capture_screen.py`: "No Signal!", then their menus and channel
+lists in the same way, half a minute each).
 `run_dump_maciej_remote.py` drives the
 Opticum's wizard with the IR remote through the language and aspect-ratio
 pages into the channel search and checks that the progress screen keeps
@@ -1562,10 +1612,15 @@ runs on a slower clock there (`ir_remote.tick_us`: 72 us a tick instead of 8),
 and the loop compares all 32 bits of a received code, while a key table keeps
 one of the remote's two address bytes. `ir_remote.wake_codes` finds the codes
 it knows (constants before a branch, the words at 0x180 of the flash, on the
-M3329 those at 0x140), `whole_address` takes the missing byte from them, and
+M3329 those at 0x140, on the M3105 those at 0x160), `whole_address` takes the
+missing byte from them, and
 where the longest key table's POWER is none of them `find_key_table` takes the
 remote whose POWER is one (the older URZ0083 and KM00183 firmwares: 0x00FD, not
-the SDK's 0x807F). The later chips have a standby controller
+the SDK's 0x807F). Most of the M3329 family's bootloaders first set bit 0 of 0xB8000068 and
+count the loop's seconds, for the time on the panel, on a slow clock
+(`M3329._clock_control`): a 32nd of the crystal (900 kHz on the M3105, which has a 28.8
+MHz one, 843.75 kHz on the others), a quarter on the M3329E; at Count's full speed that
+time ran more than a hundred times too fast. The later chips have a standby controller
 (`ali/standby.py`: the PMU of the M3606 and its sisters, an 8051 core since the
 M3503), which is told the key and then takes the main processor's power. On the
 Openbox S9 and S10, the Skybox S12 and the Ariva T50 a microcontroller on the
@@ -1595,8 +1650,8 @@ goes off, but its bootloader waits for the POWER of two other remotes (00FFF906
 and 60DF708F, at 0x180 of its flash), and the one its application knows sends
 01FE22DD. The `run_dump_*_power.py` tests (`power_regression.py`) switch one box
 of each kind off and on: the Prima VIII (PMU), the Amiko T58 (8051 core), the
-URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium (the
-M3329's loop), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
+URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium and the
+EL-9119 (the M3329's loop and the M3105's), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
 two forms), the StarSat SR-X4000D (the one on the serial port), the SRT 8115
 (the watchdog) and the Neosat NEO 2015 (the jump to the flash, `in_place`);
 `test_standby.py` checks the controllers and the watchdog alone,

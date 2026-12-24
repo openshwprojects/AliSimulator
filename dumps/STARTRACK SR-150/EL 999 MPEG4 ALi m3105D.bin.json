@@ -1,0 +1,43 @@
+{
+  "file": "EL 999 MPEG4 ALi m3105D.bin",
+  "device": {
+    "brand": "Startrack",
+    "model": "SR-150",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4 (2013)",
+    "board": "-",
+    "soc": "ALi M3105D (by the file's name; \"Demo M3105\", \"M3105 Demo_S\" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "ALi S3501 DVB-S2 (the NIM_S3501 driver; the application does not get as far as using it here)",
+    "tuner": "-",
+    "flash": "2 MB SPI (STO_SFLASH_0)",
+    "panel": {"chip": "FD650K (TM1650-compatible, PAN_FD650K)", "scl": 9, "sda": 10},
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "Demo M3105 (the maincode chunk's; bootloader DMB01---1.0.0, application 1.0.0@SDK4.0ab.6.0_GLS_T_20111008, Libcore 6.10.0)",
+    "date": "2013-10-14",
+    "size": 2097152,
+    "sha1": "a2cd949590e479a94977a4dcdadc7889d312fc6d",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x20000): bootloader 0x00000 (DMB01---1.0.0, 2012-10-9), Key 0x20000 (1.0.0, 2012-3-27), maincode 0x30000 (Demo M3105, 1145555 bytes of LZMA, 4.1 MB unpacked to 0x80000200), radioback 0x168000 and menuback 0x170000 (the backgrounds of radio and menu, LZMA), defaultdb 0x178000 (1.1.0), userdb 0x17FF80 (1.0.0, to the end of the flash)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/9cgup2f3legqp46/Dump_Startrack_sr_150_MPEG4_ALi_M3105D.rar/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2013-12-31",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive, named after the Startrack SR-150, holds the dump and a text file).  The file is called \"EL 999 MPEG4 ALi m3105D\" there, without a suffix: .bin was added.  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": false,
+    "panelText": ["  ON"],
+    "note": "Boots as the M3329 family (2026-12-24) and stops at the start of its application (run_dump_sr150_board_check.py).  The bootloader shows \"  ON\" on the front panel, an FD650K on SCL = GPIO 9, SDA = GPIO 10, and unpacks the main code; the console says \"MC: APP  init ok\", the versions of Libcore, Libplus and the application, \"Random = ...\" and then \"Readdata = 0\" over and over: the application has sent a random number to a chip on the board, over GPIO 12, 13 and 15, and waits for the right answer for ever (0x8001ACF4).  That chip is the maker's copy protection.  It is not in the dump, the simulator does not model it and does not make up an answer, so there is no picture.  The other three M3105 images have no such chip and show how this chip's firmware goes on from there."
+  },
+  "desc": [
+    "Startrack SR-150: the 2 MB flash of an ALi M3105D box, read by Kazmi Elecom; the file's own name says \"EL 999\".  Its application calls itself \"M3105 Demo_S\" and is a build of October 2013 on ALi's SDK 4.0 (Libcore 6.10.0, built on 23 July 2012), with the front panel on other pins than the other M3105 boxes'.",
+    "Its key table has two remotes, with the codes 0x00xx and 0x20xx; the channel database is empty."
+  ]
+}

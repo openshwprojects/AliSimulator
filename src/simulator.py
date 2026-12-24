@@ -2751,12 +2751,12 @@ class AliMipsSimulator:
 
     def attach_mux(self, mux=None):
         """Put a transport stream behind the locked channel: the chip family's
-        demultiplexer model (dmx_m36.Demux, chips/m3801.py and m3602.py) feeds
-        the tables of `mux` (a transport_stream.Mux; by default one service,
-        "AliSimulator TV") to the firmware's PID filters, so a channel change
-        finds its PAT / PMT / SDT instead of waiting for them.  Usually with
-        set_signal(True).  Returns the demultiplexer model, or None when the
-        family has none."""
+        demultiplexer model (dmx_m36.Demux: chips/m3801.py, m3602.py, m3821.py
+        and the M3105 of m3329.py) feeds the tables of `mux` (a
+        transport_stream.Mux; by default one service, "AliSimulator TV") to the
+        firmware's PID filters, so a channel change finds its PAT / PMT / SDT
+        instead of waiting for them.  Usually with set_signal(True).  Returns
+        the demultiplexer model, or None when the family has none."""
         dmx = getattr(self.chip, "dmx", None)
         if dmx is None:
             self.log(f"[DMX] {self.chip.name}: no demultiplexer model")

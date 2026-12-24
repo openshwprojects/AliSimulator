@@ -621,6 +621,8 @@ ALI_API void ali_scb_push_rx(void *c, int idx, const uint8_t *rx_in, uint32_t rx
   Core *k = (Core *)c;
   if (idx < 0 || idx >= 4) return;
   Core::ScbI2c &s = k->scb_[idx];
+  // (a transfer starts with an empty receive FIFO: ali/i2c_scb.py, +C)
+  s.rx_head = s.rx_tail = 0;
   for (uint32_t i = 0; i < rx_len; i++) {
     if ((uint16_t)(s.rx_tail - s.rx_head) < 256u) {
       s.rx[s.rx_tail++ & 0xFFu] = rx_in[i];

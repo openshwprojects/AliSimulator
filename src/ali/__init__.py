@@ -11,9 +11,9 @@ flash mirrors and the devices every ALi chip has are platforms.AliPlatform's.
   ge_m3602      the M3602's own graphics engine (0xB800C000, the Ariva T50)
   gma_capture   the GMA display layers: what the OSD shows, as a picture
   video_m36     the MPEG video engine and the video output's field interrupt
-  dmx_m36       the transport-stream demultiplexer DMX0 (0xB8022000)
+  dmx_m36       the transport-stream demultiplexer DMX0 (0xB8022000; two on the M3105, 0xB8005000 / 0xB8006000)
   ir_remote     the M6303 IR receiver (0xB8018100) and the remote's key codes
-  i2c_scb       the hardware I2C masters (SCB, 0xB8018200 ...)
+  i2c_scb       the hardware I2C masters (SCB, 0xB8018200 ...; 0xB8001200 / 0xB8001700 on the M3105)
   smc_m36       the smart-card controller (0xB8018800 / 0xB8018900)
   rtc_m36       the M3801's real-time clock (0xB8018A00)
   watchdog      the watchdog counter (0xB8018500)

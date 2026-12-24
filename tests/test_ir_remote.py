@@ -283,6 +283,18 @@ def main():
         if got != want:
             print(f"[FAIL] own_codings, {what}: {got}, expected {want}")
             ok = False
+    # ... and the M3105 boxes', which takes the key apart byte by byte: the Echolink EL-9119's, then one that keeps the other byte
+    bytewise = [0x27BDFFE8, 0x90850000, 0x30A5000F, 0x8FA20010, 0x2403FFF0, 0x00431024, 0x00451025, 0xAFA20010, 0x90830001,
+                0x3063000F, 0x00031900, 0x2405FF0F, 0x00451024, 0x00431025, 0xAFA20010, 0x27A50010, 0x90820002, 0xA0A20001,
+                0x90820007, 0x00021200, 0x90830004, 0x00431025, 0xA4A20002, 0x8FA20010, 0x27BD0018, 0x03E00008, 0x00000000]
+    for what, words, want in (("first", bytewise, "necfirst"), ("second", [w - (w == 0x90820007) for w in bytewise], "nec")):
+        ram[:] = 0
+        code = np.array(words, '<u4').view(np.uint8)
+        ram[0x8000:0x8000 + len(code)] = code
+        got = ir_remote.own_codings(ram, plain)
+        if got != [want, "ext00"]:
+            print(f"[FAIL] own_codings, byte by byte, {what} byte: {got}, expected {[want, 'ext00']}")
+            ok = False
     code = np.array([*with_ins, *count_and_code, *first, *leave], '<u4').tobytes()
     sim.poke(0x80008000, code)
     sim.poke(0x80043218, np.array([[0x11 | (c << 16), v] for v, c in plain.items()], '<u4').tobytes())
@@ -331,18 +343,20 @@ def main():
             print(f"[FAIL] a firmware that names {what}: remotes {got}, expected {want}; table {found}")
             ok = False
     # 6. a remote's whole address: the POWER a bootloader compares received codes with (dump_maciej's, the Openbox S16's), or
-    # that it reads from the flash's header (the URZ0083's; the X80 Premium's, an M3329) -- not a number in its code that
-    # merely looks alike (an address of the Amiko HD9265+'s), nor what the header has behind its last code
+    # that it reads from the flash's header (the URZ0083's; the X80 Premium's, an M3329; the EL-9119's, an M3105) -- not a
+    # number in its code that merely looks alike (an address of the Amiko HD9265+'s), nor what the header has behind its last code
     maciej = [0x3C090237, 0x352950AF, 0x10490004, 0x3C0960DF, 0x3529708F, 0x14490005]       # lui $t1; ori; beq $v0, $t1
     s16 = [0x3C0900FF, 0x352910EF, 0x1049000A, 0x3C0901FC, 0x352922DD, 0x10490007, 0x3C09C03F]
     hd9265 = [0x3C028000, 0x344200FF, 0x00621824]                                           # lui $v0; ori; and
     urz0083 = {0x180: 0x00FD9A65, 0x184: 0x60DF708F, 0x188: 0x807F00FF}, {0x141: 0x31}      # (the last code's number is 1)
     x80 = {0x140: 0x023750AF, 0x14C: 0x020250AF, 0x150: 0x01FE40BF}, {0x12D: 1}
+    el9119 = {0x160: 0x11BF50AF, 0x164: 0x020250AF, 0x168: 0x01FE40BF}, {0x141: 1}
     for what, coding, power, loop, (words, lasts), want, wakes in (
             ("dump_maciej", "nec", 0x37AF, maciej, ({}, {}), 0x0237, [0x023750AF, 0x60DF708F]),
             ("the S16", "necfirst", 0x01DD, s16, ({}, {}), 0x01FC, [0x00FF10EF, 0x01FC22DD]),
             ("the URZ0083", "ext00", 0x0065, [0x8D090180], urz0083, 0x00FD, [0x00FD9A65, 0x60DF708F]),     # lw $t1, 0x180($t0)
             ("the X80 Premium", "nec", 0x37AF, [0x8D090140], x80, 0x0237, [0x023750AF, 0x020250AF]),
+            ("the EL-9119", "necfirst", 0x11AF, [0x8D090160], el9119, 0x11BF, [0x11BF50AF, 0x020250AF]),
             ("the HD9265+", "necfirst", 0x80FF, hd9265, ({}, {}), None, []),
             ("another remote", "nec", 0x12AF, maciej, ({}, {}), None, [0x023750AF, 0x60DF708F])):
         sim.rom_image[:] = bytes(len(sim.rom_image))

@@ -2349,7 +2349,7 @@ uint8_t Core::scb_load_byte(int idx, uint32_t o, uint32_t abs_off) {
     return (uint8_t)(0x80u | (avail > 0x1Fu ? 0x1Fu : avail));
   }
   if (o == 0x10u) {
-    if (s.rx_head < s.rx_tail) return s.rx[s.rx_head++ & 0xFFu];
+    if (s.rx_head != s.rx_tail) return s.rx[s.rx_head++ & 0xFFu];
     return 0xFFu;
   }
   if (o == 0x14u) return 0u;

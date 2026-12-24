@@ -46,6 +46,12 @@ no mask -- the hardware compares the 13-bit PID (pid_entries=True) -- and it
 polls the ring's pointers instead of taking the threshold interrupt (it
 leaves +300 at 0).
 
+The M3105's (chips/m3329.py) are the same block at 0xB8005000 and 0xB8006000
+with 32 filters: the enable bits are at +60, the write port at +70..+83, where
+the filter's number has five bits (0x00 mask, 0x20 value).  Its driver polls
+the ring as well, and sets a channel's filters in another order: the
+elementary streams', the PMT's, then the PAT's.
+
 The model keeps the filters the driver programs, and once a multiplex is
 attached (transport_stream.Mux, sim.attach_mux) it writes that multiplex's
 tables for every enabled PID into the ring between emulation slices -- the
@@ -66,14 +72,18 @@ class Demux:
     PERIODS = {0x0000: 0.1, 0x0014: 0.25, 0x0011: 1.0, 0x0010: 1.0, 0x0012: 1.0}
     PMT_PERIOD = 0.1
 
-    def __init__(self, sim, base=0x22000, line=7, pid_entries=False):
+    def __init__(self, sim, base=0x22000, line=7, pid_entries=False, enables=0x40, port=0x60, index_bits=6, pmt_first=False):
         self.sim = sim
         self.base = base                    # offset in the device window
-        self.line = line
+        self.line = line                    # None: no interrupt, the driver polls the ring
         self.pid_entries = pid_entries      # a type-0 RAM write is a whole PID filter (the M3821's)
+        self.enables, self.port = enables, port     # the filters' enable bits, the filter RAM's write port
+        self.index_bits = index_bits        # ... in whose first byte the entry's type is above the filter's number
         self.mux = None
         self.adaptive = True                # follow the firmware's PMT PID / programme number
+        self.pmt_first = pmt_first          # the driver sets the PMT's filter just before the PAT's, not after it
         self._pmt_next = False              # the next filter on a non-standard PID is the PMT's
+        self._set_pids = []                 # (pmt_first) the PIDs filtered since the PAT's last filter
         self.filters = {}                   # filter -> {'mask': bytes, 'value': bytes}
         self.write_ptr = [0] * self.FILTERS
         self.status = 0                     # threshold interrupt status (48 bits)
@@ -82,19 +92,28 @@ class Demux:
         self.interrupts = 0
         self.resets = 0
         self.fed_pids = set()
-        b = base
+        b, p = base, base + port
         # (a write hook runs before the store lands, so a bit the hardware
         # clears by itself -- the reset, the RAM port's go bit -- is cleared
         # when the driver reads it back, in a read hook)
-        sim._mmio_on('w', self._w_control, b + 0x00, b + 0x03)
-        sim._mmio_on('r', self._r_control, b + 0x03, b + 0x03)
-        sim._mmio_on('w', self._w_ram_port, b + 0x60, b + 0x63)
-        sim._mmio_on('r', self._r_ram_port, b + 0x62, b + 0x62)
-        sim._mmio_on('w', self._w_buffer, b + 0xB0, b + 0xC3)
-        sim._mmio_on('w', self._w_buffer, b + 0x140, b + 0x143)
-        sim._mmio_on('r', self._r_pointers, b + 0x1C0, b + 0x1C0 + 4 * self.FILTERS - 1)
-        sim._mmio_on('w', self._w_pointers, b + 0x1C0, b + 0x1C0 + 4 * self.FILTERS - 1)
-        sim._mmio_on('r', self._r_status, b + 0x310, b + 0x317)
+        self._hooks = (('w', self._w_control, b + 0x00, b + 0x03),
+                       ('r', self._r_control, b + 0x03, b + 0x03),
+                       ('w', self._w_ram_port, p, p + 0x03),
+                       ('r', self._r_ram_port, p + 0x02, p + 0x02),
+                       ('w', self._w_buffer, b + 0xB0, b + 0xC3),
+                       ('w', self._w_buffer, b + 0x140, b + 0x143),
+                       ('r', self._r_pointers, b + 0x1C0, b + 0x1C0 + 4 * self.FILTERS - 1),
+                       ('w', self._w_pointers, b + 0x1C0, b + 0x1C0 + 4 * self.FILTERS - 1),
+                       ('r', self._r_status, b + 0x310, b + 0x317))
+        for hook in self._hooks:
+            sim._mmio_on(*hook)
+
+    def remove(self):
+        """Off the bus, for an image whose chip has none here."""
+        for hook in self._hooks:
+            self.sim._mmio_off(*hook)
+        if self.service in self.sim.slice_services:
+            self.sim.slice_services.remove(self.service)
 
     # -- registers ------------------------------------------------------------
 
@@ -105,6 +124,10 @@ class Demux:
     def _set(self, off, value, size=1):
         self.sim.mu.mem_write(0xB8000000 + self.base + off, value.to_bytes(size, 'little'))
 
+    def _interrupt(self, on):
+        if self.line is not None:
+            self.sim._ic_set_line(self.line, on)
+
     def _w_control(self, uc, access, address, size, value, user_data):
         self.sim._device_access(uc)
         off = (address & 0xFFFFFF) - self.base
@@ -114,7 +137,7 @@ class Demux:
             # packet at its read pointer has no sync byte, and goes on
             # reading from that pointer afterwards)
             self.status = 0
-            self.sim._ic_set_line(self.line, False)
+            self._interrupt(False)
             rd = self.read_ptr()
             slot = bytes(uc.mem_read(0xA0000000 + self.ring_base() + rd * PACKET, 8)) if self.ring_base() else b""
             self.resets += 1
@@ -137,57 +160,77 @@ class Demux:
     def _r_ram_port(self, uc, access, address, size, value, user_data):
         """+62: the go bit has cleared (the write to the filter RAM is done)."""
         self.sim._device_access(uc)
-        a = 0xB8000000 + self.base + 0x62
+        a = 0xB8000000 + self.base + self.port + 2
         uc.mem_write(a, bytes([uc.mem_read(a, 1)[0] & ~2]))
 
     def _w_ram_port(self, uc, access, address, size, value, user_data):
         """+62 = 2: copy +64/+68 (+6C/+70) into the filter named by +60."""
         self.sim._device_access(uc)
-        off = (address & 0xFFFFFF) - self.base
-        if not (off <= 0x62 < off + size):
+        off = (address & 0xFFFFFF) - self.base - self.port
+        if not (off <= 2 < off + size):
             return
-        go = (value >> (8 * (0x62 - off))) & 0xFF
+        go = (value >> (8 * (2 - off))) & 0xFF
         if not go & 2:
             return
         self.sim._dev_note(uc, 'dmx', address, value)
-        sel = self._reg(0x60)
-        kind, index = sel & 0xC0, sel & 0x3F
-        data = bytes(self.sim.mu.mem_read(0xB8000000 + self.base + 0x64, 16 if kind == 0x80 else 8))
+        sel = self._reg(self.port)
+        kind = ('mask', 'value', 'cw', 'cw')[sel >> self.index_bits & 3]
+        index = sel & (1 << self.index_bits) - 1
+        data = bytes(self.sim.mu.mem_read(0xB8000000 + self.base + self.port + 4, 16 if kind == 'cw' else 8))
         entry = self.filters.setdefault(index, {})
-        if self.pid_entries and kind == 0x00:
+        if self.pid_entries and kind == 'mask':
             entry['mask'], entry['value'] = b"\x1f\xff" + bytes(6), data
-            kind = 0x40                         # (logged, and followed, as a PID filter's value)
+            kind = 'value'                      # (logged, and followed, as a PID filter's value)
         else:
-            entry[{0x00: 'mask', 0x40: 'value'}.get(kind, 'cw')] = data
+            entry[kind] = data
         pid = self.filter_pid(index)
-        self.sim.log(f"[DMX] filter {index} {('mask', 'value', 'cw')[kind >> 6 if kind < 0xC0 else 2]} "
-                     f"{data.hex()}" + (f" (PID 0x{pid:04X})" if pid is not None else ""))
-        if kind == 0x40 and pid is not None and self.mux is not None and self.adaptive:
+        self.sim.log(f"[DMX] filter {index} {kind} {data.hex()}" + (f" (PID 0x{pid:04X})" if pid is not None else ""))
+        if kind == 'value' and pid is not None and self.mux is not None and self.adaptive:
             import transport_stream
-            if pid == transport_stream.PID_PAT:
+            if self.pmt_first:
+                if pid != transport_stream.PID_PAT:
+                    self._set_pids.append(pid)
+                else:
+                    if len(self._set_pids) > 1:     # a channel change (alone, the PMT's is the driver keeping an eye on it)
+                        self._adapt_to(self._set_pids[-1], self._set_pids[:-1])
+                    self._set_pids.clear()
+            elif pid == transport_stream.PID_PAT:
                 self._pmt_next = True           # a channel change: the PMT filter follows the PAT's
             elif pid not in transport_stream.STANDARD_PIDS and self._pmt_next:
                 self._pmt_next = False
                 self._adapt_to(pid)
 
-    def _adapt_to(self, pid):
+    def _adapt_to(self, pid, streams=()):
         """The first filter on a non-standard PID after the PAT's is the
         firmware asking for its channel's PMT (the PID from its channel
         database; the Comsat programs PAT, PMT, CAT, then the elementary
         streams): move the service's PMT there, with the programme number the
         firmware's section filter (dmx_sec.o's restrict: 16 mask bytes then
         the value bytes, table_id 0x02 and the programme number in bytes
-        3..4) waits for when one is found in RAM."""
+        3..4) waits for when one is found in RAM.  Where the PMT's filter comes
+        last, after the elementary streams' (`streams`), the video PID says
+        which of the database's channels on that PMT PID it is, and that section
+        filter's number, in RAM already, which one if two have the same video
+        PID.  Without another channel's video PID there it is the same channel:
+        the driver sets the PMT's filter again from time to time, also just after
+        another table's (the EIT's)."""
         import transport_stream
-        if pid in transport_stream.STANDARD_PIDS or pid in self.mux.known_pids() or pid >= 0x1FFF:
+        if pid in transport_stream.STANDARD_PIDS or pid >= 0x1FFF:
             return
-        record = transport_stream.channel_by_pmt_pid(self.sim.rom_image, pid) if getattr(self.sim, "rom_image", None) is not None else None
+        now, known = self.mux.services[0], pid in self.mux.known_pids()
+        if known and not streams:
+            return
+        wanted = self._program_number_wanted() if self.pmt_first else None
+        image = getattr(self.sim, "rom_image", None)
+        record = transport_stream.channel_by_pmt_pid(image, pid, wanted, streams) if image is not None else None
+        if known and not (record and record[1] in streams and record[:2] != (now.service_id, now.video_pid)):
+            return
         if record:
             program, video, name = record
             service = self.mux.adapt(pid, program, name, video)
             how = f"programme number 0x{program:04X}, \"{name}\", video PID 0x{video:04X} from the dump's channel database"
         else:
-            program = self._program_number_wanted()
+            program = wanted or self._program_number_wanted()
             service = self.mux.adapt(pid, program)
             how = f"programme number 0x{program:04X} from its section filter" if program else "programme number unknown"
         self.next_due.pop(transport_stream.PID_PAT, None)
@@ -253,7 +296,7 @@ class Demux:
         uc.mem_write((address & ~3), bits.to_bytes(4, 'little'))
         self.status &= ~(0xFFFFFFFF << (32 * word))
         if not self.status:
-            self.sim._ic_set_line(self.line, False)
+            self._interrupt(False)
 
     # -- state --------------------------------------------------------------
 
@@ -279,7 +322,7 @@ class Demux:
         return self._reg(0x1C2 + 4 * ch, 2) & 0x1FFF
 
     def filter_enabled(self, index):
-        return bool(self._reg(0x40 + (index >> 3)) & (1 << (index & 7)))
+        return bool(self._reg(self.enables + (index >> 3)) & (1 << (index & 7)))
 
     def filter_pid(self, index):
         f = self.filters.get(index)
@@ -349,4 +392,4 @@ class Demux:
             self.status |= 1
             if self._reg(0x300, 4) & 1:
                 self.interrupts += 1
-                self.sim._ic_set_line(self.line, True)
+                self._interrupt(True)

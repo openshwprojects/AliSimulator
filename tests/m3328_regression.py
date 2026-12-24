@@ -14,6 +14,7 @@ application's own key table.  The buttons are pressed in the screen tests
 (run_dump_*_capture_screen.py).
 """
 import os
+import re
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
@@ -65,7 +66,8 @@ def run(dump, title, chip_word, flash_id, build, tuner_index, panel_texts, key_c
         text = panel.get_display_text()
         if text.strip() and texts[-1:] != [text]:
             texts.append(text)
-        if texts[-1:] == panel_texts[-1:] and "tuner index" in "".join(uart) and count_colours(sim.capture_screen()) >= 6:
+        named = re.search(r"tuner index.*\n", "".join(uart))         # (all of the line: a run() may end within a print)
+        if texts[-1:] == panel_texts[-1:] and named and count_colours(sim.capture_screen()) >= 6:
             break
         if sim.instruction_count <= before:
             break

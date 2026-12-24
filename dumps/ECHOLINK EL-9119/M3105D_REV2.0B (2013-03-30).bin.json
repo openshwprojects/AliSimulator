@@ -1,0 +1,45 @@
+{
+  "file": "M3105D_REV2.0B (2013-03-30).bin",
+  "device": {
+    "brand": "Echolink",
+    "model": "EL-9119",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4 (2013)",
+    "board": "M3105D_REV2.0B, 2013_03_30 (the board's print, on a photo in the dump's archive)",
+    "soc": "ALi M3105D (the chip's print on the same photo, date code 1238; an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here; the M3327 platform's OSD_M3327C, VPO_M3327, SND_M3327, DECA_M3327 and DECV_M3327 drivers, and the later chips' DECV_S3601, DECV_AVC and DMX_S3601; DDR memory)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33 on the first hardware master (0xB8001200)",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63 on the same master",
+    "flash": "2 MB SPI (STO_SFLASH_0)",
+    "panel": {"chip": "FD650K (TM1650-compatible, PAN_FD650K)", "scl": 8, "sda": 7},
+    "irCoding": "necfirst",
+    "demodModel": {"chip": "s3501", "address": 51},
+    "tunerModel": {"chip": "av2012", "address": 99}
+  },
+  "image": {
+    "kind": "dump",
+    "version": "OST M3105 (the maincode chunk's; bootloader DMB01---1.0.0, application 1.0.0@SDK4.0ab.6.10_GLS_T_20120723, Libcore 6.10.0)",
+    "date": "2013-05-11",
+    "size": 2097152,
+    "sha1": "c51fd39821214ff4191dabad7fb5915a8871ce97",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x20000): bootloader 0x00000 (DMB01---1.0.0), maincode 0x20000 (OST M3105, 1204393 bytes of LZMA, 4.2 MB unpacked to 0x80000200), radioback 0x150000 (the radio background, LZMA), caskey 0x158000 (1.1.0), defaultdb 0x160000 (1.1.0, 2007-12-19), userdb 0x16FF80 (1.0.0, to the end of the flash)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/cta8yo43frp6b2a/Dump_Echolink_EL-9119_MPEG4_M3105D_REV2.0B.rar/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-04-23",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump and two photos, of the board and of the box's front).  The file's name had two spaces before the date.  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", " on ", "----", "OO17"],
+    "note": "Boots as the M3329 family (2026-12-24): the first image of the M3105, which is an M3101 of revision 6 or later to its bootloader and its application (chips/m3329.M3329._is_m3105 recognises it by the start-up path for that and by byte 0x86 of the flash header, which picks the DDR controller's set-up).  The console says \"MC: APP  init ok\", the versions of Libcore, Libplus and the application, and \"InitCAT6611():\", the HDMI transmitter at I2C 0x4C, which is not modelled and does no harm.  The application shows the banner of its last channel, \"0017 AVT Khyber(Paksat 1R_C)\", drawn by the CPU into regions with 64-byte headers (ali/gma_capture.m3327_wide_headers), and then \"No Signal!\".  The front panel is an FD650K: the bootloader bit-bangs it on SCL = GPIO 8, SDA = GPIO 7 (\" ON \"), the application reaches it through the second I2C master (tm1650_decoder.TM1650Slave): \" on \", \"----\", then the channel number.  Its seven buttons are the photo's: power, MENU, OK and the four arrows (front_panel.PANELS).  The remote is NEC with the customer code 0x11BF, 45 keys in the application's table at 0x80317480 (codes 0x11xx).  MENU opens the \"Installation\" menu, DOWN goes to \"Program\", and OK there and on \"TV Channel List\" shows the channels (run_dump_el9119_capture_screen.py).  With a signal (S3501 and AV2012 models) and the test transport stream on the demultiplexer at 0xB8005000 the application finds its channel's PAT and PMT, and the banner shows the stream's programme guide and time (run_dump_el9119_signal_capture_screen.py).  At POWER it enters a loop of the bootloader in the flash, on a slow clock, which shows the time on the panel (\"OOOO\") and waits for the power button or for the remote's POWER, 0x11BF50AF in the flash header (run_dump_el9119_power.py)."
+  },
+  "desc": [
+    "Echolink EL-9119: the 2 MB flash of an ALi M3105D box of 2013 (board M3105D_REV2.0B), read by Kazmi Elecom.  The application calls the box \"ECHOLINK EL-7717\".  It is built on ALi's SDK 4.0 (Libcore 6.10.0, built on 18 December 2012), like those of the M3801 boxes of that time, for a chip of the older M3327 platform with an MPEG-4 decoder.",
+    "The channel database holds Paksat 1R's C-band channels (AVT Khyber, Khyber News, STV, APLUS, ...) and the last channel watched is 17, AVT Khyber."
+  ]
+}

@@ -15,7 +15,9 @@ hc164_decoder.py) follow the firmware's GPIO writes and answer its key reads.
     SCL = GPIO 57, SDA = GPIO 58 (bank 0xB80000D4 bits 25 / 26); its firmware
     writes " ON " at boot.
     The 2005 M3329 board's chip sits on SCL = GPIO 15, SDA = GPIO 16; its
-    driver acts on a key held for several polls.
+    driver acts on a key held for several polls.  The M3105 boxes' FD650K is
+    on GPIO pins for the bootloader only: the application reaches it through
+    the chip's second I2C master (tm1650_decoder.TM1650Slave).
   * TM1628-class (3-wire: CLK, DIO, STB): Cabletech URZ0083Q (PCB
     6390-M3801) and the Strong SRT 8115 (MC6422-M3801) -- CLK = GPIO 31, DIO =
     GPIO 9, STB = GPIO 11; their digits in RAM 0, 2, 4, 6 with their own
@@ -89,6 +91,14 @@ _V8_UHD_GLYPHS = {
 # key table maps them (bit 2 * (digit - 1) + pin - 1)
 _STARTRACK_KEYS = {(1, 1): "PWR", (1, 2): "AUDIO", (2, 1): "MENU", (2, 2): "▲", (3, 1): "OK", (3, 2): "◀",
                    (4, 1): "▼", (4, 2): "▶"}
+
+
+def _m3105(scl, sda):
+    """The M3105 boxes' FD650K (PAN_FD650K, chips/m3329.py): the digits from the left and their segments standard,
+    seven keys on DIG4 -- the application's driver turns the key byte into a panel code (the EL-9119's switch is at
+    0x80128184: 0x47 down .. 0x77 power), its key table has what that is, and pressing each showed it."""
+    return dict(chip="tm1650", scl=scl, sda=sda,
+                labels={(1, 4): "▼", (2, 4): "▲", (3, 4): "OK", (4, 4): "MENU", (5, 4): "◀", (6, 4): "▶", (7, 4): "PWR"})
 
 
 def _fd650k(scl, sda, hold_reads=1):
@@ -437,6 +447,13 @@ PANELS = [
     # StarSat SR-X4000D (M3329C, "SMT03"): a microcontroller on the first serial port, which has the
     # remote's receiver and the box's power switch as well (panel_serial.py): " on " -> "run " -> "----"
     ("ali_dvbs_v4_rock_3329c", dict(chip="smtm51")),
+    # The M3105 boxes: Echolink EL-9119 (board M3105D_REV2.0B; its front has these seven buttons), Echolink EL-9119
+    # HDMI and Samtel 7000 Galaxy on SCL = GPIO 8, SDA = GPIO 7 (" ON " -> " on " -> "----" or "Strt" -> the channel
+    # number), Startrack SR-150 on SCL = GPIO 9, SDA = GPIO 10 ("  ON"; its application does not get to the panel)
+    ("M3105D_REV2.0B", _m3105(8, 7)),
+    ("EL 9119 HDMI", _m3105(8, 7)),
+    ("SAMTEL7000mpg4", _m3105(8, 7)),
+    ("EL 999 MPEG4", _m3105(9, 10)),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

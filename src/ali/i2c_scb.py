@@ -1,7 +1,8 @@
 """
 The ALi SoCs' hardware I2C masters ("SCB": 0xB8018200 and 0xB8018700 on the
-M3801, 0xB8018B00 on the M3821, plus 0xB8018D00 as SCB3 on the C3505; the tuner,
-an EEPROM and other board chips hang on them), as the firmware's driver uses them (dump.bin's application,
+M3801, 0xB8018B00 on the M3821, plus 0xB8018D00 as SCB3 on the C3505, 0xB8001200
+and 0xB8001700 on the M3105; the tuner, an EEPROM, a front panel and other board
+chips hang on them), as the firmware's driver uses them (dump.bin's application,
 0x801B0A0C..0x801B14EC; the M3821 application is a "newer chip" to it and
 writes +0x23 / +0x24):
 
@@ -21,7 +22,9 @@ writes +0x23 / +0x24):
   +6..+B clock dividers (6 MHz / SCL), +0x14 bits 2..0 read 0 = bus idle
   +C     bit 7 FIFO enable | the transfer length (bits 4..0; bits 7..5 at
          +0x23 on newer chips), reading back as the number of received bytes
-         waiting in the FIFO
+         waiting in the FIFO.  The driver waits until that is the length it
+         asked for and has no step that would empty the FIFO first, so a
+         transfer starts with none of an earlier one's bytes in it
   +0x10  the data FIFO: writes queue the bytes to send, reads pop received ones
 
 A transfer completes the moment it is started.  The slaves are
@@ -132,8 +135,15 @@ class I2cMaster:
                     self.sim._ic_set_line(self.ic_line, active)
 
     def _write(self, uc, access, address, size, value, user_data):
-        self.sim._device_access(uc)
+        sim = self.sim
+        sim._device_access(uc)
         off = (address & 0xFFFFFF) - self.base
+        if (off == 0x00 and value & 0x01) or off <= 0x10 < off + size:
+            # A start or a queued byte: once, also when an asynchronous stop rewound the store
+            # (a second start took a front panel's key press away from the first one's reader)
+            if sim._dev_replay_of(uc, 'i2c', address, value) is not None:
+                return
+            sim._dev_note(uc, 'i2c', address, value)
         for i in range(size):
             b, o = (value >> (8 * i)) & 0xFF, off + i
             if o == 0x00:
@@ -183,8 +193,6 @@ class I2cMaster:
             return self.flags
         if o == 0x0C:
             return 0x80 | min(len(self.rx), 0x1F)
-        if o == 0x10:
-            return self.rx.popleft() if self.rx else 0xFF
         if o == 0x14:
             return 0
         if o == 0x20:
@@ -193,20 +201,28 @@ class I2cMaster:
             return self.isr1
         return None
 
+    def _pop(self, uc, address):
+        """The next received byte: the same one again for a load that an asynchronous stop rewound."""
+        rp = self.sim._dev_replay_of(uc, 'i2c_rx', address)
+        if rp is not None:
+            return rp[2]
+        b = self.rx.popleft() if self.rx else 0xFF
+        self.sim._dev_note(uc, 'i2c_rx', address, b)
+        return b
+
     def _read(self, uc, access, address, size, value, user_data):
         self.sim._device_access(uc)
         base_off = address & 0xFFFFFF
         off = base_off - self.base
+        values = [self._pop(uc, address) if off + i == 0x10 else self._read_byte(off + i) for i in range(size)]
         view = getattr(self.sim, "_mmio_view", None)
         if view is not None:
-            for i in range(size):
-                val = self._read_byte(off + i)
+            for i, val in enumerate(values):
                 if val is not None:
                     view[base_off + i] = val
         else:
             buf = bytearray(uc.mem_read(address, size))
-            for i in range(size):
-                val = self._read_byte(off + i)
+            for i, val in enumerate(values):
                 if val is not None:
                     buf[i] = val
             uc.mem_write(address, bytes(buf))
@@ -247,6 +263,7 @@ class I2cMaster:
             sent = bytes(self.tx)
             ack = bool(device) and device.write(sent)
         self.tx.clear()
+        self.rx.clear()                             # (nothing of an earlier transfer stays: see +C above)
         if ack and (read or combined):
             got = (got or b"")[:n] + bytes(max(0, n - len(got or b"")))
             if core is None:

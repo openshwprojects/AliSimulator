@@ -23,6 +23,10 @@ switch SDA to an input only where the chip answers.  Either way the chip holds
 SDA low while it acknowledges a byte and while it shifts out a 0 bit of a key
 byte, and nothing else: the firmware reads its pins through di_override(), and
 an idle bus reads high -- the R265 Lite's driver checks that before a START.
+
+On some boards the application talks to the chip through one of the SoC's
+hardware I2C masters instead (the M3105's, chips/m3329.py; their bootloaders
+bit-bang the same two wires): TM1650Slave is the chip there.
 """
 
 
@@ -191,6 +195,8 @@ class TM1650Decoder(PanelDecoder):
         self._key_read_count = 0
         self._last_key_value = None
         self._i2c_trace_count = 0
+        self.master_writes = 0          # what came through a hardware I2C master (master_transaction)
+        self.master_key_reads = 0
 
     @property
     def gpio_event_count(self):
@@ -491,6 +497,23 @@ class TM1650Decoder(PanelDecoder):
         else:
             self.log(f"[TM1650] I2C write: addr=0x{addr:02X} data=0x{data:02X}")
 
+    def master_transaction(self, addr, data=None):
+        """A transaction of a hardware I2C master with the chip: its first byte
+        and the one written, or None for a key read, which returns the key
+        byte the chip answers with (see press_key)."""
+        if data is None:
+            self.master_key_reads += 1
+            data, left = self.key_byte, self._press_reads_left
+            if left > 0:
+                self._press_reads_left_v = left - 1
+                self._key_byte = data if left > 1 else data & ~0x40 & 0xFF      # released from the next read on
+                if self.native_press is not None:
+                    self.native_press(self._key_byte, left - 1)
+        else:
+            self.master_writes += 1
+        self.native_tx(addr, data)
+        return data
+
     # ---- key scan: the chip drives SDA during the data byte of a key read ----
     @staticmethod
     def key_code(ki, dig, pressed=True):
@@ -581,3 +604,40 @@ class TM1650Decoder(PanelDecoder):
     def digits(self):
         """Segment bytes of the 4 display positions, left to right, standard layout."""
         return [self._segments(self.raw[i]) for i in self.digit_order]
+
+
+class TM1650Slave:
+    """The chip on a hardware I2C master (ali/i2c_scb.py), among the slaves in
+    sim.i2c_devices.  It has no slave address but takes a command byte after a
+    START, which the master sends as an address and the read bit: so it is one
+    slave per command.  They work on the TM1650Decoder attached to the
+    simulator (sim.setGpioHandler); with none, writes are acknowledged and no
+    key is pressed."""
+    ADDRESSES = tuple(sorted({command >> 1 for command in (TM1650Decoder.ADDR_DISPLAY_CTRL, *TM1650Decoder.DIGIT_ADDRS,
+                                                           *TM1650Decoder.KEY_READ_ADDRS)}))
+
+    def __init__(self, sim, address):
+        self.sim, self.address = sim, address
+
+    @classmethod
+    def attach(cls, sim):
+        sim.i2c_devices.update((address, cls(sim, address)) for address in cls.ADDRESSES)
+
+    @classmethod
+    def detach(cls, sim):
+        for address in [a for a, device in sim.i2c_devices.items() if isinstance(device, cls)]:
+            del sim.i2c_devices[address]
+
+    @property
+    def panel(self):
+        owner = getattr(self.sim.gpio_callback, "__self__", None)
+        return owner if isinstance(owner, TM1650Decoder) else None
+
+    def write(self, data):
+        if self.panel is not None and data:
+            self.panel.master_transaction(self.address << 1, data[0])
+        return True
+
+    def read(self, n):
+        byte = self.panel.master_transaction(self.address << 1 | 1) if self.panel is not None else 0x00
+        return bytes([byte] * n)
