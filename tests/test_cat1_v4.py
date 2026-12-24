@@ -47,7 +47,7 @@ def main() -> int:
     for c in ("pv1000", "astro", "arcadia", "vc4000", "studio2", "scv", "vb"):
         v4.check(f"\r\n  {c} " in help_out, f"help lists '{c}'")
 
-    sg = ROOT / "build/sample_games"
+    sg = v4.sample_games()
     files = {
         "pv1000/hopman.pv":         (sg / "pv1000/hopman.pv").read_bytes(),
         "astro/astro_invaders.ast": (sg / "astro/astro_invaders.ast").read_bytes(),

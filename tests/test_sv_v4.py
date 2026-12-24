@@ -70,7 +70,7 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  sv " in help_out, "help lists 'sv'")
 
-    sg = ROOT / "build/sample_games/sv"
+    sg = v4.sample_games("sv")
     files = {
         "SV/HOPMAN.SV":  (sg / "Hopman.sv").read_bytes(),
         "SV/MAZY2.SV":   (sg / "Mazy2.sv").read_bytes(),

@@ -77,6 +77,31 @@ def check(ok, text):
     return ok
 
 
+SAMPLE_GAMES = ROOT / "build/sample_games"
+
+
+def sample_games(*folders):
+    """The folder(s) of programs for the players that a test puts on its stick: build/sample_games,
+    or its `folders` (one path for one or none, else a tuple).  build/ is not in the repository and
+    nothing here fills it -- they are other people's programs, collected by hand -- so where it is
+    missing the test ends here: the checks made so far are its result, and the line the runner reads
+    ("[NOT APPLICABLE] why") says what was not checked.  A folder that is there with a file missing
+    is a failure as before."""
+    paths = [SAMPLE_GAMES / f for f in folders] or [SAMPLE_GAMES]
+    missing = [p for p in paths if not p.is_dir()]
+    if not missing:
+        return paths[0] if len(paths) == 1 else tuple(paths)
+    if failures:
+        print(f"\n[FAIL] {len(failures)} failure(s):", flush=True)
+        for f in failures:
+            print(f"  - {f}")
+        raise SystemExit(1)
+    print("[NOT APPLICABLE] the checks with real programs: no "
+          + ", ".join(p.relative_to(ROOT).as_posix() for p in missing)
+          + " here (the sample programs are in no repository)", flush=True)
+    raise SystemExit(0)
+
+
 def sha256(data):
     return hashlib.sha256(data).hexdigest()
 

@@ -52,7 +52,7 @@ def main() -> int:
     v4.check(p_bas is not None and cols_bas >= 2,
              f"apple2 Applesoft BASIC boot: colors={cols_bas}, perf={p_bas}")
 
-    sg = ROOT / "build/sample_games/apple2"
+    sg = v4.sample_games("apple2")
     files = {
         "APPLE2/HOPMAN.DSK":  (sg / "hopman.dsk").read_bytes(),
         "APPLE2/IMPETUS.DSK": (sg / "impetus.dsk").read_bytes(),

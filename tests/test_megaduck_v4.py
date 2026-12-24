@@ -45,7 +45,7 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  megaduck " in help_out, "help lists 'megaduck'")
 
-    sg = ROOT / "build/sample_games/megaduck"
+    sg = v4.sample_games("megaduck")
     files = {
         "GB/T.GB": v4.tiny_gb_cartridge(),
         "GB/C.GB": v4.tiny_gb_cartridge(True),

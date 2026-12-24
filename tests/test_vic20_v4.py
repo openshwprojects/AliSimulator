@@ -52,7 +52,7 @@ def main() -> int:
     v4.check(p_bas is not None and cols_bas >= 3,
              f"vic20 Commodore BASIC V2 (+24K) boot: colors={cols_bas}, perf={p_bas}")
 
-    sg = ROOT / "build/sample_games/vic20"
+    sg = v4.sample_games("vic20")
     files = {
         "VIC20/ALIENBLZ.PRG": (sg / "alienblitz_vic20.prg").read_bytes(),
         "VIC20/MIAMIVIC.PRG": (sg / "atebit_miami_vic.prg").read_bytes(),

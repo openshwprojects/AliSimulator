@@ -47,7 +47,7 @@ def main() -> int:
     for c in ("sgx", "pcecd", "segacd"):
         v4.check(f"\r\n  {c} " in help_out, f"help lists '{c}'")
 
-    sg = ROOT / "build/sample_games"
+    sg = v4.sample_games()
     files = {
         "sgx/sgx_starblade.sgx":    (sg / "sgx/sgx_starblade.sgx").read_bytes(),
         "pcecd/cyber_cd.cue":       (sg / "pcecd/cyber_cd.cue").read_bytes(),

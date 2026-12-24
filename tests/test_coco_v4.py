@@ -51,7 +51,7 @@ def main() -> int:
         cols_b = unique_pic_colors(box.sim, 320, 240)
         v4.check(p_b is not None and cols_b >= 3, f"{label} boot: colors={cols_b}, perf={p_b}")
 
-    sg = ROOT / "build/sample_games/coco"
+    sg = v4.sample_games("coco")
     files = {
         "COCO/HOPMAN.CCC": (sg / "hopman_pak.ccc").read_bytes(),
         "COCO/HOPMAN.BIN": (sg / "hopman_ml.bin").read_bytes(),

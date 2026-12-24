@@ -47,7 +47,7 @@ def main() -> int:
     for c in ("bbc", "ti99", "oric", "plus4", "zx81", "pc88", "mz700", "x1"):
         v4.check(f"\r\n  {c} " in help_out, f"help lists '{c}'")
 
-    sg = ROOT / "build/sample_games"
+    sg = v4.sample_games()
     files = {
         "bbc/hopman.uef":          (sg / "bbc/hopman.uef").read_bytes(),
         "bbc/hopman_el.uef":       (sg / "bbc/hopman_el.uef").read_bytes(),

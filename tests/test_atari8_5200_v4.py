@@ -53,8 +53,8 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  atari8 " in help_out and "\r\n  a5200 " in help_out, "help lists 'atari8' and 'a5200'")
 
-    sg_a8 = ROOT / "build/sample_games/atari8"
-    sg_52 = ROOT / "build/sample_games/a5200"
+    sg_a8 = v4.sample_games("atari8")
+    sg_52 = v4.sample_games("a5200")
 
     # Tiny bootable .atr that writes sector 2 via SIOV ($E459) to verify .sav persistence!
     atr_wr = bytearray(16 + 720 * 128)

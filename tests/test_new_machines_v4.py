@@ -26,9 +26,6 @@ import fat_image                                                     # noqa: E40
 import run_dump_maciej_demo_v4 as v4                                 # noqa: E402
 from ali.usb_host import VirtualKeyboard, VirtualStick                   # noqa: E402
 
-GAMES = ROOT / "build/sample_games"
-
-
 def unique_fb_colors(sim, x0=160, y0=60, x1=1120, y1=660, step=8):
     seen = set()
     for y in range(y0, y1, step):
@@ -65,6 +62,7 @@ def run(args):
     boot = box.boot().decode("latin-1")
     v4.check("Version: v4" in boot, "v4 firmware boots via original bootloader")
 
+    GAMES = v4.sample_games()
     # Stick 1 (disk 2): games + open-source BIOSes (BSD C-BIOS MSX2 & GPLv2 EmuTOS 256K)
     files_bios = {
         # ZX Spectrum 128K + BetaDisk TR-DOS

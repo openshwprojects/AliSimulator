@@ -61,7 +61,7 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  chip8 " in help_out, "help lists 'chip8'")
 
-    sg = ROOT / "build/sample_games/chip8"
+    sg = v4.sample_games("chip8")
     files = {
         "CHIP8/LOGO.CH8":   (sg / "1-chip8-logo.ch8").read_bytes(),
         "CHIP8/CORAX.CH8":  (sg / "3-corax+.ch8").read_bytes(),

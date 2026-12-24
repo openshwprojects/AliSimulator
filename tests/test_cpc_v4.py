@@ -52,7 +52,7 @@ def main() -> int:
     v4.check(p_bas is not None and cols_bas >= 2,
              f"cpc Locomotive BASIC 1.1 boot: colors={cols_bas}, perf={p_bas}")
 
-    sg = ROOT / "build/sample_games/cpc"
+    sg = v4.sample_games("cpc")
     files = {
         "CPC/RICKDANG.SNA": (sg / "rick_dangerous.sna").read_bytes(),
         "CPC/TIREAFLN.SNA": (sg / "tire_au_flan.sna").read_bytes(),

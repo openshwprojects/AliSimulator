@@ -82,7 +82,7 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  channelf " in help_out, "help lists 'channelf'")
 
-    sg = ROOT / "build/sample_games/channelf"
+    sg = v4.sample_games("channelf")
     files = {
         "CHF/BUFO.CHF":  (sg / "bufo.chf").read_bytes(),
         "CHF/QUEST.CHF": (sg / "quest.chf").read_bytes(),

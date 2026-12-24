@@ -45,7 +45,7 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  pokemini " in help_out, "help lists 'pokemini'")
 
-    sg = ROOT / "build/sample_games/pokemini"
+    sg = v4.sample_games("pokemini")
     files = {
         "PM/ATWAR.MIN":   (sg / "AfterTheWar.min").read_bytes(),
         "PM/BIFF.MIN":    (sg / "Biff.min").read_bytes(),

@@ -53,7 +53,7 @@ def main() -> int:
     for c in ("fds", "nes", "s32x", "cd32", "cps2", "arcade"):
         v4.check(f"\r\n  {c} " in help_out, f"help lists '{c}'")
 
-    sg = ROOT / "build/sample_games"
+    sg = v4.sample_games()
     files = {
         "fds/disk_quest_2side.fds":    (sg / "fds/disk_quest_2side.fds").read_bytes(),
         "fds/vrc6_castle_synth.nes":   (sg / "fds/vrc6_castle_synth.nes").read_bytes(),

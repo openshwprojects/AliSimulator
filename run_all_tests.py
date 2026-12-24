@@ -859,7 +859,8 @@ def main():
     failed = sum(1 for r in results if not r["passed"])
     na = sum(1 for r in results if r["passed"] and r.get("not_applicable"))
     if na:
-        print(f"{na} test(s) check machinery the {ENGINE} engine does not have (not applicable)")
+        print(f"{na} test(s) not applicable here, in whole or in part (machinery the {ENGINE} engine "
+              "does not have, files that are not here): see each one's [NOT APPLICABLE] line")
     if failed == 0:
         print(f"\033[92mAll {total - na} applicable test(s) passed!\033[0m" if na else
               f"\033[92mAll {total} test(s) passed!\033[0m")

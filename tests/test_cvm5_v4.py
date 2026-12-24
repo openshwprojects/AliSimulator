@@ -45,8 +45,8 @@ def main() -> int:
     help_out = box.command("help")
     v4.check("\r\n  cv " in help_out and "\r\n  m5 " in help_out, "help lists 'cv' and 'm5'")
 
-    sg_cv = ROOT / "build/sample_games/cv"
-    sg_m5 = ROOT / "build/sample_games/m5"
+    sg_cv = v4.sample_games("cv")
+    sg_m5 = v4.sample_games("m5")
     files = {
         "CV/HOPMAN.CV":  (sg_cv / "hopman.cv").read_bytes(),
         "CV/IMPETUS.CV": (sg_cv / "impetus.cv").read_bytes(),
