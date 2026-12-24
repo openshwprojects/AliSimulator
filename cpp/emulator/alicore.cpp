@@ -7,10 +7,20 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <mutex>
+#include <vector>
 
 namespace ali {
 
 static const uint32_t NPAGES = 1u << 20;   // 4 KB pages of the 32-bit space
+
+// Every core there is.  A core that goes away is taken out of every other core's
+// peer_core_: the links are not always mutual -- ali_set_peer_core gives a main
+// core its second SEE core while the first one still points at it -- and the host
+// frees cores in no particular order.  (The list is never destroyed itself: the
+// host may free a core while the process ends, after this library's statics.)
+static std::mutex &g_cores_lock = *new std::mutex;
+static std::vector<Core *> &g_cores = *new std::vector<Core *>;
 
 static uint64_t now_ms() {
   using namespace std::chrono;
@@ -42,10 +52,18 @@ Core::Core() {
   cp0[19][0] = 0x80000000;    // WatchHi
   cp0[23][0] = 0x02008000;    // Debug
   cp0[25][1] = 0xFFFFFFFF;    // PerfCnt0
+  std::lock_guard<std::mutex> guard(g_cores_lock);
+  g_cores.push_back(this);
 }
 
 Core::~Core() {
-  if (peer_core_ && peer_core_->peer_core_ == this) peer_core_->peer_core_ = nullptr;
+  {
+    // (not through peer_core_: the core it names may have been freed already)
+    std::lock_guard<std::mutex> guard(g_cores_lock);
+    g_cores.erase(std::remove(g_cores.begin(), g_cores.end(), this), g_cores.end());
+    for (Core *c : g_cores)
+      if (c->peer_core_ == this) c->peer_core_ = nullptr;
+  }
   for (auto &r : regions_)
     if (r.owned) free(r.ptr);
   delete[] vr_;

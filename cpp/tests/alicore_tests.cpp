@@ -51,6 +51,42 @@ static bool test_ali_sdk_hello_world() {
   return ok;
 }
 
+// Two cores are paired for each other's interrupt lines (ali_set_peer_core: the
+// main CPU and the SEE's core).  A box that starts its SEE twice (the X110TS: its
+// boot code, then its program) pairs the main core again while the first SEE core
+// is still there, pointing at the main core.  The host frees them in no particular
+// order (Python's collector at exit), so a core that goes away must be taken out of
+// every other core's link: left in, the first SEE core's destructor read the freed
+// main core -- a segmentation fault at the end of the X110TS console tests on Linux.
+static void pair_cores(Core *k, Core *p) {
+  k->peer_core_ = p;
+  p->peer_core_ = k;
+}
+
+static bool test_peer_cores_free_order() {
+  static const int orders[6][3] = {{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}};
+  bool ok = true;
+  for (const int *order : orders) {
+    Core *cores[3] = {new Core(), new Core(), new Core()};    // main, first SEE core, second
+    pair_cores(cores[1], cores[0]);
+    pair_cores(cores[2], cores[0]);
+    for (int i = 0; i < 3; i++) {
+      Core *gone = cores[order[i]];
+      delete gone;
+      cores[order[i]] = nullptr;
+      for (int j = 0; j < 3; j++) {
+        if (cores[j] && cores[j]->peer_core_ == gone) {
+          printf("  freed in the order %d %d %d: core %d still points at core %d\n", order[0], order[1], order[2],
+                 j, order[i]);
+          cores[j]->peer_core_ = nullptr;                      // (so this test does not crash itself)
+          ok = false;
+        }
+      }
+    }
+  }
+  return ok;
+}
+
 static int bench(double seconds, const char *dump) {
   Board b;
   if (!b.load(dump)) { printf("%s not found\n", dump); return 1; }
@@ -115,6 +151,7 @@ int main(int argc, char **argv) {
       {"InstructionSet", TestInstructionSet},
       {"Mips16eExecution", TestMips16eExecution},
       {"BootMips16Ram", TestBootMips16Ram},
+      {"PeerCoresFreeOrder", test_peer_cores_free_order},
   };
   int failed = 0, n = (int)(sizeof(tests) / sizeof(tests[0]));
   for (int i = 0; i < n; i++) {
