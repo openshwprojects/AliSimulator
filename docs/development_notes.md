@@ -278,6 +278,24 @@ M3503).
   108 MHz, which is the family's Count here too (until 2026-12-23 it ran at
   10 MHz, so every wait took ten times as long as on the box: the BigSat 7035's
   "No Channel!" pop-up kept the remote off for 16 s). The family auto-detects SPI vs parallel NOR flash from the bootloader's flash access pattern, reports chip ID 0x3101 on M3329C / M3101C builds (`Opticum X80 Premium`, `BigSat DSR 6500 Lux`, `Opticum 4000A / Globo 7010A`, `Echolink EL-700 FTA`, `StarSat SR-X4000D`) and 0x3329 on M3329 / M3329E (`Opticum 7300 PVR CI2CX`, which draws through `GeM3602` at 0xB800E000 with `DECV` at 0xB8013200 and drives a 14-segment PT6312 VFD on GPIO 3 / 2 / 4, `run_dump_7300pvr_app_starts.py`), wires a second 16550 UART at 0xB8001400 (`Uart16550`, polled by the Echolink EL-700 FTA's bootloader for its SMTM51 security MCU before XTEA maincode decryption, `run_dump_el700_security_mcu.py`), gives the first UART to the StarSat SR-X4000D's front panel, which has it instead of a console (`panel_serial.py`, see Front panel), decodes time-multiplexed 74HC164 + 4-digit LED panels (`hc164_decoder.py` on GPIO 16 / 17 + strobes 18..21 for the BigSat 6500 Lux and Opticum 4000A), and scans both 24-bit and `{nec32, vkey}` remote key tables (`M3329.remote_frame`).
+  The M3328 boxes (Startrack SR-140 plus, Startrack M3328F, Skystar 1500 super
+  plus, Neosat NEO 2015 FTA: 512 KB or 1 MB of parallel flash) have the 2005
+  board's bootloader and builds of its application from 2008 to 2010
+  (`m3328_regression.py`, the body of their `run_dump_*_app_starts.py`). Three
+  things were missing. The Neosat's bootloader compares the chip word without
+  its revision byte with 0x33270800 -- its M3328G -- and with anything else
+  calls a routine in RAM that nothing has loaded yet; the family reads that
+  comparison from the image (`M3329._required_chip_word`). The bootloader's
+  second stage takes the flash's size from two strap pins (bits 12..13 of
+  0xB8000070, 512 KB << n; `M3329._read_straps`): read as 512 KB, a chunk of
+  the 1 MB image ended beyond the flash and the bootloader waited at its serial
+  prompt, ">:". And every build has its panel / remote configuration at another
+  address: `M3329._find_key_config` looks for the key table (the longest run of
+  `{command, ~command, key, 0}` entries) and the 16-byte structure that points at
+  it. The application names the chip by its revision, "M3328F" from 0x20005 on
+  and "M3328C" below; with such a revision byte (0xF2) each of the four
+  bootloaders first calls a routine of the chip's boot ROM (0xBFC00200), which no
+  dump holds, so the family's 0xF0 stays and all four print "M3328C".
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),
@@ -694,12 +712,27 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   buttons -- the application tells it the remote's code for each, so a button is a
   key of the remote -- and the box's power switch. With nobody there the application
   tries for a minute to give it a new program and then hears no key.
+  The Startrack SR-140 plus and M3328F have their eight **keys in the 74HC164
+  panel's own scan** (`hc164_decoder.py`; the SDK's PAN_COMMON): each key sits
+  between one digit's strobe and one of two scan pins (GPIO 3 and 2, pulled up),
+  and the driver reads the two pins in every tick, after lighting a digit (two
+  reads of the bank's input register in a row; a digit's turn comes about every
+  11.5 ms). A pressed
+  key's pin reads low while its digit is lit: panel code 0xFFFF0000 | 1 << (2 *
+  digit + pin). The pins and the digits' order (GPIO 11, 12, 18, 14) are the
+  application's own hardware description (0x8003DCDC / 0x8003B164). The C++ core
+  answers GPIO reads itself and leaves them to Python while a press lasts
+  (`_cpp_gpio_busy_sync`).
   `press_key()` on any decoder
   presses a matrix position (or a button); `src/tv_gui.py` shows the display and the matrix as
   buttons. A press lasts as many key reads as the board needs (`hold_reads`): most
   drivers take a key at the first read that shows it, but the Cabletechs', the SRT
-  8115's, the Ariva 54's and the V8 UHD's at the second and the M3329 board's at the
-  third -- a press of one read does nothing there --, and the X110p's builds up to 1.23C
+  8115's, the Ariva 54's and the V8 UHD's at the second, the M3329 board's, the Skystar
+  1500's and the Neosat NEO 2015's at the third (the last two repeat a key from about the
+  39th and the 37th on: a press is ten reads there) and the Startrack boards' the tenth
+  time a digit's scan finds it, repeating from the 85th (their driver reads the input
+  register twice a scan, once for each pin: a press acts from 20 reads on, repeats from 170
+  and is 30) -- a shorter press does nothing there --, and the X110p's builds up to 1.23C
   now and then miss one they see only once, while later ones can step twice at two. So
   the number goes by build where images of one board differ. Which button is which was
   read off the UIs' key maps or found by pressing, and compared with the remote's key of
@@ -1444,7 +1477,13 @@ wizard switches language, then the front panel's down button picks English, abou
 (the M3329 board: its channel banner, its panel showing the channel number,
 then the panel's MENU button opens its Channel menu and the remote's DOWN
 moves the highlight, about 2; its CPU draws the OSD, so this one watches the
-screen instead of GE commands: `ge=False`).
+screen instead of GE commands: `ge=False`) and the four M3328 boxes'
+(`run_dump_sr140_plus_`, `run_dump_startrack_m3328f_`, `run_dump_skystar_1500_`
+and `run_dump_neosat_neo2015_capture_screen.py`: "No Signal" once the channel
+banner has gone, then the panel's MENU opens the Channel menu, DOWN / UP and
+RIGHT / LEFT are pressed on the remote and then on the panel, which must show
+the same screens, and the panel's OK opens the TV channel list; half a minute
+each).
 `run_dump_maciej_remote.py` drives the
 Opticum's wizard with the IR remote through the language and aspect-ratio
 pages into the channel search and checks that the progress screen keeps
@@ -1517,7 +1556,7 @@ remote stands alone, another 0x80xx remote with other commands is mixed into
 the SDK's 0x60xx table), and the Micro HD SE Starlight 2.3.50 has no such check
 (`run_dump_microhd_se_starlight_2350_capture_screen.py`).
 
-POWER switches a box off and on again, in one of four ways. On the older boards
+POWER switches a box off and on again, in one of five ways. On the older boards
 the bootloader waits for it, in a loop with 0xDEADBEAD in `$fp`: the receiver
 runs on a slower clock there (`ir_remote.tick_us`: 72 us a tick instead of 8),
 and the loop compares all 32 bits of a received code, while a key table keeps
@@ -1541,6 +1580,13 @@ seconds before the overflow) and waits in a `b .` loop. In all of these but the
 first the simulator runs no code from there on; when the key comes, or at once
 for a restart, the box starts again in a new simulator with what it kept
 (`loadFile(..., kept=...)`), as the window and `remote_survey.py --power` do it.
+The four M3328 boxes' application waits for the key itself too ("OFF" on the
+panel, a dark screen) but needs no watchdog for its restart: with interrupts off
+it writes all ones and then zero to the chip's reset register (0xB8000060) and
+jumps to the start of the flash, 0xAFC00000 (the routine with the delay loop at
+0x80000614). That is plain code, which the simulator the box was switched off
+in goes on to run: the bootloader unpacks the main code again and the box is
+back.
 
 Not every box comes back. The MStar ones do not get as far as their standby:
 their firmware first closes its section filters, has none without a channel and
@@ -1551,8 +1597,9 @@ and 60DF708F, at 0x180 of its flash), and the one its application knows sends
 of each kind off and on: the Prima VIII (PMU), the Amiko T58 (8051 core), the
 URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium (the
 M3329's loop), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
-two forms), the StarSat SR-X4000D (the one on the serial port) and the SRT 8115
-(the watchdog); `test_standby.py` checks the controllers and the watchdog alone,
+two forms), the StarSat SR-X4000D (the one on the serial port), the SRT 8115
+(the watchdog) and the Neosat NEO 2015 (the jump to the flash, `in_place`);
+`test_standby.py` checks the controllers and the watchdog alone,
 `test_panel_mcu.py` and `test_panel_serial.py` the microcontrollers.
 
 `--jobs 2` runs two tests at a time (the simulations are independent;

@@ -8,10 +8,13 @@ A box goes off in one of three ways (docs/development_notes.md).  Its bootloader
 waits for the key in a loop, with the receiver on a slower clock and all 32 bits
 of the code compared ("bootloader"); the chip's standby controller, or another
 chip with the power switch, takes the main processor's power (ali/standby.py;
-"controller"); or the application itself waits, with a dark screen, and then has
-the watchdog restart the box ("application").  After the last two the box starts
-again in a new simulator with what it kept, its flash and the controller's
-memory, as in tv_gui.py's window.  A test says which way its box has.
+"controller"); or the application itself waits, with a dark screen, and then
+restarts the box ("application"): it has the watchdog do it, or -- the M3328
+boxes, `in_place` -- resets the chip's devices and jumps to the start of the
+flash.  After a controller or the watchdog the box starts again in a new
+simulator with what it kept, its flash and the controller's memory, as in
+tv_gui.py's window; a jump to the flash is run by the simulator the box was
+switched off in.  A test says which way its box has.
 
 Every wait is in the firmware's own time (sim._vtime()).  The screen before, the
 dark one and the screen after go to the test report with the front panel's
@@ -32,16 +35,17 @@ BOOT_S = 200            # the firmware's time to its first screen, at most
 OFF_S = 60              # ... from POWER to a dark screen, and from there to the standby
 
 
-def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8):
+def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8, in_place=False):
     """Exits the process with the test's result.  way: how this box goes off,
     "bootloader", "controller" or "application" (see above).  settle_s: how long
     after its first drawing the application takes the key (some save their settings
     first), and how long its second start gets before the comparison.  min_colours:
-    what counts as a screen, more than a bootloader's bar."""
+    what counts as a screen, more than a bootloader's bar.  in_place: the
+    application's restart is a jump to the start of the flash, not the watchdog."""
     print(f"=== {title}: POWER switches it off and on again ===")
     for left in range(1 if default_engine() == "cpp" else 2)[::-1]:     # (Unicorn's slice-stop race, see screen_regression.py)
         try:
-            ok = _run(dump, way, settle_s, max_diff_pct, min_colours)
+            ok = _run(dump, way, settle_s, max_diff_pct, min_colours, in_place)
             break
         except SimulatorCrash as e:
             print(f"[{'WARN' if left else 'FAIL'}] {e}" + ("; booting again" if left else ""))
@@ -50,7 +54,7 @@ def run(dump, title, way, settle_s=20, max_diff_pct=0.0, min_colours=8):
     sys.exit(0 if ok else 1)
 
 
-def _run(dump, way, settle_s, max_diff_pct, min_colours):
+def _run(dump, way, settle_s, max_diff_pct, min_colours, in_place):
     name = os.path.splitext(os.path.basename(sys.argv[0]))[0].replace("run_dump_", "")
     start, ok, sim = time.time(), True, None
     panel, _buttons, _description = make_panel(dump, log_handler=lambda m: None)
@@ -127,11 +131,17 @@ def _run(dump, way, settle_s, max_diff_pct, min_colours):
     sim.press_key("OK")
     run_for(3)
     check(off() and dark() and not restarts(), "OK does not switch it on")
+    unpacked = len(sim.lzma_decodes)
     sim.press_key("POWER")
-    run_for(3, restarts if way != "bootloader" else lambda: not off())
-    if way == "bootloader":
+    if in_place:                    # (the bootloader runs again in this simulator: it unpacks the main code anew)
+        run_for(10, lambda: len(sim.lzma_decodes) > unpacked or restarts())
+        check(len(sim.lzma_decodes) > unpacked and not restarts(),
+              "POWER does (the application jumps to the start of the flash, and the bootloader unpacks the main code again)")
+    elif way == "bootloader":
+        run_for(3, lambda: not off())
         check(not off(), "the bootloader has seen POWER")
     else:
+        run_for(3, restarts)
         check(restarts(), f"POWER does ({sim.standby.why})")
         switch_on(sim.standby.kept())
     took = first_screen()

@@ -1343,7 +1343,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                    getattr(d, 'on_frame', None) is not None) for d in devices),
         )
         if sync_key == self._gpio_sync_key:
-            if self._gpio_di_owners:
+            if self._gpio_di_owners or self._hc164_dec is not None:
                 self._cpp_gpio_busy_sync()
             return
         self._gpio_sync_key = sync_key
@@ -1519,6 +1519,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
             all_di_owners.append(tm_dec)
         if lt_dec is not None:
             all_di_owners.append(lt_dec)
+        if hc_dec is not None:
+            all_di_owners.append(hc_dec)
         for o in all_di_owners:
             t = type(o).__name__
             if t == 'TM1650Decoder' or t == 'LemontreeDecoder':
@@ -1526,6 +1528,9 @@ class CppAliMipsSimulator(AliMipsSimulator):
                     di_high[o.scl_offset] = di_high.get(o.scl_offset, 0) | (1 << o.scl_bit)
                 if o.sda_offset is not None:
                     di_high[o.sda_offset] = di_high.get(o.sda_offset, 0) | (1 << o.sda_bit)
+            elif t == 'HC164Decoder':                   # its keys' scan pins: released (a pressed one: di_override)
+                for do_off, bit in o.scan_pins:
+                    di_high[do_off] = di_high.get(do_off, 0) | (1 << bit)
             elif t == 'GpioKeys':
                 for di_off, pins in o._bank_pins.items():
                     do_off = di_off + 4
@@ -1541,10 +1546,15 @@ class CppAliMipsSimulator(AliMipsSimulator):
         self._cpp_gpio_busy_sync()
 
     def _cpp_gpio_busy_sync(self):
-        busy = False
-        for d in self._gpio_di_owners:
+        hc = self._hc164_dec                # (the core runs its display, but knows no keys: a pressed one is Python's)
+        busy = hc is not None and hc.key_pending
+        for d in () if busy else self._gpio_di_owners:
             t = type(d).__name__
-            if t == 'TM1650Decoder':
+            if t == 'HC164Decoder':
+                if d.key_pending:
+                    busy = True
+                    break
+            elif t == 'TM1650Decoder':
                 if d.state != 'IDLE':
                     busy = True
                     break
@@ -1560,7 +1570,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                 if any(v > 0 for v in d._held.values()):
                     busy = True
                     break
-            elif t not in ('HC164Decoder', 'PanelMcu'):
+            elif t != 'PanelMcu':
                 busy = True
                 break
         if busy != self._gpio_di_busy_pushed:
@@ -1777,7 +1787,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
         """One slice on the core: until its instruction count reaches limit.
         Returns (stop reason, instructions executed)."""
         core = self._core
-        if self._gpio_di_owners:
+        if self._gpio_di_owners or self._hc164_dec is not None:
             self._cpp_gpio_busy_sync()
         idle_val = 1 if idle else 0
         if idle_val != self._idle_skip_pushed:

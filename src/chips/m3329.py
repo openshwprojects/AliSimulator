@@ -44,6 +44,22 @@ the tick's CP0 instructions took the Unicorn engine so long that the tick left
 the application little of its millisecond: every wait of the firmware, a
 pop-up's or a key's, took ten times as long as on the box.)
 
+The M3328 boxes (Startrack SR-140 plus, Startrack M3328F, Skystar 1500 super
+plus, Neosat NEO 2015 FTA: boards 3328B1, 3328F A1 / C1 and 3328G with 512 KB
+or 1 MB of parallel flash) have the 2005 board's bootloader and builds of its
+application from 2008 to 2010.  What they need beyond it: the Neosat's
+bootloader goes on with one chip word only, ID 0x3327 with 0x08 above the
+revision byte (_required_chip_word); the bootloader's second stage takes the
+flash's size from two strap bits (_read_straps); and every build has its
+panel / remote configuration at another address (_find_key_config).  The
+application names the chip by its revision -- "M3328F" from 0x20005 on,
+"M3328C" below -- so all four print "M3328C" here: with an F's revision byte
+(0xF2) each of the four bootloaders first calls the boot ROM (0xBFC00200).
+At POWER their application shows "OFF" and waits for the key itself; the next
+POWER has it write all ones and then zero to the chip's reset register
+(0xB8000060) and jump to the start of the flash, 0xAFC00000 (the routine with
+the delay loop at 0x80000614): the box starts anew, in the same simulator.
+
 Recognised by the first chunk's ID, 0xE3000010 (every later image here has
 0x23010010): the M3327 platform's chunk header, which is also the
 bootloader's first instruction (a branch over the header).
@@ -56,6 +72,7 @@ from .base import ChipFamily, ReadyBits, chunk_chain
 
 BOOTLOADER_CHUNK_ID = 0xE3000010
 SDRAM_CONTROL = 0x80                    # in the device window
+STRAPS = 0x70                           # the configuration word: the board's strap pins
 UART, UART_LINE = 0x1300, 8
 UART2, UART2_LINE = 0x1400, 6           # SCI_16550_1 (external front-panel / security MCU link)
 IC_STATUS, IC_ENABLE = 0x38, 0x3C       # the interrupt controller: lines 0..16, on IP3
@@ -67,9 +84,12 @@ OSD_PALETTE_PORTS = (0x41AC, 0x41C8)    # OSD layer 0's / 1's palette port
 # The remotes: the applications number their keys in three ways.  What each key
 # does was seen on the screen or, for those that need a broadcast (TEXT, SUBTITLE),
 # read in the application's code; a name missing here is a key the remote lacks.
-# The 2005 board "s15125".  Its table is where the panel / remote configuration
-# at 0x8003B640 says -- the table's address, the customer code in the upper half
-# of +4, the number of entries at +0xE (the panel's first, then the remote's)
+# The 2005 board "s15125" and the M3328 boxes of 2008 to 2010, which are builds
+# of the same application.  Their table is where the panel / remote configuration
+# says -- the table's address, the customer code in the upper half of +4, the
+# number of entries at +0xE (the panel's first, {code, 0, key, 1}, then the
+# remote's, {command, ~command, key, 0}).  The s15125 has the configuration at
+# 0x8003B640, every other build somewhere else (M3329._find_key_config)
 KEY_CONFIG = 0x8003B640
 REMOTE_KEYS = {'LEFT': 0x0A, 'RIGHT': 0x0B, 'UP': 0x0C, 'DOWN': 0x0D, 'MENU': 0x0E,
                'OK': 0x0F, 'ENTER': 0x0F, 'EXIT': 0x10, 'BACK': 0x10, 'MUTE': 0x11,
@@ -254,6 +274,8 @@ class M3329(ChipFamily):
     chip_id = 0x3329
     chip_variant = 0x00F0               # the revision byte: 0x20003 to the bootloader (no boot-ROM call)
     flash = None
+    _flash_strap = 0                    # the board's flash size strap (_read_straps)
+    _key_config = None                  # where the application's panel / remote configuration is (_find_key_config)
     panel_link = None                   # the front panel's microcontroller (panel_serial.py), on some boards
 
     @classmethod
@@ -285,11 +307,31 @@ class M3329(ChipFamily):
                         return True
         return False
 
+    @staticmethod
+    def _required_chip_word(image):
+        """(chip ID, bits 8..15 of the chip word) of the one chip a bootloader
+        goes on with: it compares the chip word without its revision byte --
+        `lui $at, 0xffff / ori $at, $at, 0xff00 / and / lui $at, <ID> / ori
+        $at, $at, <bits> / beq` -- and with any other calls a routine in RAM
+        that nothing has loaded yet.  The Neosat NEO 2015's does (0xAFC00430):
+        0x3327 with 0x08, its M3328G.  None: the bootloader has no such check."""
+        words = struct.unpack_from(f"<{min(len(image), 0x2000) // 4}I", image)
+        for i in range(len(words) - 7):
+            if words[i] == 0x3C01FFFF and words[i + 1] == 0x3421FF00:
+                for j in range(i + 2, i + 5):
+                    if words[j] >> 16 == 0x3C01 and words[j + 1] >> 16 == 0x3421 and words[j + 2] >> 26 in (4, 5):
+                        return words[j] & 0xFFFF, words[j + 1] & 0xFF00
+        return None
+
     def default_chip_id(self):
         """M3329E / multi-chip bootloaders check 0x3329 in their early startup
         (`addiu $at, $zero, 0x3329` in the first 8 KB); M3329C / M3101C
         bootloaders only accept 0x0000, 0x3327 or 0x3101 there (hitting sdbbp
-        or returning chip ID 0 on 0x3329)."""
+        or returning chip ID 0 on 0x3329).  A bootloader that goes on with one
+        chip only gets that one (_required_chip_word)."""
+        required = self._required_chip_word(self.sim.rom_image)
+        if required:
+            return required[0]
         if b"\x29\x33\x01\x24" in bytes(memoryview(self.sim.rom_image)[:0x2000]):
             return 0x3329
         return 0x3101
@@ -297,7 +339,11 @@ class M3329(ChipFamily):
     def variant(self):
         """M3329C (0x3327) checks the package bond-option bits in bits 8..15
         against flash[0x9F] & 0x18 (0x0100 DDR vs 0x0400 SDRAM) above the 0xF0
-        revision byte; 0x3101 / 0x3329 / 0x0000 take 0x00F0."""
+        revision byte; 0x3101 / 0x3329 / 0x0000 take 0x00F0.  A bootloader that
+        names the bits itself gets those (the M3328G's 0x0800)."""
+        required = self._required_chip_word(self.sim.rom_image)
+        if required and required[0] == self.chip_id:
+            return required[1] | self.chip_variant
         if self.chip_id == 0x3327 and len(self.sim.rom_image) > 0x9F:
             bond = 0x0100 if (self.sim.rom_image[0x9F] & 0x18) else 0x0400
             return bond | self.chip_variant
@@ -307,19 +353,33 @@ class M3329(ChipFamily):
         sim = self.sim
         if self.flash is not None:
             self.flash.disconnect()
+        self._flash_strap = 0
         if self._uses_spi_flash(sim.rom_image):
             self.flash = None
             return
         from parallel_flash import ParallelNorFlash, part_for_size
         path = getattr(sim, "dump_path", None)
         size = os.path.getsize(path) if path and os.path.isfile(path) else len(sim.rom_image)
-        self.flash = ParallelNorFlash(sim, **part_for_size(size))
+        part = part_for_size(size)
+        self.flash = ParallelNorFlash(sim, **part)
         self.flash.connect()
+        self._flash_strap = (sum(part["sectors"]) // 0x80000).bit_length() - 1      # 512 KB << n
+
+    def _read_straps(self, uc, access, address, size, value, user_data):
+        """The configuration word at 0xB8000070 has the board's strap pins;
+        its bits 12..13 say how large the parallel flash is, 512 KB << n.  The
+        2005 bootloader (1.1.0) takes the flash's size from them (0x8017053C
+        on the Neosat NEO 2015) and with too small a one finds a chunk that
+        ends beyond the flash: it then waits at its serial prompt, ">:",
+        instead of starting the application -- the Neosat's 1 MB read as 512 KB."""
+        view = self.sim._mmio_view
+        view[STRAPS + 1] = (view[STRAPS + 1] & ~0x30) | (self._flash_strap << 4)
 
     def install(self):
         super().install()
         sim = self.sim
         sim._mmio_on('w', self._sdram_command, SDRAM_CONTROL, SDRAM_CONTROL)
+        sim._mmio_on('r', self._read_straps, STRAPS, STRAPS + 1)
         # the UART, a 16550 like the later chips' at 0xB8018300, sits at 0xB8001300;
         # SCI_16550_1 sits at 0xB8001400 on IC line 6
         self._console(True)
@@ -472,13 +532,62 @@ class M3329(ChipFamily):
         self._nec32_key_table = table
         return table
 
+    def _key_table(self, config):
+        """({key: the complement of its command}, customer code) of the panel /
+        remote configuration at `config` (see KEY_CONFIG), None if there is no
+        such thing there."""
+        sim = self.sim
+        word = lambda a: int.from_bytes(sim.peek(a, 4), 'little')   # noqa: E731
+        table, customer = word(config), word(config + 4) >> 16
+        count = int.from_bytes(sim.peek(config + 0xE, 2), 'little')
+        if not (0x80000000 <= table <= 0x80000000 + sim.ram_size - 4 * count and 0 < count <= 0x100):
+            return None
+        entries = [sim.peek(a, 4) for a in range(table, table + 4 * count, 4)]
+        keys = {k: b1 for b0, b1, k, _ in reversed(entries) if b0 ^ b1 == 0xFF}
+        return (keys, customer) if keys else None
+
+    def _find_key_config(self):
+        """Address of the application's panel / remote configuration, None if
+        it has none (or has not started yet).  The s15125's is at KEY_CONFIG;
+        another build's is looked for: its remote's keys are the longest run
+        of {command, ~command, key, 0} in RAM, the panel's come right before
+        them, and the configuration is what points at the first of them all
+        and has their number."""
+        for config in (self._key_config, KEY_CONFIG):                   # (where it was is looked at again: a box restarts)
+            if config is not None and self._key_table(config):
+                self._key_config = config
+                return config
+        self._key_config = None
+        sim = self.sim
+        import numpy as np
+        size = min(sim.ram_size, 0x800000)
+        ram = np.frombuffer(sim.ram_buffer, dtype=np.uint8, count=size).reshape(-1, 4)
+        words = np.frombuffer(sim.ram_buffer, dtype='<u4', count=size // 4)
+        ok = ((ram[:, 0] ^ ram[:, 1]) == 0xFF) & (ram[:, 3] == 0)
+        edges = np.diff(np.concatenate(([0], ok.view(np.int8), [0])))
+        starts, ends = np.nonzero(edges == 1)[0], np.nonzero(edges == -1)[0]
+        for i in np.argsort(starts - ends, kind='stable'):              # the longest first
+            start, end = int(starts[i]), int(ends[i])
+            if end - start < 12:
+                break
+            if len(set(ram[start:end, 0].tolist())) < 12:               # (the same word over and over is no key table)
+                continue
+            last = 0x80000000 + 4 * end
+            tables = [last - 4 * count for count in range(end - start, end - start + 17)]
+            for at in np.nonzero(np.isin(words[:-4], tables))[0].tolist():
+                if int(words[at + 3]) >> 16 == (last - int(words[at])) // 4 and self._key_table(0x80000000 + 4 * at):
+                    self._key_config = 0x80000000 + 4 * at
+                    return self._key_config
+        return None
+
     def remote_frame(self, key):
         """(address, command, address_hi) of the NEC frame of a remote key
         (a name of ir_remote.VKEYS or the application's key code), from the
         application's key table (simulator.press_key); None if it uses the
         standard ir_remote path, KeyError for a key the remote lacks.  Older
-        2005 builds (s15125) keep a 4-byte {cmd, ~cmd, key, 0} table at
-        KEY_CONFIG; 2006-2008 Globo / Opticum / BigSat / StarSat builds keep
+        2005 builds (s15125) and their M3328 descendants keep a 4-byte {cmd,
+        ~cmd, key, 0} table their configuration points at (_find_key_config);
+        2006-2008 Globo / Opticum / BigSat / StarSat builds keep
         a flat 8-byte {uint32 nec32, uint32 vkey} table; later M3329C / M3329E
         Libcore builds keep an 8-byte 0x0101 ir_key_map_t table with 8-bit key
         codes (0x00xx) gated by `IR_USR_CODE` off `$gp`."""
@@ -487,16 +596,12 @@ class M3329(ChipFamily):
         def number(names):
             return names.get(key.upper()) if isinstance(key, str) else int(key)
 
-        word = lambda a: int.from_bytes(sim.peek(a, 4), 'little')   # noqa: E731
-        table, customer = word(KEY_CONFIG), word(KEY_CONFIG + 4) >> 16
-        count = int.from_bytes(sim.peek(KEY_CONFIG + 0xE, 2), 'little')
-        if 0x80000000 <= table < 0x80000000 + sim.ram_size and 0 < count <= 0x100:
-            entries = [sim.peek(a, 4) for a in range(table, table + 4 * count, 4)]
-            keys = {k: b1 for b0, b1, k, _ in reversed(entries) if b0 ^ b1 == 0xFF}
-            if keys:
-                if number(REMOTE_KEYS) not in keys:
-                    raise KeyError(f"this firmware's remote has no key {key!r}")
-                return _rev8(customer >> 8), _rev8(keys[number(REMOTE_KEYS)]), _rev8(customer & 0xFF)
+        config = self._find_key_config()
+        if config is not None:
+            keys, customer = self._key_table(config)
+            if number(REMOTE_KEYS) not in keys:
+                raise KeyError(f"this firmware's remote has no key {key!r}")
+            return _rev8(customer >> 8), _rev8(keys[number(REMOTE_KEYS)]), _rev8(customer & 0xFF)
         from ali import ir_remote
         import numpy as np
         if not sim._ir_key_table:
@@ -525,6 +630,7 @@ class M3329(ChipFamily):
         for uart in self.uarts:
             uart.reset()
         sim.set_ic_layout(sim.ic_base, sim.ic_base + 8)
+        sim._mmio_view[STRAPS + 1] &= ~0x30
         sim.count_hz = self._count_hz
         sim.irc_base, sim.irc_line = 0x18100, sim._IC_IRC
         super().uninstall()
@@ -532,6 +638,7 @@ class M3329(ChipFamily):
     def start(self):
         self._ir_usr_code = None
         self._nec32_key_table = None
+        self._key_config = None
         self.uart2.reset()
         self._connect_panel()
         self._configure_flash()

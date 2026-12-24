@@ -63,7 +63,7 @@ for (path, data), (entry_probs, fam) in zip(entries, _checked):
         for pin in ("scl", "sda", "clk", "dio", "stb", "data"):
             if pin in spec and spec[pin] != panel.get(pin):
                 failures.append(f"{rel}: panel {pin} is {panel.get(pin)} in the sidecar, {spec[pin]} in front_panel.PANELS")
-        for seq_key in ("keys", "digits"):
+        for seq_key in ("keys", "digits", "scan"):
             if seq_key in spec and list(spec[seq_key]) != list(panel.get(seq_key) or []):
                 failures.append(f"{rel}: panel {seq_key} are {panel.get(seq_key)} in the sidecar, "
                                 f"{list(spec[seq_key])} in front_panel.PANELS")

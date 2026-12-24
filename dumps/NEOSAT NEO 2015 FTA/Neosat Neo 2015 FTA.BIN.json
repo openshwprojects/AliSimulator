@@ -1,0 +1,43 @@
+{
+  "file": "Neosat Neo 2015 FTA.BIN",
+  "device": {
+    "brand": "Neosat",
+    "model": "NEO 2015 FTA",
+    "type": "DVB-S FTA SD satellite receiver (2014)",
+    "board": "3328G_2028_B3 V1.0, 2014.07.17 (the board's print, on a photo in the dump's archive)",
+    "soc": "ALi M3328G (by the board's name; an M3327-platform chip that reads chip ID 0x3327 with 0x08 above the revision byte, the only chip word its bootloader goes on with: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "the chip's internal one (NIM_M3327_0)",
+    "tuner": "\"2028\" by the board's name, which would be an AV2028 (the common data chunk says \"NO 2028 620 131128V1.0\"; the firmware loads its \"tuner driver\" chunk and prints \"tuner index = 7\", as the AV2020 board does); not modelled",
+    "flash": "1 MB parallel NOR on an 8-bit bus (STO_FLASH_0; the simulator answers the driver's autoselect as an MXIC MX29LV800B, bottom boot block, and the strap pins say 1 MB: bits 12..13 of 0xB8000070 are 1)",
+    "panel": {"chip": "TM1628-class 3-wire", "clk": 5, "dio": 17, "stb": 16},
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "OSE8F_S_100705_Z39MECS (the application's name for itself: 5 July 2010; maincode 1.7.0, pan bin 1.7.0, bootloader 1.1.0)",
+    "date": "2010-07-05",
+    "size": 1048576,
+    "sha1": "eaff3969382010e18a9f430eff28127e1f942a65",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x4400): bootloader 0x00000 (1.1.0, 17 KB), pan bin 0x04400 (1.7.0, 2010-9-25: the front panel's driver, LZMA), logo 0x05000, defaultdb(PRC) 0x19000, tuner driver 0x21000 (0x418 bytes, LZMA), common data 0x21800 (\"NO 2028 620 131128V1.0\"), maincode(CU-mx) 0x22000 (1.7.0, 0x54FC8 bytes: a table of overlays, then the code, most of it LZMA-packed), userdb(64+64) 0xBFF80 (1.0.1, 256 KB, to the end of the flash).  The chunk headers carry the SDK's dates of 2005 to 2010, not the build's"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/ebg86682a7vlf5g/Dump_NEOSAT_NEO_2015_FTA_3328G-2028_b3_v1.0.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-09-18",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump and two photos, of the board and of the box's front, all dated 2018-09-18).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", "OOOS"],
+    "note": "Boots as the M3329 family (2026-12-24), which took two things the other boards do without.  Its bootloader compares the chip word without its revision byte with 0x33270800 (0xAFC00430) and with any other value calls a routine in RAM that nothing has loaded yet: the family's code reads that comparison from the image (chips/m3329.M3329._required_chip_word) and the chip word is 0x332708F0.  And the bootloader's second stage takes the flash's size from two strap pins, bits 12..13 of 0xB8000070 (512 KB << n): read as 512 KB, the main code's chunk ended beyond the flash and the bootloader waited at its serial prompt, \">:\"; the model gives the size of the image (M3329._read_straps).  It then unpacks the panel's driver to 0xA01FA000 and the main code to 0x80000200, and the console (0xB8001300) says \"APP  init ok\", \"M3328C: OSE8F_S_100705_Z39MECS\", \"load tuner driver...\", \"unzip data success\" and \"tuner index = 7\".  The name goes by the chip's revision, \"M3328F\" from 0x20005 on and \"M3328C\" below; with a higher revision byte (0xF2) the bootloader first calls a routine of the chip's boot ROM (0xBFC00200), which the simulator does not have, so the family's 0xF0 stays.  The application shows the banner of its last channel (\"5. DTV2\") for a few seconds and then \"No Signal\" -- on this box the words alone, without the box the other builds draw around them --, drawn by the CPU through OSD_M3327C (gma_capture.m3327_regions).  The front panel is a TM1628-class chip on CLK = GPIO 5, DIO = GPIO 17, STB = GPIO 16 (front_panel.PANELS): \" ON \" from the bootloader, then the channel number \"0005\".  Its seven keys are KS1..KS7 on K1 -- menu, left, up, down, right, OK, power, by the driver's own table of key words at 0x801FAA94 --; the driver takes one at the third key read that sees it and repeats it from about the 37th, and a press here lasts ten.  The remote is the 2005 board's, NEC address 0x04 / 0xBA, by the application's own key table (chips/m3329.M3329._find_key_config: configuration 0x8003889C, customer code 0x205D, 8 panel codes and 32 keys of the remote).  MENU opens the Channel menu, OK there the TV channel list of 54 channels with its \"No Signal\" preview, and every panel button does what the remote's key of that name does (run_dump_neosat_neo2015_capture_screen.py).  POWER: the application shows \"OFF \", switches the screen off and waits for the key itself; at the next POWER it resets the chip's devices (all ones, then zero, to 0xB8000060) and jumps to the start of the flash, and the box starts anew (run_dump_neosat_neo2015_power.py)."
+  },
+  "desc": [
+    "Neosat NEO 2015 FTA: the 1 MB flash of an ALi M3328G box of 2014 (board 3328G_2028_B3 V1.0), read by Kazmi Elecom.  It has the bootloader of the 2005 M3329 board (dumps/other) in a build that insists on the M3328G's chip word, and a 2010 build of that board's application, with that board's remote and a panel driver in a chunk of its own.",
+    "Its channel list holds 54 TV channels (PTV-Spor, DTV1, D-TV1, Sindh TV, DTV2, DVB-Server, DHARTI, DTV3, Sindh News, ...); the last one watched is 5, DTV2."
+  ]
+}

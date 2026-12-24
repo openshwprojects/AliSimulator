@@ -1,0 +1,43 @@
+{
+  "file": "skystar 1500super plus 3328f C1-5812.bin",
+  "device": {
+    "brand": "Skystar",
+    "model": "1500 super plus",
+    "type": "DVB-S FTA SD satellite receiver",
+    "board": "C1-5812 (by the dump's name)",
+    "soc": "ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "the chip's internal one (NIM_M3327_0)",
+    "tuner": "\"5812\" by the dump's name, which would be an RDA5812 (the common data chunk says \"ALI-ME100428RDA2-S10.11\"; the firmware loads its \"tuner driver\" chunk and prints \"tuner index = 9\"); not modelled",
+    "flash": "512 KB parallel NOR on an 8-bit bus (STO_FLASH_0; the simulator answers the driver's autoselect as an MXIC MX29LV400B, bottom boot block)",
+    "panel": {"chip": "TM1628-class 3-wire", "clk": 15, "dio": 16, "stb": 7},
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "TDX8F_S_090313_Z39FRECS (the application's name for itself: 13 March 2009; maincode 1.7.0, bootloader 1.1.0)",
+    "date": "2009-03-13",
+    "size": 524288,
+    "sha1": "2d4cfd5c2cfc47dabe8f859e1b06fb04e65d4520",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x5000): bootloader 0x00000 (1.1.0, 20 KB), logo 0x05000, defaultdb(PRC) 0x09000, tuner driver 0x0B000 (0x3EB bytes, LZMA), common data 0x0B800 (\"ALI-ME100428RDA2-S10.11\"), maincode(CU-mx) 0x0C000 (1.7.0, 0x4F690 bytes: a table of overlays, then the code, most of it LZMA-packed), userdb(64+64) 0x5FF80 (1.0.1, to the end of the flash).  The chunk headers carry the SDK's dates of 2005 to 2007, not the build's"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/dnwphwmf1z63cl2/Dump_Skystar_1500_super_plus_3328f_C1-5812.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2014-09-11",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire, uploaded 2018; the dump's file in the archive is dated 2014-09-11).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": ["----", "OOO3"],
+    "note": "Boots as the M3329 family (2026-12-24) with the family's chip word, 0x310100F0: the 2005 board's bootloader unpacks the main code to 0x80000200 and starts it, and the console (0xB8001300) says \"APP  init ok\", \"M3328C: TDX8F_S_090313_Z39FRECS\", \"load tuner driver...\", \"unzip data success\" and \"tuner index = 9\".  The name goes by the chip's revision, \"M3328F\" from 0x20005 on: with such a revision byte (0xF2) the bootloader first calls a routine of the chip's boot ROM (0xBFC00200), which the simulator does not have, so the family's 0xF0 stays and this M3328F's firmware says \"M3328C\".  The application shows the banner of its last channel (\"3. DATA\") for a few seconds and then \"No Signal\", drawn by the CPU through OSD_M3327C (gma_capture.m3327_regions).  The front panel is a TM1628-class chip on CLK = GPIO 15, DIO = GPIO 16, STB = GPIO 7 (front_panel.PANELS): \"----\" from the bootloader, then the channel number \"0003\".  Its seven keys are KS1..KS7 on K1 -- menu, down, up, left, right, OK, power, by the driver's own table of key words at 0x80037C50 --; the driver takes one at the third key read that sees it and repeats it from about the 39th, and a press here lasts ten.  The remote is the 2005 board's, NEC address 0x04 / 0xBA, by the application's own key table (chips/m3329.M3329._find_key_config: configuration 0x8003A048, customer code 0x205D, 8 panel codes and 32 keys of the remote).  MENU opens the Channel menu, OK there the TV channel list of 48 channels with its \"No Signal\" preview, and every panel button does what the remote's key of that name does (run_dump_skystar_1500_capture_screen.py).  POWER: the application shows \"OFF \", switches the screen off and waits for the key itself; at the next POWER it resets the chip's devices (all ones, then zero, to 0xB8000060) and jumps to the start of the flash, and the box starts anew."
+  },
+  "desc": [
+    "Skystar 1500 super plus: the 512 KB flash of an ALi M3328F box (board C1-5812, by the dump's name), read by Kazmi Elecom.  It has the bootloader of the 2005 M3329 board (dumps/other) and a 2009 build of that board's application, with that board's remote.",
+    "Its channel list holds 48 TV channels (\"Telstar\": KTN-KARAC, KTN-KA, DATA, DVB-Server, DHARTI TV, D-TV1, FILMAZIA, FILMWORLD, ...); the last one watched is 3."
+  ]
+}

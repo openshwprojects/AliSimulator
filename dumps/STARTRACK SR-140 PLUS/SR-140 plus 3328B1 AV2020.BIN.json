@@ -1,0 +1,43 @@
+{
+  "file": "SR-140 plus 3328B1 AV2020.BIN",
+  "device": {
+    "brand": "Startrack",
+    "model": "SR-140 plus",
+    "type": "DVB-S FTA SD satellite receiver",
+    "board": "3328B1 (by the dump's name)",
+    "soc": "ALi M3328 (by the board's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "the chip's internal one (NIM_M3327_0)",
+    "tuner": "AV2020 by the dump's name (the firmware loads its \"tuner driver\" chunk and prints \"tuner index = 7\"); not modelled",
+    "flash": "512 KB parallel NOR on an 8-bit bus (STO_FLASH_0; the simulator answers the driver's autoselect as an MXIC MX29LV400B, bottom boot block)",
+    "panel": {"chip": "74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins", "clk": 15, "data": 5, "digits": [11, 12, 18, 14], "scan": [3, 2]},
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "GSP8F_S_100827_Z39MECS7_test (the application's name for itself: 27 August 2010; maincode 1.7.0, bootloader 1.1.0)",
+    "date": "2010-08-27",
+    "size": 524288,
+    "sha1": "1d56f9e14e8addcf64b39d1271155a31e1c4bff7",
+    "layout": "the ALi chunk chain with a bootloader chunk at 0 (id 0xE3000010, next chunk at 0x5000): bootloader 0x00000 (1.1.0, 20 KB), logo 0x05000, defaultdb(PRC) 0x09000, tuner driver 0x0B000 (0x418 bytes, LZMA), common data 0x0B800 (\"AA972(FN)-AFSE4D\"), maincode(CU-mx) 0x0C000 (1.7.0, 0x4D948 bytes: a table of overlays, then the code, most of it LZMA-packed), userdb(64+64) 0x5FF80 (1.0.1, to the end of the flash).  The chunk headers carry the SDK's dates of 2005 to 2007, not the build's"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/s7181m098r56q9i/Dump_STARTRACK_SR-140_plus_3328B1_AV2020.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2016-11-28",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire, uploaded 2018; the dump's file in the archive is dated 2016-11-28).  Added to this repository on 2026-12-24"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": ["  ON", "OOO8"],
+    "note": "Boots as the M3329 family (2026-12-24): the bootloader is the 2005 board's, unpacks the main code to 0x80000200 and starts it.  It knows the chip IDs 0x3327, 0x3101, 0x3202, 0x3329 and 0x3602 (0xAFC00AE8), and the family gives such a bootloader 0x3329: the chip word is 0x332900F0, the revision byte 0xF0 needing no boot-ROM call.  Which ID the M3328 on this board reads the dump does not tell -- the M3328G's is 0x3327 (the Neosat NEO 2015), and as 0x332704F0 this image boots to the same screen.  The console (0xB8001300) says \"APP  init ok\", \"M3328C: GSP8F_S_100827_Z39MECS7_test\" and \"tuner index = 7\".  The application names the chip by its revision alone, \"M3328F\" from revision 0x20005 on and \"M3328C\" below: with an F's revision byte (0xF2) the bootloader first calls a routine of the chip's boot ROM (0xBFC00200), which the simulator does not have, so the family's 0xF0 stays and the name reads \"M3328C\".  The application shows the banner of its last channel (\"8. ARYQTV\") for a few seconds and then \"No Signal\", in a dark red skin, drawn by the CPU through OSD_M3327C (gma_capture.m3327_regions).  The front panel is PAN_COMMON's: a 74HC164 shift register on CLK = GPIO 15, DATA = GPIO 5 and four digit strobes on GPIO 11, 12, 18, 14 (front_panel.PANELS, from the application's own hardware description at 0x8003DCDC): \"  ON\" from the bootloader, then the channel number \"0008\".  Its eight keys sit between the digit strobes and two scan pins, GPIO 3 and 2, which read low while the digit of a pressed key is lit (hc164_decoder.py): power, audio, menu, up, OK, left, down, right.  The driver takes a key the tenth time its digit's scan finds it and repeats it from the 85th; it reads the input register twice a scan, once for each pin, so a press acts from 20 such reads on and repeats from 170, and one here lasts 30.  The remote's codes (NEC address 0x85 / 0x7B) come from the application's own key table, which every build has at another address and a search finds (chips/m3329.M3329._find_key_config: configuration 0x8003B5F0, customer code 0xA1DE, 8 panel keys and 25 of the remote).  MENU opens the Channel menu, OK there the TV channel list of 41 channels with its \"No Signal\" preview, and every panel button does what the remote's key of that name does (run_dump_sr140_plus_capture_screen.py).  POWER: the application shows \" OFF\", switches the screen off and waits for the key itself (OK does nothing); at the next POWER it resets the chip's devices (all ones, then zero, to 0xB8000060) and jumps to the start of the flash, and the box starts anew."
+  },
+  "desc": [
+    "Startrack SR-140 plus: the 512 KB flash of an ALi M3328 box (board 3328B1 with an AV2020 tuner, by the dump's name), read by Kazmi Elecom.  It has the bootloader of the 2005 M3329 board (dumps/other) and a 2010 build of that board's application.",
+    "Its channel list holds 41 TV channels on Asiasat-3S (HIDAYAT T, SUCH TV, 735 STAR U, SBN TV, ...); the last one watched is 8, ARYQTV."
+  ]
+}

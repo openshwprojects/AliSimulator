@@ -32,7 +32,7 @@ for pattern, spec in front_panel.PANELS:
         twice.append(pattern)
     if not set(spec.get("labels", {}).values()) <= set(names):
         nameless.append(pattern)
-    if spec["chip"] in ("tm1650", "tm1628") and dec.hold_reads != spec.get("hold_reads", 1):
+    if ("hold_reads" in spec or spec["chip"] in ("tm1650", "tm1628")) and dec.hold_reads != spec.get("hold_reads", 1):
         holds.append(f"{pattern} ({dec.hold_reads})")
 
 print(f"{len(front_panel.PANELS)} entries, {sum(bool(s.get('labels')) for _p, s in front_panel.PANELS)} with named buttons")

@@ -2,8 +2,8 @@
 Front panels of the firmware dumps: which LED-driver chip sits on which
 bit-banged GPIO pins, and what its key-matrix positions do (found by pressing
 them in the simulator).  tv_gui.py and the run scripts get a dump's panel
-decoder from make_panel(); the decoders (tm1650_decoder.py, tm1628_decoder.py)
-follow the firmware's GPIO writes and answer its key reads.
+decoder from make_panel(); the decoders (tm1650_decoder.py, tm1628_decoder.py,
+hc164_decoder.py) follow the firmware's GPIO writes and answer its key reads.
 
   * TM1650 (I2C: SCL, SDA): Opticum STB HD N2 (dump_maciej.bin) and Globo STB
     HD N3 -- SCL = GPIO 31, SDA = GPIO 9; the panel driver reacts to the key
@@ -30,6 +30,10 @@ follow the firmware's GPIO writes and answer its key reads.
     has 16-segment digits and three keys, bits 0 to 2 of the first key byte:
     down, up and power.  The Ferguson Ariva 52E's PT6964 sits on CLK = GPIO 65,
     DIO = GPIO 66, STB = GPIO 64 (its segment wiring is not known).
+  * 74HC164 shift register with four digit strobes (hc164_decoder.py): the
+    M3329 boxes' PAN_COMMON panels.  The Startrack SR-140 plus and M3328F
+    have eight keys on it as well, between the digits' strobes and two scan
+    pins.
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -79,6 +83,12 @@ _V8_UHD_GLYPHS = {
     0x2040: 0x1C, 0x24C0: 0x3E, 0x4AA0: 0x6E, 0x4300: 0x6E,     # v V y Y
     0x4500: 0x6E, 0x2820: 0x5B, 0x2433: 0x5B,                   # Y (the main code's) z Z
 }
+
+
+# The Startrack SR-140 plus's and M3328F's eight keys, (digit, scan pin): the panel codes 0xFFFF0001..80 as their
+# key table maps them (bit 2 * (digit - 1) + pin - 1)
+_STARTRACK_KEYS = {(1, 1): "PWR", (1, 2): "AUDIO", (2, 1): "MENU", (2, 2): "▲", (3, 1): "OK", (3, 2): "◀",
+                   (4, 1): "▼", (4, 2): "▶"}
 
 
 def _fd650k(scl, sda, hold_reads=1):
@@ -397,6 +407,33 @@ PANELS = [
     # segment wiring (" ON " -> "Strt" -> "noCH")
     ("bigsat 7035", dict(chip="hc164", clk=0, data=1, digits=(2, 3, 5, 6),
                          seg_map=(4, 6, 1, 2, 3, 5, 0, 7), labels={})),
+    # Startrack SR-140 plus (M3328, board 3328B1) and Startrack M3328F (board A1-5812): PAN_COMMON_0 again, the pins
+    # from its hardware description in RAM (0x8003DCDC / 0x8003B164) -- DATA = GPIO 5, CLK = GPIO 15 on the one board
+    # and 4 on the other, the digits' strobes GPIO 11, 12, 18, 14 from the left, the power LED GPIO 0 --
+    # "  ON" from the bootloader, then the channel number.  And eight keys, each between a digit's strobe and one of
+    # two scan pins, GPIO 3 and 2 (hc164_decoder.py), which make bit 2 * digit + pin of the panel code their key
+    # table has (the first eight entries of the table the remote's keys are in, chips/m3329.py).  A key counts from
+    # the tenth scan of its digit that finds it and repeats from the 85th; the driver reads the input register twice
+    # a scan, once for each pin, so a press acts from 20 reads on and repeats from 170: 30 here
+    ("SR-140 plus", dict(chip="hc164", clk=15, data=5, digits=(11, 12, 18, 14), scan=(3, 2), hold_reads=30,
+                         labels=_STARTRACK_KEYS)),
+    ("startrackm3328f", dict(chip="hc164", clk=4, data=5, digits=(11, 12, 18, 14), scan=(3, 2), hold_reads=30,
+                             labels=_STARTRACK_KEYS)),
+    # Skystar 1500 super plus (M3328F, board C1-5812): a TM1628-class chip on CLK = GPIO 15, DIO = GPIO 16, STB =
+    # GPIO 7, its digits RAM 0, 2, 4, 6 in the standard layout: "----" from the bootloader, then the channel number.
+    # Its driver reads the first four key bytes as one word and looks that up in a table of {word, panel code}
+    # (0x80037C50): seven keys, K1 of KS1..KS7, named by the key table (as above).  A key counts from its third
+    # read and repeats from about the 39th (the Neosat's, below, from about the 37th)
+    ("skystar 1500super", dict(chip="tm1628", clk=15, dio=16, stb=7, digit_addrs=(0, 2, 4, 6), hold_reads=10,
+                               labels={(1, 1): "MENU", (2, 1): "▼", (3, 1): "▲", (4, 1): "◀", (5, 1): "▶",
+                                       (6, 1): "OK", (7, 1): "PWR"})),
+    # Neosat NEO 2015 FTA (M3328G, board 3328G-2028 B3 V1.0): the same chip on CLK = GPIO 5, DIO = GPIO 17, STB =
+    # GPIO 16, driven by its "pan bin" chunk's code (unpacked to 0xA01FA000): " ON " from the bootloader, then the
+    # channel number.  The same seven key words (0x801FAA94), but its key table has two of the codes the other way
+    # round: KS2 is left and KS4 down
+    ("Neosat Neo 2015", dict(chip="tm1628", clk=5, dio=17, stb=16, digit_addrs=(0, 2, 4, 6), hold_reads=10,
+                             labels={(1, 1): "MENU", (2, 1): "◀", (3, 1): "▲", (4, 1): "▼", (5, 1): "▶",
+                                     (6, 1): "OK", (7, 1): "PWR"})),
     # StarSat SR-X4000D (M3329C, "SMT03"): a microcontroller on the first serial port, which has the
     # remote's receiver and the box's power switch as well (panel_serial.py): " on " -> "run " -> "----"
     ("ali_dvbs_v4_rock_3329c", dict(chip="smtm51")),
@@ -449,14 +486,17 @@ def make_panel(dump, log_handler=None):
         desc = "buttons on GPIO " + " / ".join(str(pin) for pin in spec["keys"]) + ", no display"
     elif spec["chip"] == "hc164":
         digits = tuple(spec.get("digits", (18, 19, 20, 21)))
+        scan = tuple(spec.get("scan", ()))
         dec = HC164Decoder(clk_gpio=spec["clk"], data_gpio=spec["data"], digit_gpios=digits,
                            seg_map=spec.get("seg_map", HC164Decoder.STANDARD_SEG_MAP),
                            active_low_segments=spec.get("active_low_segments", True),
                            active_low_digits=spec.get("active_low_digits", True),
-                           log_handler=log_handler)
-        keys = []
+                           scan_gpios=scan, hold_reads=spec.get("hold_reads", 30), log_handler=log_handler)
+        keys = [(labels.get((digit, pin), f"{digit}-{pin}"), HC164Decoder.key_code(digit, pin))
+                for digit in range(1, len(digits) + 1) for pin in range(1, len(scan) + 1)]
         desc = (f"74HC164 shift register on CLK {spec['clk']} / DATA {spec['data']}, "
-                f"digits GPIO {'/'.join(str(d) for d in digits)}")
+                f"digits GPIO {'/'.join(str(d) for d in digits)}"
+                + (f", keys digit 1-{len(digits)} × scan GPIO {'/'.join(str(p) for p in scan)}" if scan else ""))
     elif spec["chip"] == "lemontree":
         dec = LemontreeDecoder(scl_gpio=spec["scl"], sda_gpio=spec["sda"], log_handler=log_handler,
                                digit_order=spec.get("digit_order", (0, 1, 2, 3)),
