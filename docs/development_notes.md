@@ -274,8 +274,10 @@ M3503).
   palettes written to a port (`gma_capture.m3327_regions`). After searching
   its channel database byte by byte (~250 M instructions) it shows its
   channel banner, then MENU its Channel menu (`run_dump_m3329_capture_screen.py`).
-  Its kernel ticks every 108000 Count cycles, so the family's Count runs at
-  10 MHz -- at 100 MHz the tick took most of the emulated time. The family auto-detects SPI vs parallel NOR flash from the bootloader's flash access pattern, reports chip ID 0x3101 on M3329C / M3101C builds (`Opticum X80 Premium`, `BigSat DSR 6500 Lux`, `Opticum 4000A / Globo 7010A`, `Echolink EL-700 FTA`) and 0x3329 on M3329 / M3329E (`Opticum 7300 PVR CI2CX`, which draws through `GeM3602` at 0xB800E000 with `DECV` at 0xB8013200 and drives a 14-segment PT6312 VFD on GPIO 3 / 2 / 4, `run_dump_7300pvr_app_starts.py`), wires a second 16550 UART at 0xB8001400 (`Uart16550`, polled by the Echolink EL-700 FTA's bootloader for its SMTM51 security MCU before XTEA maincode decryption, `run_dump_el700_security_mcu.py`), decodes time-multiplexed 74HC164 + 4-digit LED panels (`hc164_decoder.py` on GPIO 16 / 17 + strobes 18..21 for the BigSat 6500 Lux and Opticum 4000A), and scans both 24-bit and `{nec32, vkey}` remote key tables (`M3329.remote_frame`).
+  Its kernel ticks every 108000 Count cycles, a millisecond at the chip's
+  108 MHz, which is the family's Count here too (until 2026-12-23 it ran at
+  10 MHz, so every wait took ten times as long as on the box: the BigSat 7035's
+  "No Channel!" pop-up kept the remote off for 16 s). The family auto-detects SPI vs parallel NOR flash from the bootloader's flash access pattern, reports chip ID 0x3101 on M3329C / M3101C builds (`Opticum X80 Premium`, `BigSat DSR 6500 Lux`, `Opticum 4000A / Globo 7010A`, `Echolink EL-700 FTA`, `StarSat SR-X4000D`) and 0x3329 on M3329 / M3329E (`Opticum 7300 PVR CI2CX`, which draws through `GeM3602` at 0xB800E000 with `DECV` at 0xB8013200 and drives a 14-segment PT6312 VFD on GPIO 3 / 2 / 4, `run_dump_7300pvr_app_starts.py`), wires a second 16550 UART at 0xB8001400 (`Uart16550`, polled by the Echolink EL-700 FTA's bootloader for its SMTM51 security MCU before XTEA maincode decryption, `run_dump_el700_security_mcu.py`), gives the first UART to the StarSat SR-X4000D's front panel, which has it instead of a console (`panel_serial.py`, see Front panel), decodes time-multiplexed 74HC164 + 4-digit LED panels (`hc164_decoder.py` on GPIO 16 / 17 + strobes 18..21 for the BigSat 6500 Lux and Opticum 4000A), and scans both 24-bit and `{nec32, vkey}` remote key tables (`M3329.remote_frame`).
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),
@@ -685,6 +687,13 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   default for an input nothing drives is 0, a stand-in for an I2C slave's ACK,
   which held both buttons down and made the box step through its channels by
   itself).
+  The StarSat SR-X4000D's panel is a **microcontroller on the first serial port**
+  (`panel_serial.py`; the SDK's driver is PAN_SMTM51_0): messages of a type, a
+  length, the data and their sum at 9600 baud, each acknowledged with one byte. It
+  shows the four characters it is sent, has the remote's receiver beside its seven
+  buttons -- the application tells it the remote's code for each, so a button is a
+  key of the remote -- and the box's power switch. With nobody there the application
+  tries for a minute to give it a new program and then hears no key.
   `press_key()` on any decoder
   presses a matrix position (or a button); `src/tv_gui.py` shows the display and the matrix as
   buttons. A press lasts as many key reads as the board needs (`hold_reads`): most
@@ -724,8 +733,9 @@ Besides UART, SPI flash, GPIO and the CP0 timer:
   `sim.i2c_devices` -- the URZ0086 / KM0186 boards' second tuner, on GPIO 44
   / 43 (the first answers on SCB0). `device.gpioPullUps` lists the input
   pins a board pulls up (they read high; an input nothing models reads 0):
-  the X110TS's LNB and DVB-T fault lines, which it read as short circuits,
-  and the S60's USB power switch's fault flag (GPIO 25). `device.panelMcu`
+  the fault lines of the LNB's supply on the X110TS (and its DVB-T one), the
+  Opticum X80 Premium (GPIO 18) and the StarSat SR-X4000D (GPIO 2), which they
+  read as short circuits, and the S60's USB power switch's fault flag (GPIO 25). `device.panelMcu`
   (CLK / DIO / STB) is a microcontroller with the box's power switch on the
   wires of the front panel's LED driver (`panel_mcu.py`; see POWER under Tests).
 * **Tuners and signal** (`tuners.py`): chip models of the MxL603 family,
@@ -1522,7 +1532,8 @@ M3503), which is told the key and then takes the main processor's power. On the
 Openbox S9 and S10, the Skybox S12 and the Ariva T50 a microcontroller on the
 front panel has the switch (`panel_mcu.py`): the application asks it with four
 bytes on the wires of the panel's LED driver, while that one's STB is high, and
-waits for the end in an endless loop. The Strong SRT 8115's application waits
+waits for the end in an endless loop. The StarSat SR-X4000D's has it too and is
+asked over the serial port (`panel_serial.py`). The Strong SRT 8115's application waits
 for the key itself, behind a dark screen, and then restarts its box, as other
 firmwares do after a factory reset or an update: it sets the chip's watchdog to
 overflow within milliseconds (0xFFFFF000 and up; the boxes' real watchdogs start
@@ -1540,8 +1551,9 @@ and 60DF708F, at 0x180 of its flash), and the one its application knows sends
 of each kind off and on: the Prima VIII (PMU), the Amiko T58 (8051 core), the
 URZ0083 V1.0.12 (a loop, and two remotes in one key table), the X80 Premium (the
 M3329's loop), the Openbox S10 and the Ariva T50 (the microcontroller, asked in
-two forms) and the SRT 8115 (the watchdog); `test_standby.py` checks the
-controllers and the watchdog alone, `test_panel_mcu.py` the microcontroller.
+two forms), the StarSat SR-X4000D (the one on the serial port) and the SRT 8115
+(the watchdog); `test_standby.py` checks the controllers and the watchdog alone,
+`test_panel_mcu.py` and `test_panel_serial.py` the microcontrollers.
 
 `--jobs 2` runs two tests at a time (the simulations are independent;
 firmware time follows each emulation thread's own CPU time), which is what the

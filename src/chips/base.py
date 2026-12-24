@@ -235,6 +235,7 @@ class ChipFamily:
     gma_ycbcr_bit = 0           # a GMA layer enable register's bit that makes the layer's colours YCbCr (gma_capture)
     gma_head_matrix = False     # a revision-1 part converts GMA colours through each head's matrix (gma_capture)
     core_devices = ()           # device models a dual-CPU chip's second core reaches too (their wire(core))
+    uarts = ()                  # serial ports to another microcontroller (m3329.Uart16550)
 
     def __init__(self, sim):
         self.sim = sim

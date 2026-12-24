@@ -251,9 +251,9 @@ check(not left and id(m3503_256) not in owners(sim) and sim.ram_size == 0x080000
 sim.loadFile(IMAGES[12])
 m3329 = sim.chip
 check(type(m3329).__name__ == "M3329" and sim.flash_device is m3329.flash and m3329.flash.ids[1] == 0x49
-      and sim.count_hz == 10_000_000 and sim._ic_en == 0xB800003C and sim.irc_base == 0x1100
+      and sim.count_hz == 108_000_000 and sim._ic_en == 0xB800003C and sim.irc_base == 0x1100
       and id(m3329.uart2) in owners(sim) and any(type(d).__name__ == "GpioI2cBus" for d in sim.gpio_devices),
-      "the Echolink EL-700 FTA (parallel-NOR M3329): MX29LV160B flash, UART2, 10 MHz Count, IC 0x38/0x3C, IRC 0x1100, GPIO 10/9 I2C")
+      "the Echolink EL-700 FTA (parallel-NOR M3329): MX29LV160B flash, UART2, 108 MHz Count, IC 0x38/0x3C, IRC 0x1100, GPIO 10/9 I2C")
 m3329.flash._set_autoselect(True)
 sim.loadFile(IMAGES[13])
 check(sim.chip is m3329 and chip_word() == 0x310100F0 and sim.flash_device is None and m3329.flash is None

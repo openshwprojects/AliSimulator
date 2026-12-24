@@ -132,6 +132,7 @@ EXPECTED = [
     ("OPENBOX-S16_Eu1129.abs", "M3602"),                          # Openbox S16 EU: 4 MB SPI dual-CPU S3606H / M3606C (chip ID 0x3603)
     ("DumpFlash Opticum4000a(Globo7xxx)4,5w.bin", "M3329"),       # Opticum 4000A / Globo 7010A: 2 MB parallel NOR M3329 (STO_FLASH_0)
     ("flash ECHOLINK EL700FTA mx29lv160.bin", "M3329"),           # Echolink EL-700 FTA: 2 MB parallel NOR M3329C ("SMT01---0.9.6", PAN_SMTM51_0)
+    ("ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin", "M3329"),  # StarSat SR-X4000D: 2 MB SPI M3329C ("SMT03---3.0.4", PAN_SMTM51_0)
     ("AX502Combo_HSJU_V1.28B22_PVR+mcas+sharing_170410..abs", "M3503"),  # Opticum AX 502 Combo: 8 MB SPI 128 MB DDR3 M3516A / M3503 ("HSJU" bootloader, LZO1X)
     ("A103_20141204_V1.27B8.abs", "M3503"),                       # Ferguson Ariva 103: 8 MB SPI 128 MB DDR3 M3511 / M3503 ("HSM9" bootloader, LZO1X + AT88SC)
     ("A153Combo_20150320_V1.28B3.abs", "M3503"),                  # Ferguson Ariva 153 Combo: 8 MB SPI 128 MB DDR3 M3516 / M3503 ("HSJN" bootloader, LZO1X + AT88SC)
@@ -246,6 +247,7 @@ for m3329_dump, want_spi in (
     ("flash ECHOLINK EL700FTA mx29lv160.bin", False),
     ("dump opticum x80 premium.bin", True),
     ("7300PVR.bin", True),
+    ("ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin", True),   # (it names both kinds of driver)
 ):
     with open(resolve_dump(m3329_dump), "rb") as f:
         got_spi = M3329._uses_spi_flash(f.read())

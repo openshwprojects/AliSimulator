@@ -19,7 +19,9 @@ The bootloader then sets up the SDRAM controller (0xB8000080): timings in
 (eight times), 1 the mode register --, each polled until those bits read 0
 (0xAFC007F4).  The model completes a command at once.
 
-Its UART is a 16550 at 0xB8001300.  Its flash is parallel NOR on an 8-bit
+Its UART is a 16550 at 0xB8001300: the console, but on the StarSat SR-X4000D the
+line to the front panel's microcontroller, which receives the remote there
+(panel_serial.py).  Its flash is parallel NOR on an 8-bit
 bus (parallel_flash.py): the application's flash driver probes it with the
 AMD autoselect command and matches the IDs against its table of 41 parts
 (0x8FC4ADAC, their sector maps at 0x8FC4AD58..); unidentified it set up no
@@ -36,10 +38,11 @@ remote (the table at 0x8003E0CC: command byte and complement per key, the
 customer code 0x205D from 0x8003B644) is NEC address 0x04 / 0xBA, received
 most significant bit first.
 
-The kernel ticks every 108000 Count cycles (0x8002F710): at the simulator's
-100 MHz that is about a millisecond of emulation time, of which the tick
-took most, so the application got a few thousand instructions per tick.
-The family's Count runs at 10 MHz.
+The kernel ticks every 108000 Count cycles (0x8002F710), once a millisecond:
+Count runs at 108 MHz, and so it does here.  (It ran at 10 MHz while each of
+the tick's CP0 instructions took the Unicorn engine so long that the tick left
+the application little of its millisecond: every wait of the firmware, a
+pop-up's or a key's, took ten times as long as on the box.)
 
 Recognised by the first chunk's ID, 0xE3000010 (every later image here has
 0x23010010): the M3327 platform's chunk header, which is also the
@@ -53,50 +56,56 @@ from .base import ChipFamily, ReadyBits, chunk_chain
 
 BOOTLOADER_CHUNK_ID = 0xE3000010
 SDRAM_CONTROL = 0x80                    # in the device window
-UART = 0x1300
+UART, UART_LINE = 0x1300, 8
 UART2, UART2_LINE = 0x1400, 6           # SCI_16550_1 (external front-panel / security MCU link)
 IC_STATUS, IC_ENABLE = 0x38, 0x3C       # the interrupt controller: lines 0..16, on IP3
 VIDEO_LINE = 9                          # the video decoder's and the video output's line
 VPO_INT = 0xB8004004
 IRC, IRC_LINE = 0x1100, 7               # the IR receiver
-COUNT_HZ = 10_000_000
+COUNT_HZ = 108_000_000                  # the chip's own rate: the kernel's 108000 cycles are 1 ms
 OSD_PALETTE_PORTS = (0x41AC, 0x41C8)    # OSD layer 0's / 1's palette port
-# The remote: the application's key codes for the key names (its key table
-# holds them with their IR codes), and where the table is: the panel /
-# remote configuration at 0x8003B640 -- the table's address, the customer
-# code in the upper half of +4, the number of entries at +0xE (the panel's
-# first, then the remote's)
+# The remotes: the applications number their keys in three ways.  What each key
+# does was seen on the screen or, for those that need a broadcast (TEXT, SUBTITLE),
+# read in the application's code; a name missing here is a key the remote lacks.
+# The 2005 board "s15125".  Its table is where the panel / remote configuration
+# at 0x8003B640 says -- the table's address, the customer code in the upper half
+# of +4, the number of entries at +0xE (the panel's first, then the remote's)
+KEY_CONFIG = 0x8003B640
 REMOTE_KEYS = {'LEFT': 0x0A, 'RIGHT': 0x0B, 'UP': 0x0C, 'DOWN': 0x0D, 'MENU': 0x0E,
                'OK': 0x0F, 'ENTER': 0x0F, 'EXIT': 0x10, 'BACK': 0x10, 'MUTE': 0x11,
-               'POWER': 0x12, 'PAUSE': 0x13, 'TVRADIO': 0x14, 'AUDIO': 0x15,
-               'INFO': 0x17, 'TEXT': 0x19, 'PAGE+': 0x1A, 'PAGE-': 0x1B,
-               'VOL-': 0x1F, 'VOL+': 0x20, 'CH-': 0x21, 'CH+': 0x22,
-               'RECALL': 0x23, 'FAV': 0x29,
+               'POWER': 0x12, 'INFO': 0x13, 'PAUSE': 0x14, 'AUDIO': 0x15, 'SAT': 0x19,
+               'TVRADIO': 0x1A, 'RECALL': 0x1B, 'VOL-': 0x1F, 'VOL+': 0x20,
+               'CH-': 0x21, 'CH+': 0x22, 'FAV': 0x23,
                **{str(d): 0x30 + d for d in range(10)}}
-# 2006-2008 Globo / Opticum / BigSat M3329 SDK builds store flat 8-byte
-# {uint32 nec32, uint32 vkey} tables in RAM where digits '0'..'9' are 0..9 and
-# POWER / MUTE are 0x18 / 0x15.
-GLOBO_M3329_KEYS = {
-    **{str(d): (d,) for d in range(10)},
-    'LEFT': (0x0A,), 'RIGHT': (0x0B,), 'UP': (0x0C,), 'DOWN': (0x0D,),
-    'MENU': (0x0E,), 'OK': (0x0F,), 'ENTER': (0x0F,), 'EXIT': (0x10,), 'BACK': (0x10,),
-    'MUTE': (0x15, 0x11), 'INFO': (0x17,), 'POWER': (0x18, 0x12),
-    'PAUSE': (0x29, 0x13), 'TVRADIO': (0x35, 0x14), 'AUDIO': (0x26, 0x15),
-    'FAV': (0x2A, 0x29), 'PAGE+': (0x2C, 0x1A), 'PAGE-': (0x2B, 0x1B),
-    'RECALL': (0x34, 0x23), 'VOL-': (0x0A, 0x1F), 'VOL+': (0x0B, 0x20),
-    'CH-': (0x0D, 0x21), 'CH+': (0x0C, 0x22),
-}
-KEY_CONFIG = 0x8003B640
+# The 2006 to 2008 builds have the remotes they know, one after the other, as
+# {uint32 nec32, uint32 key}.  Globo / Opticum / BigSat: BLUE is TEXT there, WHITE
+# SUBTITLE and RED AUDIO, and the arrows are CH and VOL while a programme is on
+GLOBO_KEYS = {**{str(d): d for d in range(10)},
+              'LEFT': 0x0A, 'RIGHT': 0x0B, 'UP': 0x0C, 'DOWN': 0x0D, 'MENU': 0x0E,
+              'VOL-': 0x0A, 'VOL+': 0x0B, 'CH+': 0x0C, 'CH-': 0x0D,
+              'OK': 0x0F, 'ENTER': 0x0F, 'EXIT': 0x10, 'BACK': 0x10, 'MUTE': 0x15,
+              'TVRADIO': 0x17, 'POWER': 0x18, 'PAGE+': 0x1D, 'PAGE-': 0x1E, 'INFO': 0x26,
+              'BLUE': 0x28, 'TEXT': 0x28, 'SAT': 0x29, 'FIND': 0x2A, 'FAV': 0x2B,
+              'RECALL': 0x2C, 'RED': 0x33, 'AUDIO': 0x33, 'EPG': 0x34,
+              'PAUSE': 0x35, 'VFORMAT': 0x39, 'GREEN': 0x3D, 'YELLOW': 0x44, 'SLEEP': 0x44,
+              'WHITE': 0x47, 'SUBTITLE': 0x47}
+# ... the StarSat SR-X4000D: the arrows to EXIT two higher, and 0 follows 9
+STARSAT_KEYS = {**GLOBO_KEYS, **{str(d): d or 0x0A for d in range(10)},
+                'LEFT': 0x0C, 'RIGHT': 0x0D, 'UP': 0x0E, 'DOWN': 0x0F, 'MENU': 0x10,
+                'VOL-': 0x0C, 'VOL+': 0x0D, 'CH+': 0x0E, 'CH-': 0x0F,
+                'OK': 0x11, 'ENTER': 0x11, 'EXIT': 0x12, 'BACK': 0x12}
 
 
 from ali.ir_remote import bitrev8 as _rev8
 
 
 class Uart16550:
-    """M3329's second 16550 UART (`SCI_16550_1` at 0xB8001400, IC line 6),
-    used on boards such as Moresat / Echolink `SMT01` to talk to an external
+    """A 16550 UART with a microcontroller at the other end of its line: the
+    M3329's second one (`SCI_16550_1` at 0xB8001400, IC line 6), used on
+    boards such as Moresat / Echolink `SMT01` to talk to an external
     front-panel / security microcontroller (`PAN_SMTM51_0`) without mixing
-    binary frames into the primary console UART (`SCI_16550_0` at 0xB8001300)."""
+    binary frames into the primary console UART (`SCI_16550_0` at 0xB8001300,
+    IC line 8) -- or that one, on a board without a console (panel_serial.py)."""
 
     def __init__(self, sim, base=UART2, line=UART2_LINE):
         self.sim = sim
@@ -108,6 +117,11 @@ class Uart16550:
         self.reset()
         sim._mmio_on('w', self._write, base, base + 7)
         sim._mmio_on('r', self._read, base, base + 9)
+
+    def remove(self):
+        self.reset()
+        self.sim._mmio_off('w', self._write, self.base, self.base + 7)
+        self.sim._mmio_off('r', self._read, self.base, self.base + 9)
 
     def reset(self):
         self.rx_queue.clear()
@@ -240,6 +254,7 @@ class M3329(ChipFamily):
     chip_id = 0x3329
     chip_variant = 0x00F0               # the revision byte: 0x20003 to the bootloader (no boot-ROM call)
     flash = None
+    panel_link = None                   # the front panel's microcontroller (panel_serial.py), on some boards
 
     @classmethod
     def matches(cls, image):
@@ -249,16 +264,17 @@ class M3329(ChipFamily):
     @staticmethod
     def _uses_spi_flash(image):
         """Later M3329C / M3101C / M3329E boards wire an SPI flash to SF_INS /
-        SF_FMT (0xB8000098 / 0x99, driver `STO_SFLASH_0` without `STO_FLASH_0`);
-        older M3327 / M3329 / M3329C boards wire an 8-bit parallel NOR flash
-        directly to 0xAFC00000 (`STO_FLASH_0`)."""
+        SF_FMT (0xB8000098 / 0x99, driver `STO_SFLASH_0`); older M3327 / M3329 /
+        M3329C boards wire an 8-bit parallel NOR flash directly to 0xAFC00000
+        (`STO_FLASH_0`).  A bootloader with both names, or without any, tells by
+        its code: only a serial flash's driver stores commands in SF_INS (the
+        StarSat SR-X4000D's has it, the 2005 board's does not)."""
         chain = chunk_chain(image, limit=2)
         bl_end = chain[1][0] if len(chain) > 1 and 0 < chain[1][0] <= len(image) else min(len(image), 0x10000)
         bl = bytes(memoryview(image)[:bl_end])
-        if b"STO_FLASH_0" in bl:
-            return False
-        if b"STO_SFLASH_0" in bl:
-            return True
+        serial, parallel = b"STO_SFLASH_0" in bl, b"STO_FLASH_0" in bl
+        if serial != parallel:
+            return serial
         for off in range(0, len(bl) - 16, 4):
             w = struct.unpack_from("<I", bl, off)[0]
             if (w & 0xFFE0FFFF) == 0x3C00B800:      # lui $r, 0xb800
@@ -306,9 +322,9 @@ class M3329(ChipFamily):
         sim._mmio_on('w', self._sdram_command, SDRAM_CONTROL, SDRAM_CONTROL)
         # the UART, a 16550 like the later chips' at 0xB8018300, sits at 0xB8001300;
         # SCI_16550_1 sits at 0xB8001400 on IC line 6
-        sim._mmio_on('w', sim._hook_uart_write, UART, UART + 5)
-        sim._mmio_on('r', sim._hook_uart_read, UART, UART + 9)
+        self._console(True)
         self.uart2 = Uart16550(sim)
+        self.uarts = (self.uart2,)
         self._configure_flash()
         sim.set_ic_layout(IC_STATUS, IC_ENABLE)
         from ali.video_m36 import VideoEngine, VideoOutput
@@ -329,6 +345,29 @@ class M3329(ChipFamily):
         self.snd_ready = ReadyBits(sim, {0x20E3: 0x01, 0x20E4: 0x01})
         self._ir_usr_code = None
         self._nec32_key_table = None
+
+    def _console(self, on):
+        """The first UART is the console's, as on the later chips, or not."""
+        sim = self.sim
+        attach = sim._mmio_on if on else sim._mmio_off
+        attach('w', sim._hook_uart_write, UART, UART + 5)
+        attach('r', sim._hook_uart_read, UART, UART + 9)
+
+    def _connect_panel(self):
+        """The first UART's other end on this board: the front panel's
+        microcontroller where front_panel.py says so, else the console."""
+        from front_panel import panel_spec
+        path = getattr(self.sim, "dump_path", None)
+        if self.panel_link is not None:
+            self.panel_link.disconnect()
+            self.panel_link.uart.remove()
+            self.panel_link, self.uarts = None, (self.uart2,)
+            self._console(True)
+        if path and panel_spec(path).get("chip") == "smtm51":
+            from panel_serial import PanelLink
+            self._console(False)
+            self.panel_link = PanelLink(self.sim, Uart16550(self.sim, UART, UART_LINE))
+            self.uarts = (self.uart2, self.panel_link.uart)
 
     @property
     def video_engine(self):
@@ -382,7 +421,9 @@ class M3329(ChipFamily):
         """Scan loaded RAM (then flash) for 2006-2008 M3329 8-byte
         `{uint32 nec32, uint32 vkey}` remote tables where every `nec32` has a
         valid NEC command / complement pair (`((nec32 >> 8) ^ nec32) & 0xFF == 0xFF`)
-        and `vkey < 0x80`.  Returns `{vkey: nec32}`."""
+        and `vkey < 0x80`.  Returns `{vkey: nec32}` of the first remote there,
+        the one the box expects until another is chosen in its menu: the next
+        one (the StarSat has nine) starts where a key comes again."""
         if self._nec32_key_table:
             return self._nec32_key_table
         import numpy as np
@@ -425,30 +466,37 @@ class M3329(ChipFamily):
         table = {}
         nec_arr, vk_arr = best_pairs
         for nec32, vkey in zip(nec_arr.tolist(), vk_arr.tolist()):
-            table.setdefault(int(vkey), int(nec32))
+            if vkey in table:
+                break
+            table[int(vkey)] = int(nec32)
         self._nec32_key_table = table
         return table
 
     def remote_frame(self, key):
         """(address, command, address_hi) of the NEC frame of a remote key
-        (a name of REMOTE_KEYS / ir_remote.VKEYS or the application's key
-        code), from the application's key table (simulator.press_key); None if
-        it uses the standard ir_remote path.  Older 2005 builds (s15125) keep
-        a 4-byte {cmd, ~cmd, key, 0} table at KEY_CONFIG; 2006-2008 Globo /
-        Opticum / BigSat builds keep a flat 8-byte {uint32 nec32, uint32 vkey}
-        table; later M3329C / M3329E Libcore builds keep an 8-byte 0x0101
-        ir_key_map_t table with 8-bit key codes (0x00xx) gated by `IR_USR_CODE`
-        off `$gp`."""
-        code = REMOTE_KEYS.get(key.upper()) if isinstance(key, str) else int(key)
+        (a name of ir_remote.VKEYS or the application's key code), from the
+        application's key table (simulator.press_key); None if it uses the
+        standard ir_remote path, KeyError for a key the remote lacks.  Older
+        2005 builds (s15125) keep a 4-byte {cmd, ~cmd, key, 0} table at
+        KEY_CONFIG; 2006-2008 Globo / Opticum / BigSat / StarSat builds keep
+        a flat 8-byte {uint32 nec32, uint32 vkey} table; later M3329C / M3329E
+        Libcore builds keep an 8-byte 0x0101 ir_key_map_t table with 8-bit key
+        codes (0x00xx) gated by `IR_USR_CODE` off `$gp`."""
         sim = self.sim
+
+        def number(names):
+            return names.get(key.upper()) if isinstance(key, str) else int(key)
+
         word = lambda a: int.from_bytes(sim.peek(a, 4), 'little')   # noqa: E731
         table, customer = word(KEY_CONFIG), word(KEY_CONFIG + 4) >> 16
         count = int.from_bytes(sim.peek(KEY_CONFIG + 0xE, 2), 'little')
-        if code is not None and 0x80000000 <= table < 0x80000000 + sim.ram_size and 0 < count <= 0x100:
-            for a in range(table, table + 4 * count, 4):
-                b0, b1, k, _ = sim.peek(a, 4)
-                if b0 ^ b1 == 0xFF and k == code:
-                    return _rev8(customer >> 8), _rev8(b1), _rev8(customer & 0xFF)
+        if 0x80000000 <= table < 0x80000000 + sim.ram_size and 0 < count <= 0x100:
+            entries = [sim.peek(a, 4) for a in range(table, table + 4 * count, 4)]
+            keys = {k: b1 for b0, b1, k, _ in reversed(entries) if b0 ^ b1 == 0xFF}
+            if keys:
+                if number(REMOTE_KEYS) not in keys:
+                    raise KeyError(f"this firmware's remote has no key {key!r}")
+                return _rev8(customer >> 8), _rev8(keys[number(REMOTE_KEYS)]), _rev8(customer & 0xFF)
         from ali import ir_remote
         import numpy as np
         if not sim._ir_key_table:
@@ -462,22 +510,20 @@ class M3329(ChipFamily):
                 if usr:
                     return _rev8((usr >> 24) & 0xFF), (~_rev8(ir16 & 0xFF)) & 0xFF, _rev8((usr >> 16) & 0xFF)
         nec_table = self._find_nec32_key_table()
-        if nec_table:
-            candidates = GLOBO_M3329_KEYS.get(key.upper(), ()) if isinstance(key, str) else (int(key),)
-            for cand in candidates:
-                nec32 = nec_table.get(cand)
-                if nec32 is not None:
-                    return (_rev8((nec32 >> 24) & 0xFF),
-                            _rev8((nec32 >> 8) & 0xFF),
-                            _rev8((nec32 >> 16) & 0xFF))
-        return None
+        if not nec_table:
+            return None
+        nec32 = nec_table.get(number(GLOBO_KEYS if 0 in nec_table else STARSAT_KEYS))
+        if nec32 is None:
+            raise KeyError(f"this firmware's remote has no key {key!r}")
+        return _rev8(nec32 >> 24), _rev8((nec32 >> 8) & 0xFF), _rev8((nec32 >> 16) & 0xFF)
 
     def uninstall(self):
         sim = self.sim
         if self.flash is not None:
             self.flash.disconnect()
             self.flash = None
-        self.uart2.reset()
+        for uart in self.uarts:
+            uart.reset()
         sim.set_ic_layout(sim.ic_base, sim.ic_base + 8)
         sim.count_hz = self._count_hz
         sim.irc_base, sim.irc_line = 0x18100, sim._IC_IRC
@@ -487,6 +533,7 @@ class M3329(ChipFamily):
         self._ir_usr_code = None
         self._nec32_key_table = None
         self.uart2.reset()
+        self._connect_panel()
         self._configure_flash()
         super().start()
 

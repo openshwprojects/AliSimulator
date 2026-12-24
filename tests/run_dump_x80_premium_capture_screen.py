@@ -12,6 +12,10 @@ YELLOW opens the TV mode window and FAV the favourite groups
 (x80_premium_nav.png): this SDK numbers both two lower than later ones
 (ir_remote.VKEY_SHIFTS).
 
+On Unicorn, where no two runs are alike, a digit of the panel now and then stays as it
+was ("O-O1"): the firmware's key scan cuts into its display's I2C write, on the same
+two pins and without a lock, and the rest of that write has no START.
+
 Usage: python run_dump_x80_premium_capture_screen.py [--make-expected]
 """
 import os

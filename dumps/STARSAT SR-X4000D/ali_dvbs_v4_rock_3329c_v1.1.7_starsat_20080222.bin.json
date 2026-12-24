@@ -7,17 +7,18 @@
     "board": "SMT03 (StarSat SR-X4000D / SR-X4200D)",
     "soc": "ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader \"SMT03---3.0.4\")",
     "family": "M3329 (chips/m3329.py)",
-    "demod": "internal DVB-S (NIM_M3327; maincode XTEA-encrypted)",
-    "tuner": "unknown (on bit-banged GPIO I2C SCL 10 / SDA 9; maincode XTEA-encrypted)",
-    "flash": "2 MB parallel NOR",
+    "demod": "internal DVB-S (NIM_M3327_0)",
+    "tuner": "unknown (on bit-banged GPIO I2C SCL 10 / SDA 9)",
+    "flash": "2 MB SPI (STO_SFLASH_0, wired to SF_INS / SF_FMT at 0xB8000098 / 0x99)",
     "panel": {
-      "chip": "SMTM51 (PAN_SMTM51_0 8051 front-panel & security MCU over SCI_16550_1 UART2 at 0xB8001400, 9600 baud)"
+      "chip": "SMTM51 (PAN_SMTM51_0: an 8051 microcontroller on the first serial port, 0xB8001300, 9600 baud; it also receives the remote and has the power switch)"
     },
     "irCoding": "nec",
     "gpioI2c": {
       "scl": 10,
       "sda": 9
-    }
+    },
+    "gpioPullUps": [2]
   },
   "image": {
     "kind": "dump",
@@ -37,16 +38,17 @@
   },
   "simulator": {
     "boots": true,
-    "application": false,
-    "display": false,
+    "application": true,
+    "display": true,
     "panelText": [
       " on ",
-      "upg "
+      "run ",
+      "----"
     ],
-    "note": "The bootloader unpacks SMT03---3.0.4 to 0x80680000, communicates with PAN_SMTM51_0 MCU, and presents recovery prompt."
+    "note": "Boots as the M3329 family (chips/m3329.py) from its SPI flash: the bootloader SMT03---3.0.4 unpacks itself to 0x80680000 and then the LZMA main code, whose application opens on its Spanish start page (\"Página de Inicio\"); MENU is its main menu.  The board has no console: the first serial port is the line to the front panel's microcontroller (panel_serial.py), which sends the remote's keys and the seven buttons and switches the box off and on again with POWER.  With nobody answering there the application spends a minute trying to give it a new program and then hears no key.  GPIO 2 is pulled up (device.gpioPullUps): the LNB supply's fault line, active low; read as 0 the panel shows \"LnbP\"."
   },
   "desc": [
-    "StarSat SR-X4000D / SR-X4200D 2 MB NOR flash dump on ALi M3329C Moresat \"SMT03\" / \"Beta\" platform.",
-    "Features SMT03---3.0.4 bootloader and XTEA-encrypted maincodeC."
+    "StarSat SR-X4000D / SR-X4200D SPI flash dump (firmware 1.1.7, without the last 64 KB of the 2 MB) on ALi's M3329C Moresat \"SMT03\" / \"Beta\" platform.",
+    "Its SMT03---3.0.4 bootloader unpacks an LZMA-compressed application, which opens on a Spanish start page and shows its status on a panel run by a microcontroller of its own."
   ]
 }

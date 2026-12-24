@@ -28,6 +28,8 @@ Fast checks of the IR remote support (ali/ir_remote.py), no firmware boot:
    from the one that is its POWER, and press_key() sends them.
 7. Of several remotes in a table find_key_table() takes the one whose POWER
    wakes the box, if the firmware lets it through.
+8. The M3329 family's own key tables (chips/m3329.py) and their three ways to
+   number the keys: the first remote there is the box's, a key it lacks an error.
 """
 import os
 import sys
@@ -412,6 +414,22 @@ def main():
             m3329.remote_frame('OK') != (0x01, 0x12, 0xFE)):
         print("[FAIL] M3329 8-byte {nec32, vkey} remote_frame mapping")
         ok = False
+    # ... with the StarSat's numbers (no key 0: the digit 0 is 0x0A) and a second remote, which has an INFO, after the box's
+    star = {'1': 1, '9': 9, '0': 0x0A, 'LEFT': 0x0C, 'RIGHT': 0x0D, 'UP': 0x0E, 'DOWN': 0x0F, 'MENU': 0x10, 'OK': 0x11, 'EXIT': 0x12, 'POWER': 0x18}
+    remotes = [(address << 16 | (0x20 + v) << 8 | (0x20 + v) ^ 0xFF, v)
+               for address, last in ((0x00FF, 0x18), (0x40BF, 0x26)) for v in (*range(1, 0x13), last)]
+    sim.poke(nec_base, np.array(remotes, '<u4').tobytes())
+    m3329._nec32_key_table = None
+    for name, v in star.items():
+        frame = m3329.remote_frame(name)
+        if frame != (0x00, ir_remote.bitrev8(0x20 + v), 0xFF):
+            print(f"[FAIL] M3329 the StarSat's {name}: {frame}")
+            ok = False
+    try:
+        print(f"[FAIL] M3329 a key the box's remote lacks: {m3329.remote_frame('INFO')}")
+        ok = False
+    except KeyError:
+        pass
     from ali.video_m36 import VideoOutput
     vpo = VideoOutput(sim, register=0xB8004004, line=9, field_bit=0, reset=(0x60, 0x08))
     sim.poke(sim._ic_en, (1 << 9).to_bytes(4, 'little'))

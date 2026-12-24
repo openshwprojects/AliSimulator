@@ -5,8 +5,10 @@ from SPI flash through SF_INS / SF_FMT (0xB8000098) and unpacks its 3.94 MB
 LZMA maincode into SDRAM; the application decodes its boot logo through
 M3329E's VideoEngine at 0xB8013200, drives its 8-character 14-segment PT6312
 VFD on GPIO 3 / 2 / 4 ("  BOOT  " -> "   ON   " -> "--------" -> "1PLUS1  "),
-and draws the channel 0001 ("1PLUS1") info banner through GE_M36 at 0xB800E000
-into OSD_S36 regions in the second 8 MB SDRAM segment (7300pvr_screen.png).
+and draws the channel 0001 ("1PLUS1") info banner and, half a second later,
+"Відсутній сигнал!" (no signal) through GE_M36 at 0xB800E000 into OSD_S36
+regions in the second 8 MB SDRAM segment (7300pvr_screen.png; the banner goes
+after four seconds, so small slices look for it and it is captured at once).
 Pressing OK and DOWN opens the channel list ("Список телеканалів") and moves
 the selection bar to channel 0002 ("$Inter") (7300pvr_nav.png).  (Not MENU: the
 main menu needs an answer of the board's crypto EEPROM, which is not modelled.)
@@ -28,9 +30,9 @@ screen_regression.run(
     dump="OPTICUM 7300 PVR/7300PVR.bin",
     expected="7300pvr_screen.png",
     boot_limit_s=5 * 60,
-    settle_s=0,
+    settle_s=1,
     probe_s=0,
-    slice_instructions=2_500_000,
+    slice_instructions=1_000_000,
     min_ge_ops=5,
     min_colours=80,
     max_diff_pct=0.5,

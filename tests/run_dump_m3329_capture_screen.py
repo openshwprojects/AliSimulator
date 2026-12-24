@@ -10,6 +10,8 @@ the channel banner of its last channel, "37" with its Arabic name, drawn by
 the CPU into an OSD region (OSD_M3327C: gma_capture.m3327_regions, the
 palette written through a port); compared with m3329_screen.png, its front
 panel (a TM1650-compatible chip on GPIO 15 / 16) showing the channel number.
+(The banner stands for four seconds and gives way to "No Signal", so small
+slices look for it and it is captured at once.)
 The panel's MENU button (KI4/DIG4) opens the "Channel" menu, where its down and
 up buttons do what the remote's keys do -- its driver takes a key at the third
 read, a shorter press is none -- and the remote's DOWN moves the highlight to
@@ -30,7 +32,9 @@ screen_regression.run(
     dump="other/sat_main_ali3329-s15125_dump_eeprom_by_h2h_ok.bin",
     expected="m3329_screen.png",
     boot_limit_s=10 * 60,
-    settle_s=10,
+    settle_s=1,
+    probe_s=0,
+    slice_instructions=1_000_000,
     min_ge_ops=0,
     ge=False,                 # (its CPU draws the OSD: no graphics engine)
     panel_text="OO37",        # (channel 37; the decoder reads the 7-segment 0 as O)

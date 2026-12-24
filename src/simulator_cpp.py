@@ -490,11 +490,10 @@ class CppAliMipsSimulator(AliMipsSimulator):
         else:
             dmx_list = tuple(d for d in (dmx_attr, getattr(self.chip, 'dmx1', None), getattr(self.chip, 'dmx2', None)) if d is not None)
         dmx_idle = tuple(d.mux is None and d.status == 0 and not any(d.write_ptr) for d in dmx_list)
-        u2 = getattr(self.chip, 'uart2', None)
-        u2_idle = u2 is not None and not u2.rx_queue and not self._dev_replays
+        uarts_idle = () if self._dev_replays else tuple(not u.rx_queue for u in self.chip.uarts)
         uart_tx = bool(getattr(self, 'uart_tx_native', False)) and self._shared is None and not self._dev_replays
         sig = (self._mmio_version, id(self._mmio_rd), len(self._mmio_rd), id(self._mmio_wr), len(self._mmio_wr),
-               len(self._mmio_observers), native_spi, native_ge, uart_idle, ve_status, smc_idle, dmx_idle, u2_idle,
+               len(self._mmio_observers), native_spi, native_ge, uart_idle, ve_status, smc_idle, dmx_idle, uarts_idle,
                uart_tx)
         if sig == self._dev_sig:
             return

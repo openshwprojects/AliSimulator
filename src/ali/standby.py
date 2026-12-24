@@ -41,7 +41,7 @@ go off within milliseconds and waits for that in an endless loop.  That is a box
 switched off and at once on again.
 
 Some boxes have the switch outside the chip, in a microcontroller on the front panel
-(panel_mcu.py): it calls switch_off().
+(panel_mcu.py, panel_serial.py): it calls switch_off().
 """
 import re
 

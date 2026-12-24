@@ -42,6 +42,7 @@ import os
 from gpio_keys import GpioKeys
 from hc164_decoder import HC164Decoder
 from lemontree_decoder import LemontreeDecoder
+from panel_serial import SerialPanel
 from tm1628_decoder import TM1628Decoder
 from tm1650_decoder import TM1650Decoder
 
@@ -396,6 +397,9 @@ PANELS = [
     # segment wiring (" ON " -> "Strt" -> "noCH")
     ("bigsat 7035", dict(chip="hc164", clk=0, data=1, digits=(2, 3, 5, 6),
                          seg_map=(4, 6, 1, 2, 3, 5, 0, 7), labels={})),
+    # StarSat SR-X4000D (M3329C, "SMT03"): a microcontroller on the first serial port, which has the
+    # remote's receiver and the box's power switch as well (panel_serial.py): " on " -> "run " -> "----"
+    ("ali_dvbs_v4_rock_3329c", dict(chip="smtm51")),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 
@@ -459,6 +463,10 @@ def make_panel(dump, log_handler=None):
                                seg_map=spec.get("seg_map", LemontreeDecoder.LEMONTREE_SEG_MAP))
         keys = [(label, LemontreeDecoder.key_code(code)) for code, label in sorted(labels.items())]
         desc = f"Lemontree EuP MCU (I2C 0x28) on SCL {spec['scl']} / SDA {spec['sda']}"
+    elif spec["chip"] == "smtm51":
+        dec = SerialPanel(log_handler=log_handler)
+        keys = [(label, i) for i, label in enumerate(SerialPanel.BUTTONS)]
+        desc = "SMTM51 microcontroller on the first serial port, with the remote's receiver and the power switch"
     elif spec["chip"] == "tm1628":
         dec = TM1628Decoder(clk_gpio=spec["clk"], dio_gpio=spec["dio"], stb_gpio=spec["stb"],
                             digit_addrs=spec.get("digit_addrs", (0, 2, 4, 6)),
