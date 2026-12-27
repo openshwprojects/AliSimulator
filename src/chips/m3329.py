@@ -579,6 +579,16 @@ class M3329(ChipFamily):
                         if usr is not None and (usr & 0xFFFF) == 0 and 0 < (usr >> 16) < 0xFFFF:
                             self._ir_usr_code = usr
                             return usr
+        # In standby the bootloader runs, with a $gp of its own (a dump taken in standby gets there
+        # before any key: the TSA HM09C).  It knows the remote by its POWER key, whole: the one of its
+        # wake codes that is POWER in the application's key table has the customer code
+        from ali import ir_remote
+        table = sim._ir_key_table or {}
+        power = table.get(ir_remote.vkey_in(table, 'POWER')) if table else None
+        if power is not None and power <= 0xFF:
+            for code in ir_remote.wake_codes(sim.rom_image):
+                if code & 0xFF == power:
+                    return code & 0xFFFF0000        # (not kept: the application's own word is looked for again)
         return 0
 
     def _find_nec32_key_table(self):

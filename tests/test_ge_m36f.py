@@ -11,7 +11,8 @@ register layouts the dump_maciej firmware uses:
   3. the anti-aliased text path: big-endian glyph dwords byte-swapped by a
      blit, a 4-bit glyph read with sub-byte endian 1 (left pixel in the high
      nibble) and stretched x2 into an A8 mask, then the font colour
-     alpha-blended through that mask,
+     alpha-blended through that mask; and the StarSat SR-2070HD's 1 bpp font, its
+     format field a colour format and its glyph dwords big-endian,
   4. gma_capture follows layer 0's head pointer to the bitmap and renders it,
   5. a Full HD 1:1 head on a 1080i output is resampled onto the 1280 x 720
      canvas, a 1.5x upscaled 1008 x 640 head placed 1:1,
@@ -116,6 +117,24 @@ def main():
     check(top[1] == 0xFFFF and top[2] == 0x801F and top[3] == 0x801F and top[0] not in (0xFFFF, 0x801F),
           f"font colour blended through the mask: partial / full / none ({[hex(v) for v in top]})")
 
+    # (d) the StarSat SR-2070HD's text: a 1 bpp font pattern whose format field still holds ARGB1555
+    #     (PTN_PF 0x04C05010) and whose glyph dword is big-endian as it lies in RAM (byte endian, bit
+    #     23, with bit 22): the C++ core and the Python paths alike
+    GLYPH, OWN = 0x125000, 0x140000
+    ram[GLYPH:GLYPH + 4] = [0x0F, 0x00, 0x01, 0x80]             # the dword 0x8001000F: rows 0x8001, 0x000F
+    want = [[x in (0, 15) for x in range(16)], [x >= 12 for x in range(16)]]
+    lib = g._cpp_lib
+    for engine, core, fast in (("C++ core", lib, True), ("Python, fast paths", None, True), ("Python", None, False)):
+        if engine == "C++ core" and lib is None:
+            continue
+        ram[OWN:OWN + 0x2000] = 0
+        g._cpp_lib, g.fast_paths = core, fast
+        g.run_io(regs(x30=(2 << 3) | (1 << 21), x34=OWN, x38=(5 << 12) | PITCH, x3C=8 << 16 | 8, x40=2 << 16 | 16,
+                      x50=GLYPH, x54=0x04C05010, x5C=2 << 16 | 16, x84=0xFF, x94=0xFF0000FF, x9C=1))
+        got = [[px1555(ram, OWN, PITCH, 8 + i, 8 + j) == 0x801F for i in range(16)] for j in range(2)]
+        check(got == want, f"1 bpp font under a colour format, big-endian dwords ({engine})")
+    g._cpp_lib, g.fast_paths = lib, True
+
     # 4. GMA capture: head at 0x130000 -> 64x64 ARGB1555 bitmap at SURF, 4-bit global alpha 0x0F
     HEAD = 0x130000
     head = [0xAA200B51, 0, (PITCH - 1) << 16, (PITCH - 1) << 16, 0, (128 << 16) | 0x0F, 0, SURF, 0, 0]
@@ -156,6 +175,19 @@ def main():
     rgb_up, _ = gma_capture.capture(ram_up, bytes(dev_fhd), screen=(1280, 720))
     check(tuple(rgb_up[40 + 500, 136 + 900]) == (0x20, 0x80, 0xE0),
           f"1008x640 GMA head upscaled 1.5x to 1080i maps 1:1 to (136+900, 40+500) ({tuple(rgb_up[540, 1036])})")
+
+    # a bitmap smaller than its window: the display engine enlarges it (the GSR-GN410's 608 x 430 one in a
+    # 1622 x 806 window of its 1080i output); what lies behind the bitmap in RAM is not drawn
+    ram_up[BMP_FHD:BMP_FHD + 608 * 430] = 1
+    ram_up[BMP_FHD + 608 * 430:BMP_FHD + 608 * 806] = 2
+    struct.pack_into('<3I', ram_up, PAL_FHD, 0, 0xFF2080E0, 0xFFFFFFFF)
+    head_up = [0xAA2004C1, PAL_FHD, (1769 << 16) | 148, (941 << 16) | 136, (430 << 16) | 608, (608 << 16) | 0x0F, 0, BMP_FHD, 0, 0]
+    ram_up[HEAD_FHD:HEAD_FHD + 40] = np.frombuffer(struct.pack('<10I', *head_up), np.uint8)
+    rgb_up, _ = gma_capture.capture(ram_up, bytes(dev_fhd), screen=(1280, 720))
+    ys, xs = np.nonzero(rgb_up.any(-1))
+    box = tuple(int(v) for v in (xs.min(), xs.max(), ys.min(), ys.max()))
+    check(box == (99, 99 + 1081 - 1, 91, 91 + 537 - 1) and len(np.unique(rgb_up[rgb_up.any(-1)], axis=0)) == 1,
+          f"608x430 GMA head in a 1622x806 window of 1080i is enlarged to that window ({box})")
 
     # 6. the S3811's GMA colours (measured on a real box, revision 1): a head block of 0x280 bytes
     #    with an RGB -> YCbCr matrix at +0x240 (12 words x512, rows Y, Cb, Cr of R, G, B, offset;

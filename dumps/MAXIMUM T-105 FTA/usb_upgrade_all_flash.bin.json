@@ -32,9 +32,9 @@
   "simulator": {
     "boots": true,
     "application": true,
-    "display": false,
+    "display": true,
     "panelText": null,
-    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its application sits at flash 0x90000; U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its \"Reset TSP CPU\" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank)."
+    "note": "Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its application sits at flash 0x90000; U-Boot starts the application, which starts the transport-stream processor (TSP_Init: mstar/tsp.py; until 2026-12-27 it waited there for ever) and draws its installation wizard 42 s after power-on; the remote moves in it (run_dump_mstar_tsp_boxes.py)."
   },
   "desc": [
     "Maximum T-105 FTA PVR: a DVB-T receiver on MStar's MSD7818 (\"Kronus\"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.",

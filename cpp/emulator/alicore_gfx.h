@@ -422,13 +422,14 @@ static bool read_raw_surface(const uint8_t *ram, uint32_t ram_size, uint32_t add
   }
   // sub-byte formats (1, 2, 4 bpp)
   bool msb = ((pfreg >> 22) & 1) != 0;
+  uint64_t swap = ((pfreg >> 23) & 1) ? 3u : 0u;     // byte endian: a dword's bytes the other way round
   uint32_t pm = (1u << bpp) - 1u;
   for (uint32_t j = 0; j < h; j++) {
     uint32_t *dst = &out[(size_t)j * w];
     uint64_t row_bit = (uint64_t)(y + j) * pitch;
     for (uint32_t i = 0; i < w; i++) {
       uint64_t bit = (row_bit + (x + i)) * (uint32_t)bpp;
-      uint64_t byte_off = (uint64_t)addr + (bit >> 3);
+      uint64_t byte_off = ((uint64_t)addr + (bit >> 3)) ^ swap;
       if (byte_off < ram_size) {
         uint32_t sh = msb ? (uint32_t)(8 - bpp - (bit & 7)) : (uint32_t)(bit & 7);
         dst[i] = (ram[byte_off] >> sh) & pm;
@@ -497,6 +498,7 @@ static void write_raw_surface(uint8_t *ram, uint32_t ram_size, uint32_t addr, ui
   }
   // sub-byte write: two passes (AND then OR) to match np.bitwise_and.at + np.bitwise_or.at even if rows overlap
   bool msb = ((pfreg >> 22) & 1) != 0;
+  uint64_t swap = ((pfreg >> 23) & 1) ? 3u : 0u;     // byte endian: a dword's bytes the other way round
   uint32_t pm = (1u << bpp) - 1u;
   for (uint32_t j = 0; j < h; j++) {
     uint64_t row_bit = (uint64_t)(y + j) * pitch;
@@ -504,7 +506,7 @@ static void write_raw_surface(uint8_t *ram, uint32_t ram_size, uint32_t addr, ui
     for (uint32_t i = 0; i < w; i++) {
       if (mrow && !mrow[i]) continue;
       uint64_t bit = (row_bit + (x + i)) * (uint32_t)bpp;
-      uint64_t byte_off = (uint64_t)addr + (bit >> 3);
+      uint64_t byte_off = ((uint64_t)addr + (bit >> 3)) ^ swap;
       if (byte_off < ram_size) {
         uint32_t sh = msb ? (uint32_t)(8 - bpp - (bit & 7)) : (uint32_t)(bit & 7);
         ram[byte_off] &= (uint8_t)~(pm << sh);
@@ -518,7 +520,7 @@ static void write_raw_surface(uint8_t *ram, uint32_t ram_size, uint32_t addr, ui
     for (uint32_t i = 0; i < w; i++) {
       if (mrow && !mrow[i]) continue;
       uint64_t bit = (row_bit + (x + i)) * (uint32_t)bpp;
-      uint64_t byte_off = (uint64_t)addr + (bit >> 3);
+      uint64_t byte_off = ((uint64_t)addr + (bit >> 3)) ^ swap;
       if (byte_off < ram_size) {
         uint32_t sh = msb ? (uint32_t)(8 - bpp - (bit & 7)) : (uint32_t)(bit & 7);
         ram[byte_off] |= (uint8_t)((vrow[i] & pm) << sh);
@@ -726,6 +728,10 @@ static int ge_m36f_exec_one(uint8_t *ram, uint32_t ram_size, uint32_t phys_mask,
   uint32_t src_pf = r[0x48 >> 2];
   uint32_t ptn_pf = r[0x54 >> 2];
   uint32_t ptn_fmt = (ptn_pf >> 12) & 0x1Fu;
+  if (((m >> 3) & 7u) == 2u && ge_bpp(ptn_fmt) >= 16) {  // a font has no colour format: one left there means 1 bpp
+    ptn_fmt = 0x09u;                                     // (as ge_m36f.py's _execute; the StarSat SR-2070HD)
+    ptn_pf = (ptn_pf & ~0x1F000u) | 0x09000u;
+  }
   bool index_domain = is_index_fmt(dst_fmt);
   uint32_t col_fmt = r[0x9C >> 2] & 0x1Fu;
 

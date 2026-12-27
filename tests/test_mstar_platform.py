@@ -9,14 +9,22 @@ way the guest's loads and stores reach it:
   * the PM ISP controller and the serial flash behind it (ID, status, write
     enable, erase in trigger mode, page program with the address registers),
     the flash's change visible through the XIU window;
-  * the GE: a rectangle fill, a blit with format conversion, the clip window;
+  * the GE: a rectangle fill, a blit with format conversion, the clip window,
+    lines along a row, a column and a diagonal;
+  * the hardware I2C master: a register written and read back through its steps,
+    an address nobody answers; the MSB131x demodulator behind its debug protocol;
+  * the TSP: its filter memory through the indirect port, its CPU, which answers
+    only once its program is loaded and it runs;
   * the GOP: its sub-bank selector, a window, the capture of the output;
   * the interrupt controller and the IR receiver: a remote frame with the
     customer code decoded into the FIFO, FIQ 27 raising the CPU's IP3 while
     unmasked and pending, the pop; another remote's frame ignored; the
     remote's commands taken from the application's key table in RAM (the
-    TE 2040's and the WIWA remote);
+    TE 2040's and the WIWA remote); a frame as the intervals between its edges, for
+    the programs that decode the remote themselves;
   * the SAR pins as GPIO: input pins read high (released buttons);
+  * what the MSD7T01 has otherwise (chips/msd7t01.py): the BDMA, the GOP's unit, the
+    plain pads with a TM1650 on two of them, and the switch back to the MSD7818;
   * the audio DSPs' command / acknowledge mailbox and self-clearing IDMA bits;
   * the MStar detection, and (C++ engine) a Count write equal to Compare
     matching at once and the eCos idle loop's head being found and skipped;
@@ -175,6 +183,113 @@ ge_regs(r60=0x0040)                                                             
 check(px[5, 6] == 0xF800 and px[6, 8] == 0xF800 and px[5, 9] == 0,
       "GE: a blit converts ARGB8888 red to RGB565 and stops at the clip window")
 
+LINES = 0x00180000
+ram[LINES:LINES + PITCH * 8] = 0
+ge_regs(r26=LINES & 0xFFFF, r27=LINES >> 16, r33=PITCH, r34=0x0800, r55=2, r56=15, r57=0, r58=7, r70=0x00FF, r71=0xFF00)
+for x0, y0, x1, y1 in ((0, 1, 6, 1), (9, 6, 9, 3), (11, 2, 14, 5)):               # a row (its start clipped), a column upwards, a diagonal
+    ge_regs(r68=x0, r69=y0, r6A=x1, r6B=y1)
+    ge_regs(r60=0x0010)
+drawn = {(int(x), int(y)) for y, x in np.argwhere(ram[LINES:LINES + PITCH * 8].view("<u2").reshape(8, PITCH // 2) == 0x001F)}
+check(drawn == {(x, 1) for x in range(2, 7)} | {(9, y) for y in range(3, 7)} | {(11 + i, 2 + i) for i in range(4)},
+      "GE: lines along a row, a column and a diagonal, inside the clip window")
+
+# ---- the hardware I2C master ----
+from mstar import iic as iic_mod
+
+
+class Register:
+    """A slave with one register pointer, as most chips have."""
+    def __init__(self):
+        self.regs, self.at = bytearray(16), 0
+
+    def write(self, data):
+        self.at = data[0]
+        for i, b in enumerate(data[1:]):
+            self.regs[self.at + i] = b
+        return True
+
+    def read(self, n):
+        self.at += n
+        return bytes(self.regs[self.at - n:self.at])
+
+
+PORT = iic_mod.PORTS[1]
+CON, STA, DAT = (riu_offset(PORT + r) for r in (iic_mod.CONTROL, iic_mod.STATUS, iic_mod.DATA))
+
+
+def iic_step(control, data=None):
+    """One step as the driver does it: the data byte, then control with SI 0; (SI, status, data) after it."""
+    if data is not None:
+        sim.mu.mem_write(RIU + DAT, bytes([data]))
+    sim.mu.mem_write(RIU + CON, bytes([control]))
+    con, sta = bytes(sim.mu.mem_read(RIU + CON, 2))
+    return bool(con & iic_mod.SI), sta, bytes(sim.mu.mem_read(RIU + DAT, 1))[0]
+
+
+slave = Register()
+sim.i2c_devices[0x2A] = slave
+steps = [iic_step(0x64), iic_step(0x40, 0x54), iic_step(0x40, 0x03), iic_step(0x40, 0xC5), iic_step(0x50)]
+check([s[1] for s in steps] == [0x08, 0x18, 0x28, 0x28, 0xF8] and [s[0] for s in steps] == [True] * 4 + [False]
+      and slave.regs[3] == 0xC5, "I2C: START, address, two bytes, STOP: the statuses, and the slave has its register")
+steps = [iic_step(0x64), iic_step(0x40, 0x54), iic_step(0x40, 0x03), iic_step(0x64), iic_step(0x40, 0x55), iic_step(0x40), iic_step(0x50)]
+check([s[1] for s in steps] == [0x08, 0x18, 0x28, 0x10, 0x40, 0x58, 0xF8] and steps[5][2] == 0xC5,
+      "I2C: the register read back after a repeated START, the last byte not acknowledged")
+steps = [iic_step(0x64), iic_step(0x40, 0x56), iic_step(0x50)]
+check(steps[1][:2] == (True, 0x20) and sim.mstar_iic.ports[1].refused == {0x2B: 1}, "I2C: an address nobody has is not acknowledged")
+del sim.i2c_devices[0x2A]
+
+# ---- the IR receiver without its decoder: the signal's intervals ----
+from mstar import ir as ir_raw
+raw_sim = new_sim()
+raw_sim.loadFile(TE2040)
+w16(raw_sim, ir_raw.CTRL, 0x01BF)
+w16(raw_sim, ir_raw.MODE, 0x1804)
+raw_sim.mstar_ir.send(0x00, 0x16, address_hi=0xBF)
+raw_sim.mstar_ir.service()
+shots = []
+while raw_sim.mstar_ir.shots and len(shots) < 50:
+    shots.append(r16(raw_sim, ir_raw.SHOT) | (r16(raw_sim, ir_raw.STATUS) & 0x0F) << 16)
+bits = sum((us > 1500) << i for i, us in enumerate(shots[2:]))
+check(shots[:2] == [9000, 4500] and len(shots) == 34 and bits.to_bytes(4, 'little') == bytes([0x00, 0xBF, 0x16, 0xE9]),
+      "IR: without the chip's decoder a frame is its leader and 32 intervals, each read once")
+
+import demods
+msb = demods.make("msb131x")
+for message in (b"\x35", b"\x80", b"\x10\x00\x00\x80\x00\x02\x0d", b"\x81", b"\x10\x00\x00\x09\x90\x11", b"\x10\x00\x00\x09\x90"):
+    msb.write(message)
+first = msb.read(1)
+msb.write(b"\x80")
+msb.write(b"\x10\x00\x00\x80\x01")
+check(first == b"\x11" and msb.read(1) == b"\x0d" and not msb.locked(), "MSB131x: its registers and its program memory are apart")
+
+# ---- the transport-stream processor ----
+from mstar import tsp as tsp_mod
+
+
+def tsp_filter(address, word=None):
+    for off, value in ((tsp_mod.IDR_ADDR, address), (tsp_mod.IDR_WRITE, word or 0)):
+        w16(sim, off, value & 0xFFFF)
+        w16(sim, off + 4, value >> 16)
+    w16(sim, tsp_mod.IDR_CTRL, 0x21 if word is None else 0x23)
+    return r16(sim, tsp_mod.IDR_READ) | r16(sim, tsp_mod.IDR_READ + 4) << 16
+
+
+def tsp_alive():
+    w16(sim, tsp_mod.MAILBOX, 0)
+    w16(sim, tsp_mod.COMMAND, tsp_mod.ALIVE)
+    return r16(sim, tsp_mod.MAILBOX) == tsp_mod.ALIVE
+
+
+tsp_filter(0x210004, 0xE0001FFF)
+check(tsp_filter(0x210004) == 0xE0001FFF and tsp_filter(0x210008) == 0, "TSP: a filter word reads back, another is still 0")
+cold = tsp_alive()
+w16(sim, tsp_mod.CTRL, 0x06)
+loaded = r16(sim, tsp_mod.CTRL) & tsp_mod.LOADED
+w16(sim, tsp_mod.CTRL, 0x02)
+halted = tsp_alive()
+w16(sim, tsp_mod.CTRL, 0x03)
+check(not cold and loaded and not halted and tsp_alive(), "TSP: its CPU answers once its program is loaded and it runs, not before")
+
 # ---- GOP: sub-banks and the capture ----
 from mstar import gop as gop_mod
 SEL = gop_mod.SELECT
@@ -236,6 +351,12 @@ check(no_table, "remote: no key table in RAM yet -> an error, no frame")
 put_key_table(WIWA_KEYS)
 check(sim.chip.remote_frame("DOWN") == (0x00, 0x1A, 0xFF) and sim.chip.remote_frame("OK") == (0x00, 0x13, 0xFF),
       "remote: the WIWA table -> DOWN 0x1A, OK 0x13 at the customer code's address")
+first = {k: 0x40 + i for i, k in enumerate((0x15, 0x10, 0x0B, 0x0F, 0x0D, 0x11, 0x13, 0x12, 0x0C, 0x14, *range(0x16, 0x1E)))}
+second = {k: c ^ 0x20 for k, c in first.items()}
+words = np.array([(k << 16) | c for t in (first, second) for k, c in t.items()] + [0xFFFFFFFF], dtype="<u4")
+ram[KEY_TABLE:KEY_TABLE + words.nbytes] = words.view(np.uint8)      # (the Newmax NM-771's: several remotes, in no order)
+check(MSD7818.find_key_table(ram) == first, "remote: of two tables in no order, one after the other, the first is taken")
+ram[KEY_TABLE:KEY_TABLE + words.nbytes] = 0
 put_key_table(TE_KEYS)
 sim.press_key("DOWN")
 irr.service()
@@ -263,6 +384,79 @@ check(bytes(sim.mu.mem_read(RIU + IN, 1))[0] & 0x0F == 0x05 and (r16(sim, OUT) >
 sim.mu.mem_write(RIU + riu_offset(0x0E1F), b"\x02")                      # PM pad 17 an input, 16 driven low
 check(bytes(sim.mu.mem_read(RIU + riu_offset(0x0E23), 1))[0] & 0x03 == 0x02,
       "pads: PM pad 17 (an input) reads high, pad 16 (driven low) low")
+
+# ---- the MSD7T01 "Kriti": its BDMA, its GOP unit, its pads with a front panel on them ----
+from chips.msd7t01 import MSD7T01
+from mstar import bdma
+from tm1650_decoder import TM1650Decoder
+kriti = new_sim()
+kriti.loadFile(TE2040)                              # (any MStar image: the platform)
+kriti._switch_family(MSD7T01)
+check(kriti.mstar_gop.unit == 16 and kriti.chip.label() == "MSD7T01 (MStar Kriti)", "MSD7T01: the GOP counts in 16-byte units")
+pattern = bytes(range(64))
+kriti.poke(0xA0B01000, pattern)
+
+
+def bdma_copy(source, target, src, dst, size, fill=0):
+    """A transfer as U-Boot starts one; the status after it, and after it is acknowledged."""
+    for n, value in ((4, src), (6, dst), (8, size), (0x0A, fill)):
+        w16(kriti, reg(bdma.BANK, n), value)
+        w16(kriti, reg(bdma.BANK, n + 1), value >> 16)
+    w16(kriti, bdma.SELECT, source | target << 8)
+    w16(kriti, bdma.CTRL, 1)
+    done = r16(kriti, bdma.STATUS)
+    w16(kriti, bdma.STATUS, 0x1C)
+    return done, r16(kriti, bdma.STATUS), r16(kriti, bdma.CTRL) & 1
+
+
+status = bdma_copy(0x35, 0x30, 0x80000, 0x80B00000, 0x100)
+check(status == (8, 0, 0) and bytes(kriti.peek(0xA0B00000, 0x100)) == bytes(kriti.rom_image[0x80000:0x80100]),
+      "BDMA: flash to DRAM copied, done at once, the status cleared by writing it")
+bdma_copy(0x30, 0x30, 0x80B01000, 0x80B02000, 64)
+bdma_copy(0x34, 0x30, 0, 0x80B03000, 10, fill=0x11223344)
+check(bytes(kriti.peek(0xA0B02000, 64)) == pattern and bytes(kriti.peek(0xA0B03000, 12)) == bytes.fromhex("44332211443322114433") + b"\0\0",
+      "BDMA: DRAM to DRAM, and a fill that ends inside its pattern")
+SCL, SDA = riu_offset(0x102538), riu_offset(0x102536)                    # pads 41 and 40, in GPIO bank 1
+panel = TM1650Decoder(41, 40, log_handler=lambda m: None)
+panel.dump_enabled = False
+kriti.setGpioHandler(panel.on_gpio_write)
+
+
+def pad(register, level):
+    """The pad driven low or high, or (None) an input."""
+    kriti.mu.mem_write(RIU + register, bytes([0x20 if level is None else level << 4]))
+
+
+def pad_in(register):
+    return bytes(kriti.mu.mem_read(RIU + register, 1))[0] & 1
+
+
+def tm1650(first, second=None):
+    """A transaction: two bytes written, or one and the chip's read; the acknowledges and that byte."""
+    pad(SDA, 1), pad(SCL, 1), pad(SDA, 0), pad(SCL, 0)
+    acks, value = [], 0
+    for byte in (first, second):
+        for bit in range(7, -1, -1):
+            pad(SDA, None if byte is None else byte >> bit & 1), pad(SCL, 1)
+            value = value << 1 & 0xFF | pad_in(SDA)
+            pad(SCL, 0)
+        pad(SDA, None), pad(SCL, 1)
+        acks.append(pad_in(SDA))
+        pad(SCL, 0)
+    pad(SDA, 0), pad(SCL, 1), pad(SDA, 1)
+    return acks, value
+
+
+acks = tm1650(0x68, 0x39)[0]
+panel.press_key(0x4F)
+answers = tm1650(0x4F)[1], tm1650(0x4F)[1]
+check(acks == [0, 0] and panel.raw[0] == 0x39 and answers[0] == 0x4F and not answers[1] & 0x40,
+      f"pads: a TM1650 on pads 41 / 40 takes a digit, acknowledges and answers a key read ({answers[0]:02X}, then {answers[1]:02X})")
+pad(SDA, None)
+kriti.setGpioHandler(None)
+check(pad_in(SDA) == 1 and pad_in(SCL) == 1, "pads: without a panel an input pad reads high")
+kriti._switch_family(MSD7818)
+check(kriti.mstar_gop.unit == 8 and 21 in kriti.mstar_pads.pads and 41 not in kriti.mstar_pads.pads, "MSD7T01 -> MSD7818: its unit and its pads are back")
 
 # ---- the audio DSPs' mailbox ----
 from mstar import audio

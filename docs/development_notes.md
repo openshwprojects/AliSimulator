@@ -176,7 +176,9 @@ M3503).
   rewrites the main code chunk's CRC field to 'NCRC' (no CRC), so the loader
   skips that check; `sim.keep_main_crc = True` (set before `loadFile`; the
   flash survey does) keeps the image's own CRC, and the loader checks it
-  ("CRC Check Result : Pass" on the Amiko HD8155 / HD8142 builds).
+  ("CRC Check Result : Pass" on the Amiko HD8155 / HD8142 builds). An image whose
+  first chunk is named "cboot" (the S-HN4907) keeps its CRC always: that loader does
+  not know the marker and takes it for a wrong CRC ("+bad app!").
   The C3503 (`chips/c3503.py`, the Ferguson Ariva 53 and Ariva 54 satellite
   updates in `dumps/FERGUSON ARIVA 53/` and `dumps/FERGUSON ARIVA 54/`,
   recognised by `"M3503D"` in the unpacked main code or the `board_cfg`
@@ -327,6 +329,70 @@ M3503).
   it adds the region's offset from UTC twice (3 hours early for its default,
   Argentina; right with the offset switched off), and it calls a channel without
   pictures "Scrambled".
+  Three more boxes came in on 2026-12-27. The Startrack 5900HD (M3510A,
+  `dumps/STARTRACK 5900HD/`) has a bootloader that names no chip ("1.0.0"); its
+  maincode chunk's version, "M3503 DVB-S", tells the M3503 family and revision B
+  (`M3503.matches`, `M3503.variant`). As revision A it drew its first banner and
+  then stayed dark: the SDK's capability task (0x80598214) cleared bit 0 of
+  0xB8006300 every 0.3 s from 88 s on. The TSA HM09C (M3329C, `dumps/TSA HM09C/`)
+  was read in standby: its application jumps back into the bootloader's standby loop,
+  where the customer code cannot be read off `$gp`, so `M3329._find_ir_usr_code`
+  takes it from the wake code that is the remote's POWER
+  (`run_dump_tsa_hm09c_standby.py`). The Echolink EL-5013 (M3510D,
+  `dumps/ECHOLINK EL-5013/`) draws its banner on the C3503 family but takes no key:
+  its `check_otp_protect` (an RSA check of the chip's OTP ID, "rsa data check failed!")
+  sets the flag for which its key function (0x8024ACBC) drops every key.
+  Five more came later that day (`run_dump_new_boxes_2026_12_27.py`): the Getmecom HD-5
+  (MSD7816), the Samtel ST-2900 (M3329), a box with the board M3510-ME140702-S14010 and
+  the StarSat SR-2070HD (both revision B, as above) and the Neosat SX8888 HD (M3510C),
+  which drops every key like the EL-5013, after comparing the chip's encrypted unique ID
+  with 16 bytes of the original box (0x802AAB04). The StarSat's text was
+  noise: its font patterns still hold a colour format (ARGB1555) in PTN_PF, which means
+  1 bpp for a font, and the byte-endian bit (23) turns round the bytes of a dword of such
+  a pattern as well (`ge_m36f._subbyte_pos`, `alicore_gfx.h`). Its remote stays without
+  effect on purpose: the application (0x800A099C) decrypts a public key with the chip's
+  own OTP words and checks the bootloader's signature with it, and where that fails its
+  key function (0x80024134) clears bit 0 of every code received. That is the maker's
+  protection, bound to the original chip, and nothing here gets round it.
+  Seven more followed (`run_dump_new_boxes_2026_12_27b.py`, `test_board_parts.py`): the
+  Nate 666HD (M3503, "HS63" bootloader, its AV2012 on a bit-banged bus), the Fortec Star
+  555HD Plus and 2200HD and the board S-HN4801 (M3503, revision B), the board S-HN4907
+  (C3503, the "cboot" loader above), the board GSR-GN410 and the Newmax NM-771 (MStar).
+  The two S-HN boards never draw without their M3031 tuner. The GSR-GN410 is an M3602-family
+  box whose bootloader's version is "DVBS2_0.1.0": it needs the chip ID 0x3603, and its
+  application stops at an assertion, so the box restarts every 31 s, where the MAX9670 that
+  switches its SCART socket does not answer. Such chips, neither tuner nor demodulator, are
+  in `board_chips.py`; a sidecar's `device.i2cChips` puts them on the bus. Its GMA head shows
+  a 608 x 430 bitmap in a 1622 x 806 window of the 1080i output, i.e. enlarged by the
+  display engine; `gma_capture.capture` does that too now. The Newmax's front panel
+  is two shift registers the application refreshes itself (`shift_panel.py`) on three of the
+  chip's pads: `mstar/gpio.py` gives a panel decoder the pads 2..21 as the pins of a GPIO
+  bank 0, and asks it only for a read of the key line's own input byte, for the application
+  reads the output byte beside it with every clock.
+  The MSD7816 (Samtel ST999, `dumps/SAMTEL ST999/`) came the same day: MStar's
+  Kronus again, in a satellite receiver. Three things kept its screen dark. The
+  hardware I2C master (`mstar/iic.py`, bank 0x1034) is the 80C552's SIO1: every
+  byte cost the driver 1000 polls of its SI bit. The MSB1310 demodulator
+  (`demods.MSB131x`) has to take its 30 KB program, or the application tries again
+  for ever. And the transport-stream processor (`mstar/tsp.py`): its program is
+  copied when bit 2 of bank 0x1015's register 0x7A is set (bit 3: done), and its CPU
+  answers command 0x100 in a mailbox, but only while it runs -- answered before the
+  copy, the driver takes it for set up and skips the rest. Without a TSP
+  MApi_DMX_Open() fails and the application spins at 0x8013E178. The four MSD7818
+  builds of 2011 that stopped in TSP_Init draw since then too. The satellite
+  application calls MENU 0x0F and EXIT 0x0D, the other way round than the DVB-T ones.
+  The MSD7T01 "Kriti" (Stargold SG-3050T2, `dumps/STARGOLD SG-3050T2/`,
+  `chips/msd7t01.py`) is the same platform again with four differences. The boot block
+  unpacks an LZMA U-Boot at 0x10100, whose "Board: MSTAR KRITI" tells the chips apart.
+  That U-Boot copies the application with the BDMA (`mstar/bdma.py`, bank 0x1009): until
+  its done bit was there it unpacked an empty buffer. The GOP counts in 16-byte units
+  where the Kronus has 8: read with 8 the picture was black, for the GE had drawn at twice
+  the address. And the application's pads are others: 69 of them, most with a
+  pad's direction, output and input in one byte; the front panel's TM1650 is on pads 41 and
+  40 (`mstar/gpio.py`). Its key numbers have MENU / EXIT as the satellite application's and
+  LEFT / RIGHT swapped too. POWER ends in a loop at 0x805AA8A4 that waits for the PM block's
+  IR wake-up bit (0xBF005670 bit 2, 0xBF001C10 bit 0) or the panel's power key (0x47) and
+  then resets the whole chip through 0xBF001CB0 / 1CB4 / 1CA5; neither is modelled.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),

@@ -165,6 +165,7 @@ class TM1650Decoder(PanelDecoder):
         self.seg_map = tuple(seg_map)
         self.scl_offset, self.scl_bit = self._gpio_to_offset_bit(scl_gpio)
         self.sda_offset, self.sda_bit = self._gpio_to_offset_bit(sda_gpio)
+        self.input_pins = (sda_gpio,)   # the lines the chip drives (mstar/gpio.py)
         self.on_transaction = on_transaction
         self.hold_reads = hold_reads    # the key reads that see a pressed key, unless press_key() says how many
 

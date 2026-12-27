@@ -1,0 +1,55 @@
+{
+  "file": "STARSAT SR-2070HD.abs",
+  "device": {
+    "brand": "StarSat",
+    "model": "SR-2070HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player (2014)",
+    "board": "not named",
+    "soc": "ALi M3503 class (one CPU, chip word 0x35030001; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the address the driver asks)",
+    "tunerModel": {
+      "chip": "rda5815",
+      "address": 12
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 135,
+      "sda": 134
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2014-10-22)",
+    "date": "2014-10-22",
+    "size": 4194304,
+    "sha1": "dba86cf9ca414078715ded470a9c4eef3fa514d4",
+    "layout": "bootloader 0x000000 (1.0.0, 2014-04-21), HDCPKey 0x04EE00 (Demo M35xx, 2009-11-10), MemCfg 0x04F200 (00000001, 2014-10-22), maincode 0x050000 (M3503 DVB-S, 2014-10-22, 2242160 bytes, 8.8 MB unpacked), Radioback 0x290000 (1.0.0, 2009-05-08), Sys Data 0x2A0000 (00000001, 2014-10-22), keydata 0x2B0000 (TDX-1.0.0, 2012-03-20), viakey 0x2C0000 (TDX-1.0.0, 2014-07-24), defaultdb 0x2D0000 (1.1.0, 2014-10-22), userdb 0x30FF80 (1.0.0, 2014-10-22)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/9ab9vzllmtdj2hu/file",
+    "site": "receiverpoint.blogspot.com",
+    "author": null,
+    "date": "2019-06-01",
+    "login": false,
+    "note": "Linked from https://receiverpoint.blogspot.com/2019/06/dump-flash-files-of-branded-or-original.html (MediaFire).  Added to this repository on 2026-12-27; the file is named 'DUMP STARSAT SR-2070HD BY AYMENZED .abs' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "Strt",
+      "boot"
+    ],
+    "note": "Boots as the M3503 family, revision B (2026-12-27), and is on channel 2, $PROGRAMME NATI on Nilesat, after 78 s, in French.  Its text showed two gaps in the graphics engine's model: a font pattern whose format field holds a colour format is 1 bit per pixel, and the byte-endian bit counts for such patterns too (ge_m36f.py).  The front panel's keys work (OK opens the channel list, POWER switches the box off with \"OFF \" on the panel).  Not working: the remote.  The application checks its bootloader's signature with a key that only the number burnt into the original box's chip decrypts; where that fails, as here, it clears bit 0 of every code the remote sends (0x80024134), so none is in its key table.  That is the maker's protection and is left as it is."
+  },
+  "desc": [
+    "StarSat SR-2070HD: a 4 MB flash image of an ALi M3503-class box, from receiverpoint.blogspot.com.",
+    "Its panel keys work; its remote does not, for the firmware blocks it outside its own box."
+  ]
+}

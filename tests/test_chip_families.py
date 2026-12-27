@@ -119,6 +119,23 @@ EXPECTED = [
     ("STB_HD_T90_N2-3_1.3.2PVR_2014-01-05.abs", "M3801"),
     ("Edision.optimuss.underline.3in1.0E06080emu_1.3.79.abs", "M3801"),  # Edision Optimuss Underline 3in1: ALi M3612 (single-CPU S3811, chip ID 0x3811)
     ("STARTRACK 140 HD/StarTrack 140 HD M3618 V2018.abs", "M3801"),  # Startrack 140 HD: ALi M3618, 4 MB SPI (single CPU, SDK 4.0, S3501 + AV2012)
+    ("ALI M3510-S14010/M3510-ME140702-S14010.abs", "M3503"),   # board M3510-ME140702-S14010: the Startrack 5900HD's kind
+    ("STARSAT SR-2070HD/STARSAT SR-2070HD.abs", "M3503"),       # StarSat SR-2070HD: the same
+    ("NATE 666HD/NATE 666HD DZ03-2AHS63.abs", "M3503"),         # Nate 666HD: 4 MB SPI M3503, bootloader "HS63"
+    ("FORTECSTAR 555HD PLUS/FORTECSTAR 555HD Plus ALI3510-S13148.abs", "M3503"),  # Fortec Star 555HD Plus: 4 MB SPI M3510
+    ("FORTEC STAR 2200HD/FORTEC STAR 2200HD GSR-GN462-V2.0.abs", "M3503"),  # Fortec Star 2200HD: the same
+    ("S-HN4801/S-HN4801-V2.0.abs", "M3503"),                    # board S-HN4801-V2.0: the same
+    ("S-HN4907/S-HN4907-V1.0.abs", "C3503"),                    # board S-HN4907-V1.0: 4 MB SPI M3510C, bootloader "cboot"
+    ("GSR-GN410/GSR-GN410-V1.4.bin", "M3602"),                  # board GSR-GN410-V1.4: 4 MB SPI, "DVBS2_0.1.0", chip ID 0x3603
+    ("NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin", "MSD7818"),  # Newmax NM-771: 4 MB SPI MStar Kronus, "MSVC0000S3"
+    ("STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin", "MSD7T01"),  # Stargold SG-3050T2: 4 MB SPI MStar Kriti, its U-Boot in LZMA
+    ("NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs", "C3503"),  # Neosat SX8888 HD: 4 MB SPI M3510C
+    ("SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin", "M3329"),  # Samtel ST-2900: 1 MB SPI M3329
+    ("GETMECOM HD-5/GETMECOM HD-5 MSD7816-E2022-S1228.bin", "MSD7818"),  # Getmecom HD-5: 4 MB SPI MStar MSD7816
+    ("STARTRACK 5900HD/Startrack 5900HD ALI3510A-S14064.abs", "M3503"),  # Startrack 5900HD: 4 MB SPI M3510A, bootloader "1.0.0", maincode "M3503 DVB-S"
+    ("ECHOLINK EL-5013/Echolink EL-5013 ALI3510D.abs", "C3503"),  # Echolink EL-5013: 4 MB SPI M3510D, bootloader "M3503d--0.1.0", no SEE
+    ("TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN", "M3329"),  # TSA HM09C: 2 MB SPI M3329C, taken in standby
+    ("SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN", "MSD7818"),  # Samtel ST999: 4 MB SPI MStar MSD7816, the same Kronus
     ("srt8115.BIN", "M3801"),
     ("CABLETECH_urz0194s_v1_0_8.bin", "M3801"),
     ("EN25Q32B.bin", "M3801"),

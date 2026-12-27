@@ -1,0 +1,56 @@
+{
+  "file": "FORTECSTAR 555HD Plus ALI3510-S13148.abs",
+  "device": {
+    "brand": "Fortec Star",
+    "model": "555HD Plus",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "ALi3510-S13148 version A/0, 2014-09-18 (on the board)",
+    "soc": "ALi M3503 class (one CPU; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "RDA Microelectronics RDA5815 / RDA5816 class at I2C 0x0C on SCB0 (by the registers its driver writes)",
+    "tunerModel": {
+      "chip": "rda5816",
+      "address": 12
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 135,
+      "sda": 134
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2014-06-06)",
+    "date": "2014-06-06",
+    "size": 4194304,
+    "sha1": "39adce95be158209286cf858f566fef898d84850",
+    "layout": "bootloader 0x000000 (1.0.0, 2014-06-06), HDCPKey 0x04EE00 (Demo M38XX, 2009-11-10), MemCfg 0x04F000 (2014-06-06), maincode 0x050000 (M3503 DVB-S, 2014-06-06), Radioback 0x290000 (2014-09-16), Sys Data 0x2A0000 (2014-09-16), keydata 0x2B0000 (TDX-1.0.0, 2014-06-06), defaultdb 0x2C0000 (1.1.0, 2014-09-16), userdb 0x2EFF80 (2014-07-09)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/6rmqx39t8setcd5/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Flash200911272102.abs' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "Strt",
+      "OO42"
+    ],
+    "note": "Boots as the M3503 family, revision B (2026-12-27): channel 42, Pashto 1 on AsiaSat 7, after 62 s, in English.  The front panel's keys and the remote's lead to the same screens; POWER shows \"oFF \" on the panel."
+  },
+  "desc": [
+    "Fortec Star 555HD Plus with the board ALi3510-S13148 (2014-09-18): a 4 MB flash image of an ALi M3510 / M3503-class box.",
+    "Draws, tunes, takes the remote's keys and its front panel's."
+  ]
+}

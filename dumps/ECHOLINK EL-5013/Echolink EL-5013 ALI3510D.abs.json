@@ -1,0 +1,43 @@
+{
+  "file": "Echolink EL-5013 ALI3510D.abs",
+  "device": {
+    "brand": "Echolink",
+    "model": "EL-5013",
+    "type": "DVB-S2 HD satellite receiver (2018)",
+    "board": "not named (the bootloader chunk's version is \"M3503d--0.1.0\")",
+    "soc": "ALi M3510D by the file's name (C3503D, chip word 0x3503D000)",
+    "family": "C3503 (chips/c3503.py)",
+    "demod": "internal DVB-S2 (NIM_S3505_0 at 0xB804C000)",
+    "tuner": "not identified: the driver asks I2C 0x20 on SCB1, the address of ALi's M3031",
+    "flash": "4 MB SPI",
+    "panel": {"chip": "CH455 (TM1650-compatible, PAN_CH455_0)", "scl": 24, "sda": 23},
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "030101FE.5974 (maincode \"M3503\" 2018-3-30; application 1.0.0@SDK4.0ia.17.12_20170628, Libcore 17.14.0)",
+    "date": "2018-04-11",
+    "size": 4194304,
+    "sha1": "f1167d67eb311dcad903995bc1f66a017990bda9",
+    "layout": "bootloader 0x000000 (M3503d--0.1.0, 2015-09-24), HDCPKey 0x020E00 (00000001, 2015-09-24), commondata 0x021000 (030101FE.5974, 2018-3-30), maincode 0x022000 (M3503, 2018-3-30, 2637441 bytes, 10.0 MB unpacked), osd_string 0x2C5000 (030101FE.5974, 2018-3-16), defaultdb 0x2E0000 (1.0.0, 2018-4-11), Sys Data 0x30FF80 (030101FE.5974, 2018-4-11), DefTurnRoundKey 0x320000 (1.0.0, 2016-07-22), MenuBackground 0x323000 (1.0.0, 2016-07-22), TurnRoundKey 0x32FF80 (1.0.0, 2016-07-22), Radioback 0x340000 (1.0.0, 2018-4-11), userdb 0x34FF80 (1.0.0, 2018-3-30)"
+  },
+  "source": {
+    "url": "http://www.mediafire.com/file/ddu8n7a2wbrd8xp/Dump_Echolink_EL-5013_ALI3510D.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, named ALI3510D.abs there, and a text file).  Added to this repository on 2026-12-27"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", " on ", "Strt", "boot"],
+    "note": "Boots as the single-CPU C3503 family (2026-12-27).  The front panel's CH455 shows \" ON \" from the bootloader, \" on \", \"Strt\" and \"boot\"; after 56 s of the firmware's time the banner of channel 9, Rishtey Cineplex, is drawn, 15 s later \"No Signal!\".  Not working: the application takes no key, neither the remote's (the frames are delivered and read; the coding, necfirst, is the one its own key conversion gives) nor the panel's.  That is the maker's protection and is left as it is: check_otp_protect, an RSA check of the chip's OTP ID (\"rsa data check failed!\" on the console), sets the flag for which the key function (0x8024ACBC) drops every key.  Without a tuner in the sidecar the panel shows \"OOO9\" for a moment when the channel starts."
+  },
+  "desc": [
+    "Echolink EL-5013: the 4 MB flash of an ALi M3510D box, read by Kazmi Elecom.",
+    "It draws its channel banner in the simulator, but answers no key, for the firmware blocks them outside its own box."
+  ]
+}

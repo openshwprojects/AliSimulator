@@ -1,0 +1,45 @@
+{
+  "file": "MSD7816 M1310 AV2012 S13026 SAMTEL.BIN",
+  "device": {
+    "brand": "Samtel",
+    "model": "ST999",
+    "type": "DVB-S2 HD satellite receiver with a USB media player (2013)",
+    "board": "MSD7816-M1310-AV2012-S13026, 2013-3-6 (printed on it)",
+    "soc": "MStar MSD7816 \"Kronus\" (MIPS, 552 MHz, 16-bit DDR3)",
+    "family": "MSD7818 (chips/msd7818.py)",
+    "demod": "MStar MSB1310 DVB-S2 (the driver's MSB131X) on the first I2C port at 0x79",
+    "demodModel": {"chip": "msb131x", "address": 121},
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x62",
+    "tunerModel": {"chip": "av2012", "address": 98},
+    "flash": "4 MB SPI",
+    "panel": {"chip": "4-digit LED (FD650K by U-Boot's \"MDrv_FD650K_Init\"), not modelled"},
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "U-Boot 1.1.6 (Jan 17 2013), eCos application",
+    "date": "2013-01-17",
+    "size": 4194304,
+    "sha1": "87a6a511dfa57b00a0c9ebca9a110ee071dec00c",
+    "layout": "boot block 0x000000, boot logo 0x070000 (JPEG, 0x153C8 bytes), application 0x090000 (LZMA, 2635025 bytes, 7.3 MB unpacked to 0x80000180)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-07-09",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, photos of the box and its board and a text file).  Added to this repository on 2026-12-27"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [],
+    "note": "Boots as the MStar Kronus of the MSD7818 boxes (2026-12-27): the boot block, U-Boot 1.1.6 (\"Board: MSTAR KRNOUS\") and the eCos application, which loads the MSB1310's own program (30 KB) over the hardware I2C master, sets up the AV2012 tuner and starts the transport-stream processor.  22 s after power-on it is on channel 16, ARYDigitalAsia, with its banner and \"Searching...\": there is no signal, and the demodulator model never locks.  The remote works: the main menu (Program, picture, channel search, time, option, system, USB), the channel list with OK, UP and DOWN, the volume, and POWER, which switches the picture off.  The front panel is not modelled."
+  },
+  "desc": [
+    "Samtel ST999: the 4 MB flash of an MStar MSD7816 box, read by Kazmi Elecom, with photos of the box and its board.",
+    "The first MSD7816 and the first MStar satellite receiver here; the other MStar boxes are DVB-T ones with the MSD7818."
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "file": "M3510-ME140702-S14010.abs",
+  "device": {
+    "brand": "unknown",
+    "model": "board M3510-ME140702-S14010",
+    "type": "DVB-S2 HD satellite receiver with a USB media player (2015)",
+    "board": "M3510-ME140702-S14010 (by the file's name)",
+    "soc": "ALi M3510A (one CPU; the M3503 family, chip word 0x35030001)",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "not identified",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible)",
+      "scl": 88,
+      "sda": 114
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-9-25)",
+    "date": "2015-09-26",
+    "size": 4194304,
+    "sha1": "8ee09ffc32a698ca6540c933f4b7ffdbf433f8ac",
+    "layout": "bootloader 0x000000 (1.0.0, 2009-06-18), HDCPKey 0x01EE00 (00000001, 2009-11-10), MemCfg 0x01F200 (00000001, 2015-9-25), maincode 0x020000 (M3503 DVB-S, 2015-9-25, 2465667 bytes, 9.6 MB unpacked), Radioback 0x2A0000 (1.0.0, 2015-9-26), Sys Data 0x2B0000 (00000001, 2015-9-26), keydata 0x2C0000 (TDX-1.0.0, 2012-03-20), viakey 0x2D0000 (TDX-1.0.0, 2014-07-24), defaultdb 0x2E0000 (1.1.0, 2015-9-26), userdb 0x30FF80 (1.0.0, 2015-9-25)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/h7kl619k71ddo47/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Dump M3510-ME140702-S14010.abs' there.  The same page's 'Dump STARMAX 2020 MONSTAR.rar' (https://www.mediafire.com/file/fm7h9wez77wnvv9/file) holds the same image byte for byte, so this board was sold as the Starmax 2020 Monstar"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "ON  ",
+      "Strt",
+      "noCH"
+    ],
+    "note": "Boots as the M3503 family, revision B (2026-12-27), by the maincode chunk's \"M3503 DVB-S\", like the Startrack 5900HD, whose front panel it has too (GPIO 88 / 114; its seven keys and the remote's lead to the same screens).  There is no channel in the dump (\"noCH\"), so after 71 s it opens its main menu, which the remote moves in."
+  },
+  "desc": [
+    "A box of unknown make with the board M3510-ME140702-S14010: its 4 MB flash, read by Kazmi Elecom."
+  ]
+}

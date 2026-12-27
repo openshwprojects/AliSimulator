@@ -1,0 +1,47 @@
+{
+  "file": "S-HN4907-V1.0.abs",
+  "device": {
+    "brand": "unknown",
+    "model": "S-HN4907 (the board)",
+    "type": "DVB-S2 HD satellite receiver with a USB media player and network",
+    "board": "S-HN4907-V1.0, 2016-05-12 (on the board)",
+    "soc": "ALi C3503 class (boots from the chip's ROM; the chunks say \"3510C\")",
+    "family": "C3503 (chips/c3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB804C000)",
+    "tuner": "ALi M3031 at I2C 0x20 on SCB2",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "flash": "4 MB SPI",
+    "panel": null,
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "APP 0.1 (2015-11-24), application 1.0.0@SDK4.0ja.17.0_20151106",
+    "date": "2015-11-24",
+    "size": 4194304,
+    "sha1": "4d5340bf5c3613474f5e5db95eaa5d0a8c117eee",
+    "layout": "cboot 0x000000 (0.1, 2015-11-24), CHDCPKey 0x05FE00 (2015-11-24), cloader 0x060000 (0.1, 2015-12-21), APP 0x0B0000 (0.1, 2015-11-24), LOGO 0x2F0000 (2015-11-24), biss_key 0x310000 (2011-10-09), DDF 0x320000 (2015-11-24), user 0x34FF80 (2016-11-02)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/7w7m21pffoe7vrd/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Dump S-HN4907-V1.0 12.05.2016 4Mb.abs' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [],
+    "note": "Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one (\"cboot\", then \"cloader\"): it knows no 'NCRC' in a chunk's CRC field and reported \"+bad app!\" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The firmware drives no front-panel bus on its GPIO pins, so there are no digits and no panel keys."
+  },
+  "desc": [
+    "A receiver of unknown make with the board S-HN4907-V1.0 (2016-05-12): a 4 MB flash image of an ALi M3510C / C3503-class box.",
+    "Draws, tunes and takes the remote's keys."
+  ]
+}

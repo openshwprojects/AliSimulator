@@ -1,0 +1,58 @@
+{
+  "file": "GSR-GN410-V1.4.bin",
+  "device": {
+    "brand": "unknown",
+    "model": "GSR-GN410 (the board)",
+    "type": "DVB-S2 HD satellite receiver with SCART and a USB media player",
+    "board": "GSR-GN410-V1.4 (by the file's name)",
+    "soc": "ALi M3602 class (one CPU used; chip ID 0x3603)",
+    "family": "M3602 (chips/m3602.py), matched by the bootloader chunk's version \"DVBS2_0.1.0\"; chip ID 0x3603",
+    "demod": "ALi S3501 at I2C 0x33 on SCB0 (the chip's own, chips/m3602.py)",
+    "tuner": "not identified: behind the demodulator",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 62,
+      "sda": 63
+    },
+    "irCoding": "necfirst",
+    "i2cChips": [
+      {
+        "chip": "max9670",
+        "address": 74
+      }
+    ]
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.02.09 (the maincode chunk's, 2011-04-13); the libraries are of 2012-09-11",
+    "date": "2012-09-11",
+    "size": 4194304,
+    "sha1": "04d5f71ea9285e5498668641eb92aef11eaf681c",
+    "layout": "bootloader 0x000000 (DVBS2_0.1.0, 2009-06-18), maincode 0x020000 (1.02.09, 2011-04-13), ota_config 0x200000 (2011-10-12), logo boot 0x210000 (2011-08-18), logo menu 0x220000 (2011-05-31), logo radio 0x228000 (2011-05-31), biss_key 0x230000 (2011-10-09), defaultdb 0x240000 (1.1.0, 2012-12-08), userdb 0x25FF80 (2012-06-21)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/cek33rdnjkpwidc/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      " ---",
+      " O1S"
+    ],
+    "note": "Boots as the M3602 family with the chip ID 0x3603 (2026-12-27): channel 15, JTV on Palapa D, after 47 s, in Indonesian.  Its application stops at an assertion where the MAX9670, which switches its SCART socket, does not answer at 0x4A (board_chips.py).  The chip enlarges its 608 x 430 picture to the 1080i output, which the capture does as well (gma_capture.py).  The front panel's keys and the remote's lead to the same screens."
+  },
+  "desc": [
+    "A receiver of unknown make with the board GSR-GN410-V1.4: a 4 MB flash image of an ALi M3602-class box with SCART.",
+    "Draws, takes the remote's keys and its front panel's; the menus are in Indonesian."
+  ]
+}

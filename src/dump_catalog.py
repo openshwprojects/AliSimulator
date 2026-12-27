@@ -12,7 +12,8 @@ tuner model to put on its I2C bus (tuners.py) and, for an R820T, the
 firmware's crystal and IF its frequency is decoded with.
 device.demodModel, where the board carries an external demodulator the
 simulator models, is {"chip", "address"} (demods.py): loadFile puts it on
-the I2C bus.  device.gpioI2c, where the board's tuner or other chips hang on
+the I2C bus; device.i2cChips, where the board has other chips there its firmware
+needs an answer from, is a list of the same (board_chips.py).  device.gpioI2c, where the board's tuner or other chips hang on
 an I2C bus the firmware bit-bangs over GPIO pins, is {"scl", "sda"} (GPIO
 numbers; gpio_i2c.py: its slaves are the I2C devices the hardware masters
 reach), and device.gpioPullUps the GPIO numbers of input pins the board
@@ -257,6 +258,14 @@ def problems(path, data, image_bytes=None):
                 and isinstance(demod.get("address"), int) and 0 < demod["address"] < 0x80):
             out.append(f"{rel}: demodModel {demod!r} is not {{\"chip\": one of {sorted(demods.MODELS)}, "
                        f"\"address\": a 7-bit address}}")
+    chips = device.get("i2cChips")
+    if chips is not None:
+        import board_chips
+        if not (isinstance(chips, list) and chips and all(
+                isinstance(c, dict) and c.get("chip") in board_chips.MODELS
+                and isinstance(c.get("address"), int) and 0 < c["address"] < 0x80 for c in chips)):
+            out.append(f"{rel}: i2cChips {chips!r} is not a list of {{\"chip\": one of {sorted(board_chips.MODELS)}, "
+                       f"\"address\": a 7-bit address}}")
     pin = lambda p: isinstance(p, int) and not isinstance(p, bool) and 0 <= p < 192    # noqa: E731
     bus = device.get("gpioI2c")
     if bus is not None and not (isinstance(bus, dict) and set(bus) == {"scl", "sda"} and all(map(pin, bus.values()))):
@@ -315,6 +324,12 @@ def demod_model(dump):
     (device.demodModel), or None."""
     given = _device(dump).get("demodModel")
     return (given["chip"], given["address"]) if given else None
+
+
+def i2c_chips(dump):
+    """[(chip, 7-bit address)] of the other chips on a board's I2C bus its
+    sidecar names (device.i2cChips, board_chips.py)."""
+    return [(given["chip"], given["address"]) for given in _device(dump).get("i2cChips") or []]
 
 
 def chip_id(dump):

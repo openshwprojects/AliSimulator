@@ -114,7 +114,8 @@ class M3503(UpperRamMixin, M3602):
         return any(
             ((name.lower() == "bootloader" or offset == 0)
              and version.startswith(("M3503", "3510-", "M3510", "M3511", "M3515", "M3516", "390")))
-            or (name.lower() == "maincode" and version.startswith("M3511"))
+            # (the Startrack 5900HD's bootloader has only a number, "1.0.0"; its main code says "M3503 DVB-S")
+            or (name.lower() == "maincode" and version.startswith(("M3503", "M3511")))
             for offset, name, version in chunk_chain(image)
         )
 
@@ -130,7 +131,8 @@ class M3503(UpperRamMixin, M3602):
                 or any(
                     ((name.lower() == "bootloader" or _o == 0)
                      and version.startswith(("M3510B", "M3511", "M3515", "M3516", "390")))
-                    or (name.lower() == "maincode" and version.startswith("M3511"))
+                    # (the Startrack 5900HD's M3510A: its capability task, 0x80598214, kept the OSD layer off under rev A)
+                    or (name.lower() == "maincode" and version.startswith(("M3511", "M3503 DVB")))
                     for _o, name, version in chunk_chain(self.sim.rom_image)
                 )
             )

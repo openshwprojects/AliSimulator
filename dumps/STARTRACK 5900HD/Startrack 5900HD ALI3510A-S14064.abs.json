@@ -1,0 +1,44 @@
+{
+  "file": "Startrack 5900HD ALI3510A-S14064.abs",
+  "device": {
+    "brand": "Startrack",
+    "model": "5900HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player (2015)",
+    "board": "S14064 (by the file's name)",
+    "soc": "ALi M3510A by the file's name (one CPU; the M3503 family, chip word 0x35030001)",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core, NIM_S3501_0, at 0xB8028000)",
+    "tuner": "RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the address the driver asks)",
+    "tunerModel": {"chip": "rda5815", "address": 12},
+    "flash": "4 MB SPI",
+    "panel": {"chip": "FD650K (TM1650-compatible, PAN_FD650K)", "scl": 88, "sda": 114},
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-12-22; application 1.0.0@SDK4.0fa.13.4_20140912, Libcore 13.4n.0)",
+    "date": "2015-12-22",
+    "size": 4194304,
+    "sha1": "5f71017e17ed61c998522f0db43348404c913de4",
+    "layout": "bootloader 0x000000 (1.0.0, 2009-06-18), HDCPKey 0x02EE00 (00000001, 2009-11-10), MemCfg 0x02F200 (00000001, 2015-12-22), maincode 0x030000 (M3503 DVB-S, 2015-12-22, 2886000 bytes, 10.8 MB unpacked), keydata 0x300000 (TDX-1.0.0, 2012-03-20), Sys Data 0x310000 (00000001, 2015-12-22), bootlogo 0x320000 (1.0.0, 2015-12-22), Radioback 0x330000 (1.0.0, 2014-12-10), defaultdb 0x340000 (1.1.0, 2015-12-22), userdb 0x36FF80 (1.0.0, 2015-12-22)"
+  },
+  "source": {
+    "url": "http://www.mediafire.com/file/8uv13pu4c1c7jp2/Dump_Startrack_5900HD_ALI_3510A-_S14064.rar",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, named Flash201607031434.abs there, and a text file).  Added to this repository on 2026-12-27"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [" ON ", "Strt", "OO17"],
+    "note": "Boots as the M3503 family (2026-12-27).  Its bootloader has no chip in its version, only \"1.0.0\"; the maincode chunk's, \"M3503 DVB-S\", tells the family.  The chip reads as revision B: under revision A the SDK's capability task (0x80598214) cleared bit 0 of GMA layer 0's control 0xB8006300 every 0.3 s from 88 s on, and the screen stayed dark.  The front panel's FD650K shows \" ON \" and \"Strt\", and after 86 s the box is on channel 17, Zee ANMOL, with its banner.  MENU opens the main menu, with \"----\" on the panel.  The panel's seven keys, all on DIG4 (down, up, OK, MENU, left, right, POWER), do what the remote's do.  POWER: a dark screen and \"OFF \", and the next POWER starts the box again."
+  },
+  "desc": [
+    "Startrack 5900HD: the 4 MB flash of an ALi M3510A box, read by Kazmi Elecom.",
+    "It opens on channel 17, Zee ANMOL; the main menu has the pages Installation, TV, Media, Tools and Games."
+  ]
+}

@@ -1331,7 +1331,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
         devices = getattr(self, 'gpio_devices', None) or []
         callback = getattr(self, 'gpio_callback', None)
         cb_owner = getattr(callback, '__self__', None) if callback else None
-        use_native_gpio = self._native_gpio
+        use_native_gpio = self._native_gpio and self.platform.native_gpio
         sync_key = (
             use_native_gpio,
             id(callback),

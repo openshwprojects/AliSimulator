@@ -3,7 +3,7 @@ Front panels of the firmware dumps: which LED-driver chip sits on which
 bit-banged GPIO pins, and what its key-matrix positions do (found by pressing
 them in the simulator).  tv_gui.py and the run scripts get a dump's panel
 decoder from make_panel(); the decoders (tm1650_decoder.py, tm1628_decoder.py,
-hc164_decoder.py) follow the firmware's GPIO writes and answer its key reads.
+hc164_decoder.py, shift_panel.py) follow the firmware's GPIO writes and answer its key reads.
 
   * TM1650 (I2C: SCL, SDA): Opticum STB HD N2 (dump_maciej.bin) and Globo STB
     HD N3 -- SCL = GPIO 31, SDA = GPIO 9; the panel driver reacts to the key
@@ -36,6 +36,8 @@ hc164_decoder.py) follow the firmware's GPIO writes and answer its key reads.
     M3329 boxes' PAN_COMMON panels.  The Startrack SR-140 plus and M3328F
     have eight keys on it as well, between the digits' strobes and two scan
     pins.
+  * Two shift registers and one key line (shift_panel.py): the Newmax NM-771,
+    an MStar box -- its GPIO numbers are the chip's pad numbers (mstar/gpio.py).
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -49,6 +51,7 @@ from gpio_keys import GpioKeys
 from hc164_decoder import HC164Decoder
 from lemontree_decoder import LemontreeDecoder
 from panel_serial import SerialPanel
+from shift_panel import ShiftPanel
 from tm1628_decoder import TM1628Decoder
 from tm1650_decoder import TM1650Decoder
 
@@ -460,6 +463,27 @@ PANELS = [
     ("StarTrack 140 HD", dict(chip="tm1650", scl=31, sda=9,
                               labels={(1, 4): "▼", (2, 4): "▲", (3, 4): "OK", (4, 4): "MENU", (5, 3): "EXIT", (5, 4): "◀",
                                       (6, 4): "▶", (7, 4): "PWR"})),
+    # Echolink EL-5013 (M3510D, chips/c3503.py): a CH455 (PAN_CH455_0) on the C3503D boards' pins (the Ariva 54's, the
+    # Picco S2's), " ON " -> " on " -> "Strt" -> "boot".  Its application takes no key here, so none has a name
+    ("Echolink EL-5013", dict(chip="tm1650", scl=24, sda=23, labels={})),
+    # Startrack 5900HD (M3510A, chips/m3503.py): an FD650K on SCL = GPIO 88, SDA = GPIO 114, " ON " -> "Strt" -> the
+    # channel number, with the M3105 boxes' seven keys: each gave the remote's screen from the main menu, POWER "OFF "
+    ("Startrack 5900HD", _m3105(88, 114)),
+    ("M3510-ME140702-S14010", _m3105(88, 114)),        # a box of unknown make: " ON " -> "Strt" -> "noCH"; its keys and the remote's gave the same screens
+    # StarSat SR-2070HD (M3503 class): " ON " -> "Strt" -> "boot"; OK opened its channel list, POWER showed "OFF ", DIG4's
+    # others the channel's banner and the volume, as on the M3105 boxes (MENU did nothing where it was pressed)
+    ("STARSAT SR-2070HD", _m3105(135, 134)),
+    # Samtel ST-2900 (M3329, board ZB-ALI3329-5815S): " ON " -> the channel number; its keys are not worked out
+    ("SAMTEL ST-2900", dict(chip="tm1650", scl=2, sda=3, labels={})),
+    ("NATE 666HD", _fd650k(135, 134, hold_reads=3)),
+    ("FORTECSTAR 555HD", _m3105(135, 134)),
+    ("FORTEC STAR 2200HD", _m3105(135, 134)),
+    ("S-HN4801", _m3105(88, 114)),
+    ("GSR-GN410", _m3105(62, 63)),
+    ("NEWMAX NM-771", dict(chip="shift_panel", clk=20, data=19, key=18,
+                           labels={5: "MENU", 4: "OK", 2: "▲", 3: "▼", 1: "▶", 0: "◀", 7: "PWR"})),
+    # its three buttons, each code of the chip pressed; the standby loop wakes on the PWR one (0x805AA91C)
+    ("STARGOLD SG-3050T2", dict(chip="tm1650", scl=41, sda=40, labels={(1, 4): "PWR", (2, 4): "▲", (7, 4): "▼"})),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 
@@ -526,6 +550,11 @@ def make_panel(dump, log_handler=None):
                                seg_map=spec.get("seg_map", LemontreeDecoder.LEMONTREE_SEG_MAP))
         keys = [(label, LemontreeDecoder.key_code(code)) for code, label in sorted(labels.items())]
         desc = f"Lemontree EuP MCU (I2C 0x28) on SCL {spec['scl']} / SDA {spec['sda']}"
+    elif spec["chip"] == "shift_panel":
+        dec = ShiftPanel(clk_gpio=spec["clk"], data_gpio=spec["data"], key_gpio=spec["key"],
+                         hold_reads=spec.get("hold_reads", 2), log_handler=log_handler)
+        keys = [(labels.get(output, f"output {output}"), ShiftPanel.key_code(output)) for output in range(8)]
+        desc = f"two shift registers on CLK {spec['clk']} / DATA {spec['data']}, keys on line {spec['key']}"
     elif spec["chip"] == "smtm51":
         dec = SerialPanel(log_handler=log_handler)
         keys = [(label, i) for i, label in enumerate(SerialPanel.BUTTONS)]

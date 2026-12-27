@@ -241,11 +241,15 @@ class GeM36F:
         """Byte address and bit shift of every pixel of a sub-byte surface
         region.  Sub-byte endian (bit 22) 0: the left pixel is in the least
         significant bits of a byte; 1: in the most significant bits (font
-        glyphs: big-endian dwords, byte-swapped by a blit, then read so)."""
+        glyphs: big-endian dwords, byte-swapped by a blit, then read so).
+        Byte endian (bit 23) 1: the bytes of a dword the other way round --
+        the StarSat SR-2070HD's glyphs, read as they are, without that blit."""
         pitch = pfreg & 0xFFF
         bit = ((np.arange(y, y + h, dtype=np.int32)[:, None] * pitch +
                 np.arange(x, x + w, dtype=np.int32)[None, :]) * bpp)
         byte = addr + (bit >> 3)
+        if (pfreg >> 23) & 1:
+            byte ^= 3
         if (pfreg >> 22) & 1:
             shift = 8 - bpp - (bit & 7)
         else:
@@ -685,8 +689,11 @@ class GeM36F:
         src_pf = r[0x48 >> 2]
         ptn_pf = r[0x54 >> 2]
         ptn_fmt = (ptn_pf >> 12) & 0x1F
+        if ptn_type == 2 and BPP.get(ptn_fmt, 1) >= 16:     # a font has no colour format: one left there means 1 bpp
+            ptn_fmt = 0x09                                  # (the StarSat SR-2070HD: ARGB1555, bit 26 set)
+            ptn_pf = (ptn_pf & ~0x1F000) | 0x09000
         src_fmt = (src_pf >> 12) & 0x1F
-        key = (api, src_mode, ptn_type, prim, rop, clut_en, cc_en, ckey_en, msk_mode, bmask_en, clip_en,
+        key =(api, src_mode, ptn_type, prim, rop, clut_en, cc_en, ckey_en, msk_mode, bmask_en, clip_en,
                dst_fmt, src_fmt if src_mode else None, ptn_fmt if ptn_type else None)
         self.stats[key] += 1
         self.primitives += 1

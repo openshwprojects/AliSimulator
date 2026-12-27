@@ -1,0 +1,56 @@
+{
+  "file": "S-HN4801-V2.0.abs",
+  "device": {
+    "brand": "unknown",
+    "model": "S-HN4801 (the board)",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "S-HN4801-V2.0 (by the file's name)",
+    "soc": "ALi M3503 class (one CPU; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "ALi M3031 at I2C 0x20 on SCB0",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 88,
+      "sda": 114
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-03-12)",
+    "date": "2015-03-12",
+    "size": 4194304,
+    "sha1": "7b047e52763a03ea74c902c788534f9e28d6a8a0",
+    "layout": "bootloader 0x000000 (1.0.0, 2014-11-12), HDCPKey 0x06EE00 (ALI3510A, 2014-10-10), MemCfg 0x06F000 (2015-03-12), maincode 0x070000 (M3503 DVB-S, 2015-03-12), bootlogo 0x280000 (2014-11-25), Menuback 0x290000 (2015-01-23), ota_config 0x2A0000 (2014-10-21), biss_key 0x2B0000 (2015-01-28), defaultdb 0x2C0000 (1.1.0, 2015-03-12), userdb 0x2EFF80 (2015-03-12)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/g232evmuaousluk/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "Strt",
+      "O839"
+    ],
+    "note": "Boots as the M3503 family, revision B (2026-12-27): channel 839, Qatar TV on Nilesat, after 52 s, the menus in Arabic.  Without the M3031 the application never draws.  The front panel's keys and the remote's lead to the same screens; POWER leaves the clock on the panel."
+  },
+  "desc": [
+    "A receiver of unknown make with the board S-HN4801-V2.0: a 4 MB flash image of an ALi M3510 / M3503-class box.",
+    "Draws, tunes, takes the remote's keys and its front panel's; the menus are in Arabic."
+  ]
+}

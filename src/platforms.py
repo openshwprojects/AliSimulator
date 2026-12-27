@@ -30,6 +30,7 @@ class Platform:
     name = ""
     dev_phys = 0x18000000           # the device register window, physical
     dev_size = 0x01000000
+    native_gpio = True              # the C++ core may run the panel decoders and the GPIO I2C bus itself
     reset_pc = 0xAFC00000           # where a family's start() puts the PC by default (sim.base_addr)
     ali_spi = False                 # ALi's memory-mapped SPI command protocol on the flash windows
 
@@ -172,6 +173,7 @@ class AliPlatform(Platform):
         sim.i2c_ack_all = False
         sim._demod_address = None          # where attach_demod put the loaded board's demodulator
         sim._demod_device = None
+        sim._board_chips = {}              # what attach_board_chips put there
         sim.i2c_masters = [i2c_scb.I2cMaster(sim, base, f"SCB{i}") for i, base in enumerate(sim.I2C_SCB_BASES)]
         sim.smc = smc_m36.SmartCard(sim)
         # The later chips' standby controller, which switches the box off and on
@@ -187,6 +189,7 @@ class AliPlatform(Platform):
 
     def attach_board(self, sim):
         sim.attach_demod()                 # (the board's external demodulator, when its sidecar names one)
+        sim.attach_board_chips()           # (its other I2C chips)
         sim.attach_gpio_devices()          # (its bit-banged I2C bus, pulled-up inputs)
 
     def capture_screen(self, sim, screen=None, include_video=False):
@@ -261,6 +264,7 @@ class MStarPlatform(Platform):
     reset_pc = 0xBFC00000
 
     UART = 0x201300                 # UART0: RIU bank 0x1009, register 0x40; 16550 registers 8 bytes apart
+    native_gpio = False             # (the C++ core's own panel decoders know ALi's GPIO registers)
 
     def flash_from_file(self, data, size):
         from mstar import upgrade
@@ -274,7 +278,7 @@ class MStarPlatform(Platform):
                 [(seg + 0x14000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)])
 
     def install(self, sim):
-        from mstar import ge, gop, gpio, intc, ir, isp
+        from mstar import ge, gop, gpio, iic, intc, ir, isp, tsp
         sim.count_eq_match = True                   # (U-Boot starts its tick with Compare = Count = 0)
         # UART0, the console: the simulator's main UART (TX to the UART handler,
         # RX from setUartReceiveData) with its registers every 8 bytes
@@ -286,13 +290,22 @@ class MStarPlatform(Platform):
             sim._mmio_on('r', sim._hook_uart_read, u + (r << 3), u + (r << 3))
         sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
         sim.i2c_masters, sim.smc, sim.standby = [], None, None
+        sim._demod_address = sim._demod_device = None       # (attach_demod, below)
+        sim._board_chips = {}
         sim.mstar_intc = intc.Intc(sim)             # IRQ -> IP2, FIQ -> IP3
         sim.mstar_isp = isp.IspController(sim)      # the serial flash's command port
         sim.mstar_ge = ge.Ge(sim)                   # the 2D engine the OSD is drawn with
         sim.mstar_gop = gop.Gop(sim)                # the OSD planes that show its buffers
         sim.mstar_ir = ir.IrReceiver(sim, sim.mstar_intc)   # the remote control
         sim.mstar_pads = gpio.PadInputs(sim)        # the front-panel buttons' pads: released
-        sim.mstar_devices = (sim.mstar_intc, sim.mstar_isp, sim.mstar_ge, sim.mstar_gop, sim.mstar_ir, sim.mstar_pads)
+        sim.mstar_iic = iic.Iic(sim)                # the hardware I2C master's two ports
+        sim.mstar_tsp = tsp.Tsp(sim)                # the transport-stream processor's filter memory
+        sim.mstar_devices = (sim.mstar_intc, sim.mstar_isp, sim.mstar_ge, sim.mstar_gop, sim.mstar_ir, sim.mstar_pads,
+                             sim.mstar_iic, sim.mstar_tsp)
+
+    def attach_board(self, sim):
+        sim.attach_demod()                 # (the board's external demodulator, when its sidecar names one)
+        sim.attach_board_chips()           # (its other I2C chips)
 
     def reset_devices(self, sim):
         for device in sim.mstar_devices:

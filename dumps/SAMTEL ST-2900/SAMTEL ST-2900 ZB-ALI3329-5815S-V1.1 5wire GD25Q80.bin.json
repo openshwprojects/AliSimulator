@@ -1,0 +1,49 @@
+{
+  "file": "SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin",
+  "device": {
+    "brand": "Samtel",
+    "model": "ST-2900",
+    "type": "DVB-S SD satellite receiver (2010)",
+    "board": "ZB-ALI3329-5815S-V1.1 (by the file's name)",
+    "soc": "ALi M3329 (chip ID 0x3329)",
+    "family": "M3329 (chips/m3329.py)",
+    "demod": "internal DVB-S",
+    "tuner": "RDA5815S (by the file's name)",
+    "flash": "1 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 2,
+      "sda": 3
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.7.0 (maincode(CU-mx), 2005-2-26; panel code 1.7.0 of 2010-9-25)",
+    "date": "2010-12-01",
+    "size": 1048576,
+    "sha1": "64f957fd05dd8bd5b85f2e54fcf448100abe3ced",
+    "layout": "bootloader 0x000000 (1.1.0, 2005-2-25), pan bin 0x004400 (1.7.0, 2010-9-25), logo 0x005000 (1.0.0, 2005-4-08), defaultdb(PRC) 0x009000 (0.9.1, 2005-2-28), tuner driver 0x00B000 (1.0.0, 2007-8-01), common data 0x00B800 (1.0.1, 2005-10-18), maincode(CU-mx) 0x00C000 (1.7.0, 2005-2-26), defdb 0x070000 (1.0.0, 2010-12-01), userdb(64+64) 0x08FF80 (1.0.1, 2005-1-1)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/134oxqflacb26s0/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-11-01",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "OO1S"
+    ],
+    "note": "Boots as the M3329 family (2026-12-27): the 2005 board's bootloader and application (maincode(CU-mx)), as on the M3328 boxes.  \" ON \" and the channel number on the front panel, a TM1650-compatible chip on GPIO 2 (SCL) and 3 (SDA); MENU on the remote opens the main menu (Channel, Installation, System, Tools).  The panel's keys were not worked out."
+  },
+  "desc": [
+    "Samtel ST-2900: the 1 MB flash of an ALi M3329 box, read by Kazmi Elecom."
+  ]
+}

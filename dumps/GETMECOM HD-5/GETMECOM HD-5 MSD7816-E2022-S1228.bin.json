@@ -1,0 +1,44 @@
+{
+  "file": "GETMECOM HD-5 MSD7816-E2022-S1228.bin",
+  "device": {
+    "brand": "Getmecom",
+    "model": "HD-5",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "MSD7816-E2022-S1228 (by the file's name)",
+    "soc": "MStar MSD7816 \"Kronus\" (MIPS, 552 MHz)",
+    "family": "MSD7818 (chips/msd7818.py)",
+    "demod": "not identified: the driver asks I2C 0x68 on the first port, which nothing answers here",
+    "tuner": "not identified",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "not modelled"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "U-Boot 1.1.6, eCos application (LZMA, 2578427 bytes, 7.2 MB unpacked to 0x80000180)",
+    "date": "2014-01-01",
+    "size": 4194304,
+    "sha1": "b00d69ea08a9ce4638b5f1809ed9c8c3047f5ba1",
+    "layout": "boot block 0x000000, application (LZMA) in the clear after its header"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/skvbgow9959mfma/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-01-20",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SPI GETMECOM HD-5_MSD7816-E2022-S1228.bin' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [],
+    "note": "Boots as the Samtel ST999, the other MSD7816, does (2026-12-27): 22 s after power-on its channel banner, in Indonesian; the main menu and the lists answer the remote.  Its demodulator, at I2C 0x68, is another one than the Samtel's and is not modelled, so it finds no signal."
+  },
+  "desc": [
+    "Getmecom HD-5: the 4 MB flash of an MStar MSD7816 box, read by Kazmi Elecom; its menus are in Indonesian."
+  ]
+}

@@ -11,14 +11,15 @@ itself); only the selector writes come to Python.
 
 Sub-banks, from the registers the firmware writes (the register layout is
 the MSD308's GOP's, whose banks are separate RIU banks there; addresses and
-widths count 8-byte MIU words on the Kronus, 16-byte ones on the MSD308):
+widths count 8-byte MIU words on the Kronus, 16-byte ones on the MSD308 and
+the Kriti -- `unit`, the chip family's):
 
   3 n     GOP n's control bank: 00 control, 05 palette write (03 / 04 the
           colour words), 30 stretch-window width / 2, 31 height, 32 / 34 start
           x / y, 35 / 36 horizontal / vertical scale (0x1000 = 1:1, 0x800 = 2x)
   3 n + 1 its windows, one per 0x20 registers: +0 bit 0 on, bits 7:4 pixel
-          format, +1 / +2 buffer address / 8, +4 / +5 horizontal start / end
-          in 8-byte units, +6 / +8 vertical start / end in lines, +9 pitch / 8
+          format, +1 / +2 buffer address, +4 / +5 horizontal start / end (both
+          in units), +6 / +8 vertical start / end in lines, +9 pitch in units
   (3 n + 2: not written by the Comsat's firmware; 12 / 13: the GOP mux / DWIN)
 
 GOP0 is the HD output (the Comsat's: 1920x1080 from a 960x1080 RGB565 window
@@ -37,13 +38,13 @@ SUBBANKS = 16
 
 # GOP pixel format code -> GE format code (mstar/ge.py FMT_BITS)
 FMT = {6: 9, 1: 8, 2: 0xA, 5: 0xF, 4: 4, 0: 8, 3: 0xA}
-UNIT = 8                            # bytes per address / width unit (the MIU word)
 GOPS = 4
 
 
 class Gop:
     def __init__(self, sim):
         self.sim = sim
+        self.unit = 8                   # bytes per address / width unit (the MIU word)
         self.banks = [bytearray(NREG * 4) for _ in range(SUBBANKS)]
         self.sel = 0
         self.selects = 0
@@ -77,7 +78,7 @@ class Gop:
     def windows(self):
         """The enabled GWINs: [dict(gop, gwin, fmt, addr, pitch, hs, he, vs, ve, stretch...)]."""
         from mstar.ge import FMT_BITS
-        out = []
+        out, unit = [], self.unit
         for g in range(GOPS):
             ctl, win = self.regs(3 * g), self.regs(3 * g + 1)
             for k in range(4):
@@ -90,8 +91,8 @@ class Gop:
                 fmt = FMT.get((c >> 4) & 0xF)
                 bpp = FMT_BITS.get(fmt, 16) // 8 if fmt is not None else 2
                 out.append(dict(gop=g, gwin=k, ctrl=c, fmt=fmt,
-                                addr=(win[b + 1] | win[b + 2] << 16) * UNIT, pitch=win[b + 9] * UNIT,
-                                hs=win[b + 4] * UNIT // bpp, he=win[b + 5] * UNIT // bpp, vs=win[b + 6], ve=win[b + 8],
+                                addr=(win[b + 1] | win[b + 2] << 16) * unit, pitch=win[b + 9] * unit,
+                                hs=win[b + 4] * unit // bpp, he=win[b + 5] * unit // bpp, vs=win[b + 6], ve=win[b + 8],
                                 sw=ctl[0x30] * 2, sh=ctl[0x31], sx=ctl[0x32], sy=ctl[0x34],
                                 hr=ctl[0x35] or 0x1000, vr=ctl[0x36] or 0x1000))
         return out

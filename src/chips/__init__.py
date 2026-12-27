@@ -1,6 +1,6 @@
 """
 The chip families the simulator knows: the ALi ones, and the MStar MSD7818
-(msd7818.py), which runs on another vendor's platform (platforms.py: its
+and MSD7T01 (msd7818.py, msd7t01.py), which run on another vendor's platform (platforms.py: its
 memory map and base devices; loadFile switches to the image's).  A family
 (one module each) holds what differs between SoC generations: the chip ID
 the firmware reads, how the CPU gets from reset to the flash's bootloader (a
@@ -23,10 +23,11 @@ from .m3602 import M3602
 from .m3801 import M3801
 from .m3821 import M3821
 from .msd7818 import MSD7818
+from .msd7t01 import MSD7T01
 
-# MSD7818 first: another vendor's chip (MStar, platforms.MSTAR), told apart by its boot block;
-# M3801 last: it is the default
-FAMILIES = (MSD7818, S3922, M3821, C3505, C3503, M3503, M3602, M3329, M3801)
+# the MStar chips first (another vendor's, platforms.MSTAR), told apart by their boot block and the
+# MSD7T01 by its U-Boot's board name; M3801 last: it is the default
+FAMILIES = (MSD7T01, MSD7818, S3922, M3821, C3505, C3503, M3503, M3602, M3329, M3801)
 FAMILY_CHOICES = ("Auto",) + tuple(cls.__name__ for cls in FAMILIES)
 
 

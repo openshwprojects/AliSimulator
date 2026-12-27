@@ -2645,6 +2645,21 @@ class AliMipsSimulator:
         self.log(f"[I2C] demodulator model {chip} at 0x{address:02X}")
         return device
 
+    def attach_board_chips(self):
+        """Put the loaded board's other I2C chips (board_chips.py: its sidecar's
+        device.i2cChips) on the bus, in place of the previous board's; loadFile
+        calls it.  Returns them, {address: model}."""
+        import board_chips
+        import dump_catalog
+        for address, device in self._board_chips.items():
+            if self.i2c_devices.get(address) is device:
+                del self.i2c_devices[address]
+        self._board_chips = {}
+        for chip, address in dump_catalog.i2c_chips(self.dump_path) if getattr(self, "dump_path", None) else ():
+            self.i2c_devices[address] = self._board_chips[address] = board_chips.make(chip)
+            self.log(f"[I2C] {chip} at 0x{address:02X}")
+        return self._board_chips
+
     def attach_gpio_devices(self):
         """Put the loaded board's other chips on GPIO pins in place of the
         previous board's (loadFile calls it): the I2C bus its firmware

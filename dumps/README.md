@@ -7,6 +7,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `AB CRYPTOBOX 500HD/500HD_Patch_V1.09.14293_13-07-2015_A.abs` | AB CryptoBox 500HD | ALi M3606 (M3602 family with dual-CPU MIPS32 + SEE co-processor) | av2011@0x60 | PT6315 (CLK 45, DIO 44, STB 43) | yes / yes / no | [satedu.cba.pl](http://satedu.cba.pl/) |
 | `AB CRYPTOBOX 600HD MINI/600HD_Mini_V1.11.19423_09-05-2018.abs` | AB CryptoBox 600HD Mini | ALi M3516 (M3503 family rev B dual-CPU MIPS32 + SEE) | av2012@0x60 | CH455 (SCL 135, SDA 134) | yes / yes / no | [satedu.cba.pl](http://satedu.cba.pl/) |
 | `AB CRYPTOBOX 652HD COMBO/652HD_V1.11.19423_09-05-2018.abs` | AB CryptoBox 652HD Combo | ALi M3516 (M3503 family rev B dual-CPU MIPS32 + SEE) | av2012 / mxl603 | PT6315 (CLK 135, DIO 134, STB 133) | yes / yes / no | [satedu.cba.pl](http://satedu.cba.pl/) |
+| `ALI M3510-S14010/M3510-ME140702-S14010.abs` | unknown board M3510-ME140702-S14010 | ALi M3510A (one CPU; the M3503 family, chip word 0x35030001) | not identified | FD650K (TM1650-compatible) (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/h7kl619k71ddo47/file), Kazmi Elecom |
 | `Ali_3801_Globo_DVBT_dump SPI 4mb.bin` | Globo STB HD N3 | ALi M3801 | Rafael Micro R820T (7-bit I2C address 0x1A, 0x34 as the w... | TM1650 (SCL 31, SDA 9) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic4156384-30.html#21933067), JacekTorun |
 | `ali_sdk.bin` | test program (not a flash dump) | ALi M3801 (it reads the chip id, "chip id raw: 3811") | - | - | yes / - / - | not recorded |
 | `AMIKO ALI3606/ALI3606_0A010A00_gui_edision_1.6.89.abs` | Amiko Mini HD / SHD-8140 (System ID 0A010A00, Edision GUI 1.6.89 build) | ALi M3606 / C3603 (the main-code chunk's version "M3606 ", the seecode chunk's "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | - | - | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=ALI3606_0A010A00_gui_edision_1.6.89.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20inne), Amiko / Edision |
@@ -474,6 +475,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `dump_maciej.bin` | Opticum STB HD N2 | ALi M3801 | unknown: the application touches no hardware I2C master i... | TM1650 (SCL 31, SDA 9) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic4156384.html#21794256), maciej_333 |
 | `DYNAVISION DAVINCI HD/synaps_dynavision_1.5.28_x4_newremote.abs` | Dynavision / Opticum Davinci / Sparkle Plus HD (Synaps 1.5.28 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=synaps_dynavision_1.5.28_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Dynavision / Fulansoft (Opticum X4 port) |
 | `DYNAVISION DAVINCI HD/synaps_dynavision_1.5.28_x4_oldremote.abs` | Dynavision / Opticum Davinci / Sparkle Plus HD (Synaps 1.5.28 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | lemontree (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=synaps_dynavision_1.5.28_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Dynavision / Fulansoft (Opticum X4 port) |
+| `ECHOLINK EL-5013/Echolink EL-5013 ALI3510D.abs` | Echolink EL-5013 | ALi M3510D by the file's name (C3503D, chip word 0x3503D000) | not identified: the driver asks I2C 0x20 on SCB1, the add... | CH455 (TM1650-compatible, PAN_CH455_0) (SCL 24, SDA 23) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/ddu8n7a2wbrd8xp/Dump_Echolink_EL-5013_ALI3510D.rar), Kazmi Elecom |
 | `ECHOLINK EL-700 FTA/flash ECHOLINK EL700FTA mx29lv160.bin` | Echolink EL-700 FTA | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT01---0.9.6") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9; maincode... | SMTM51 (PAN_SMTM51_0 8051 front-panel & security MCU over SCI_16550_1 UART2 at 0xB8001400, 9600 baud) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Dump%20ECHOLINK-700%20EUROSAT3023.rar&directory=J-Tag_Dump_Flash) |
 | `ECHOLINK EL-700 FTA/Original_mit_bootloader_0.9.7.bin` | Echolink EL-700 FTA | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT01---0.9.6") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9; maincode... | SMTM51 (PAN_SMTM51_0 8051 front-panel & security MCU over SCI_16550_1 UART2 at 0xB8001400, 9600 baud) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Dump%20ECHOLINK-700%20EUROSAT3023.rar&directory=J-Tag_Dump_Flash) |
 | `ECHOLINK EL-700 FTA/sw_v1.3.7_061108_2.bin` | Echolink EL-700 FTA | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT01---0.9.6") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9; maincode... | SMTM51 (PAN_SMTM51_0 8051 front-panel & security MCU over SCI_16550_1 UART2 at 0xB8001400, 9600 baud) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Dump%20ECHOLINK-700%20EUROSAT3023.rar&directory=J-Tag_Dump_Flash) |
@@ -493,7 +495,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `EDISION PICCOLLINO S2/Piccollino_S2_v.1375.abs` | Edision Piccollino S2 (System ID 6B000100, v.1375 build) | ALi M3521A / C3505 (bootloader "M3521A 1.1.1", seecode "M3606 SEE", 128 MB DDR3) | - | CH455 (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Piccollino_S2_v.1375.zip&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision |
 | `EDISION PICCOLLO 3IN1 PLUS CI/piccollo_3in1_PLUS_CI_2475.abs` | Edision Piccollo 3in1 Plus CI (System ID 14000800, v.2475 build) | ALi M3516A / M3503 with 256 MB DDR3 (bootloader "M3516A 1.2.1", seecode "M3606 SEE" at 0xAE000200) | Airoha AV2012 at I2C 0x61 (DVB-S2) + MaxLinear MxL608 at... | CH455 (TM1650-compatible) (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=piccollo_3in1_PLUS_CI_2475.zip&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision |
 | `EDISION PICCOLLO S2+T2C/piccollo_S2+T2C_v.1539.abs` | Edision Piccollo S2+T2/C (System ID 6C000100, v.1539 build) | ALi M3529A / C3505 (bootloader "M3529A 1.1.1", seecode "M3606 SEE", 256 MB DDR3) | - | CH455 (TM1650-compatible) (SCL 107, SDA 108) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=piccollo_S2T2C_v.1539.zip&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision |
-| `ELPIO TCEQ HD2618N/usb_upgrade_all_flash.bin` | Elpio tc'eq HD2618N | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/tceq_hd2618n/tceq_hd2618n_2011-11-24.rar), Elpio, mirrored by Gutek |
+| `ELPIO TCEQ HD2618N/usb_upgrade_all_flash.bin` | Elpio tc'eq HD2618N | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/tceq_hd2618n/tceq_hd2618n_2011-11-24.rar), Elpio, mirrored by Gutek |
 | `FERGUSON ARIVA 102E/A102E_20150324_V1.27B3.abs` | Ferguson Ariva 102E | ALi M3606-class dual-CPU chip (chip ID 0x3603; seecode chunk runs on the SEE core at 0xA6000200) | Airoha AV2011 / AV7306 DVB-S2 tuner | PT6964 (TM1628-class 3-wire) (CLK 38, DIO 40, STB 39) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A102E_20150324_V1.27B3.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ferguson%20Ariva%20102E), Ferguson |
 | `FERGUSON ARIVA 103/A103_20141204_V1.27B8.abs` | Ferguson Ariva 103 | ALi M3503 (M3511 / M3516 class dual-CPU DVB-S2 SoC, chip word 0x35030001; SND_S3503 in the SEE program, Libcore 1.1.5a@SDK_20111126) | unknown (maincode is encrypted by the board's security IC) | FD650K (TM1650-compatible) (SCL 135, SDA 134) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A103_20141204_V1.27B8.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%20103-203), Ferguson |
 | `FERGUSON ARIVA 104/A104_20190910_V1.3B1.abs` | Ferguson Ariva 104 | ALi C3505 (the maincode's "ALI_C3505:0x%x" chip-id print, seecode "M3505 SEE") | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A104_20190910_V1.3B1.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%20104_Ariva%20204), Ferguson |
@@ -543,11 +545,15 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `FERGUSON ARIVA T760i/Ferguson_T760i_V1.5B0-22122020.abs` | Ferguson Ariva T760i | ALi C3505 (the maincode's "ALI_C3505:0x%x" chip-id print, "Ali3505", c3505_phy_set) | - | FD650K (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T760i/firmware/Ferguson_T760i_V1.5B0-22122020.zip), Ferguson |
 | `FERGUSON ARIVA T760i/Ferguson_T760i_V1.5B0-28012021.abs` | Ferguson Ariva T760i | ALi C3505 (the maincode's "ALI_C3505:0x%x" chip-id print, "Ali3505", c3505_phy_set) | - | FD650K (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T760i/firmware/Ferguson_T760i_V1.5B0-28012021.zip), Ferguson |
 | `FERGUSON ARIVA T760i/Ferguson_T760i_V1.5B4-14092021.abs` | Ferguson Ariva T760i | ALi C3505 (the maincode's "ALI_C3505:0x%x" chip-id print, "Ali3505", c3505_phy_set) | - | FD650K (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T760i/firmware/Ferguson_T760i_V1.5B4-14092021.zip), Ferguson |
+| `FORTEC STAR 2200HD/FORTEC STAR 2200HD GSR-GN462-V2.0.abs` | Fortec Star 2200HD | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | Airoha AV2011 or AV2012 at I2C 0x63 on SCB0 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/451c5c1g09pgcgl/file), Kazmi Elecom |
+| `FORTECSTAR 555HD PLUS/FORTECSTAR 555HD Plus ALI3510-S13148.abs` | Fortec Star 555HD Plus | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 / RDA5816 class at I2C 0x0C... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/6rmqx39t8setcd5/file), Kazmi Elecom |
+| `GETMECOM HD-5/GETMECOM HD-5 MSD7816-E2022-S1228.bin` | Getmecom HD-5 | MStar MSD7816 "Kronus" (MIPS, 552 MHz) | not identified | not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/skvbgow9959mfma/file), Kazmi Elecom |
 | `GLOBO HD-XS2/140_M3511-RETAIL_PL.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): Polish retail build | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the archive names the package M3511; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Opticum%20XS65_140_M3511-RETAIL_PL.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
 | `GLOBO HD-XS2/Software_GER_RETA_NETWORK_1.2.8_REV.778_RC1_2014-11-28.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): German retail network build | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Software_GER_RETA_NETWORK_1.2.8_REV.778_RC1_2014-11-28.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
 | `GLOBO HD-XS2/Sw_Globo_HD-XS2_Reta_pol_1.3.5_2015-06-22.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): one software pack for both | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Sw_Opticum_Blue_XS65_Globo_HD-XS2_SoftwarePack_1.3.5_2015-06-22.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
 | `GLOBO HD-XS2/Sw_Globo_HD-XS2_SmartHD_1.3.5_2015-05-08.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): one software pack for both | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Sw_Opticum_Blue_XS65_Globo_HD-XS2_SoftwarePack_1.3.5_2015-06-22.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
 | `GOLDEN MEDIA UNIBOX XWINDOW/xwindow_gm_1.5.13_x4_oldremote.abs` | Golden Media Uni-Box 9060 / 9080 CRCI HD PVR Class (System ID 06020200, XWindow GUI 1.5.13) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=xwindow_gm_1.5.13_x4_oldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Golden Media / Opticum (XWindow GUI build) |
+| `GSR-GN410/GSR-GN410-V1.4.bin` | unknown GSR-GN410 (the board) | ALi M3602 class (one CPU used; chip ID 0x3603) | not identified: behind the demodulator | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/cek33rdnjkpwidc/file), Kazmi Elecom |
 | `GTMEDIA V8 UHD/GTMedia_V8UHD_V248_20231110.bin` | GTMedia V8 UHD (V248, 2023-11-10) | ALi M3922 / S3922 with 512 MB DDR (MIPS 74Kf main CPU, an ARM core for the first boot step; chip ID 0x3922; get_clock_3922, DECV_HEVC_0, DECV_AVC_0, NIM_C3501h_0/1 + NIM_CXD2856_0 / NIM_COFDM_0) | - | TM1628-class, 16-segment digits (CLK 181, DIO 180, STB 186) | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V8UHD_V248_20231110.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/GTMedia%20V8UHD), GTMedia |
 | `GTMEDIA V9 PRIME/GTMedia_V9Prime_Release_V207_20250320.bin` | GTMedia V9 Prime (Release V207, 2025-03-20) | ALi M3507 / C3507 (chip word 0x35070000 at 0xB8000000 / 0xB8080000, SDK chip code 0x10056, 128-line interrupt controller at 0xB8081080 / 0xB8081040, OTP 0x210 product 5) | RDA Microelectronics RDA5815M / AV2018 DVB-S2X on SCB0 at... | - | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Prime_Release_V207_20250320.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/GTMEDIA%20V9%20Prime), GTMedia |
 | `GTMEDIA V9 PRIME/GTMedia_V9Prime_V161_20210422.bin` | GTMedia V9 Prime (Release V207, 2025-03-20) | ALi M3507 / C3507 (chip word 0x35070000 at 0xB8000000 / 0xB8080000, SDK chip code 0x10056, 128-line interrupt controller at 0xB8081080 / 0xB8081040, OTP 0x210 product 5) | RDA Microelectronics RDA5815M / AV2018 DVB-S2X on SCB0 at... | - | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Prime_Release_V207_20250320.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/GTMEDIA%20V9%20Prime), GTMedia |
@@ -564,7 +570,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `ILTV HD/iltv_1.5.21_hd_x4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | lemontree (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
 | `ILTV HD/iltv_1.5.27_hd_x4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
 | `ILTV HD/ILTV_SD_1.5.08_X4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
-| `JTAB FS-815T/usb_JTAB-2_upgrade_all_flash.bin` | jTab FS-815T | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/jtab/jtab_fs815t_2012-02-07.rar), jTab, mirrored by Gutek |
+| `JTAB FS-815T/usb_JTAB-2_upgrade_all_flash.bin` | jTab FS-815T | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/jtab/jtab_fs815t_2012-02-07.rar), jTab, mirrored by Gutek |
 | `KORR HD128/usb_upgrade_all_flash.bin` | Korr HD128 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/korr_hd128/korr_hd128_120713.rar), Korr, mirrored by Gutek |
 | `KRUGER MATZ KM0183/J1100393-KM00183-MC6258-V1.0.4.abs` | Kruger&Matz KM0183 ("KM00183") | ALi M3601E (the Cabletech URZ0083's twin) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0083/km00183_v104.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `KRUGER MATZ KM0183/KM00183_V1.0.6.abs` | Kruger&Matz KM0183 ("KM00183") | ALi M3601E (the Cabletech URZ0083's twin) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0083/km00183_v106.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
@@ -573,8 +579,11 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `KRUGER MATZ KM0186/KM00186_V1.0.9.abs` | Kruger&Matz KM0186 ("KM00186") | ALi M3606 (the Cabletech URZ0086's twin) | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/km00186_v109.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `KRUGER MATZ KM0186/KM00186_V1.1.1.abs` | Kruger&Matz KM0186 ("KM00186") | ALi M3606 (the Cabletech URZ0086's twin) | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/urz0086/km00186_v111.rar), Lechpol (Cabletech / Kruger&Matz), mirrored by Gutek |
 | `MANTA DVBT02/usb_upgrade_app.bin` | Manta DVBT02 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / no / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/manta_dvbt02.rar), Manta, mirrored by Gutek |
-| `MAXIMUM T-105 FTA/usb_upgrade_all_flash.bin` | Maximum T-105 FTA PVR | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar), Maximum, mirrored by Gutek |
+| `MAXIMUM T-105 FTA/usb_upgrade_all_flash.bin` | Maximum T-105 FTA PVR | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar), Maximum, mirrored by Gutek |
+| `NATE 666HD/NATE 666HD DZ03-2AHS63.abs` | Nate 666HD ("clone model", by the archive's name) | ALi M3503 class (one CPU) | Airoha AV2011 or AV2012 at I2C 0x63, bit-banged on GPIO 1... | FD650K (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zf5t63xteem9ced/file), Kazmi Elecom |
 | `NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN` | Neosat NEO 2015 FTA | ALi M3328G (by the board's name; an M3327-platform chip that reads chip ID 0x3327 with 0x08 above the revision byte, the only chip word its bootloader goes on with: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "2028" by the board's name, which would be an AV2028 (the... | TM1628-class 3-wire (CLK 5, DIO 17, STB 16) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/ebg86682a7vlf5g/Dump_NEOSAT_NEO_2015_FTA_3328G-2028_b3_v1.0.rar), Kazmi Elecom |
+| `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs` | Neosat SX8888 HD | ALi M3510C by the file's name (C3503C, chip word 0x3503C000) | ALi M3031 at I2C 0x20 (by the address the driver asks) | not found | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom |
+| `NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin` | Newmax NM-771 HD USB PVR | MStar MSD78xx "Kronus" (MIPS) | not identified | two shift registers, scanned by the application (shift_panel.py) (CLK 20) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/5qyr0jiuwlzkngn/file), Kazmi Elecom |
 | `NOT ONLY TV LV6T BOXHD V2/usb_upgrade_all_flash.bin` | Not Only TV LV6T BOXHD V2 (OSD A) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/lv6tboxhd_v2/V2_LV6-OSD-A-V3.7.rar), Not Only TV, mirrored by Gutek |
 | `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS` | Openbox S10 HD PVR (C2HS2-12-06-18:05E3CMT) | ALi M3602 (single-CPU build without seecode chunk; chip ID 0x3602) | Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox |
 | `OPENBOX S16/OPENBOX-S16-PATCH_AZ_2.6.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
@@ -685,13 +694,17 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `OPTICUM XS65/140_M3511-RETAIL_PL.abs` | Opticum / Globo XS65 (M3511 Polish retail build) | ALi M3511 / M3503 (bootloader version "M3503---0.1.0"; 128 MB DDR3 with the SEE partition at 96..128 MB, 0x86000200) | Airoha AV2011 at I2C 0x60 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Opticum%20XS65_140_M3511-RETAIL_PL.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum), Opticum / Globo |
 | `other/Echosonic_Mini_ESR-250__GD25Q32B--DVBS2-M3510A-A3__OK--OK.BIN` | Echosonic Mini ESR-250 | ALi M3510A | RDA Microelectronics RDA5815 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | not recorded |
 | `other/sat_main_ali3329-s15125_dump_eeprom_by_h2h_ok.bin` | satellite receiver main board "s15125" | ALi M3329 (an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | - | TM1650-compatible (SCL 15, SDA 16) | yes / yes / yes | not recorded |
-| `OVERMAX OV-TN06/usb_upgrade_app.bin` | Overmax OV-TN06 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / no | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/overmax_ovtn06.rar), Overmax, mirrored by Gutek |
+| `OVERMAX OV-TN06/usb_upgrade_app.bin` | Overmax OV-TN06 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/overmax_ovtn06.rar), Overmax, mirrored by Gutek |
 | `PROTON HD/globo_x4_rc1.2_proton_lemontree_1.5.41.vi.abs` | Proton / Opticum Proton HD (Lemontree GUI 1.5.12 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | lemontree (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=lemontree_proton_1.5.12_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Proton / Fulansoft (Opticum X4 port) |
 | `PROTON HD/lemontree_proton_1.5.12_x4_newoldremote.abs` | Proton / Opticum Proton HD (Lemontree GUI 1.5.12 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=lemontree_proton_1.5.12_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Proton / Fulansoft (Opticum X4 port) |
+| `S-HN4801/S-HN4801-V2.0.abs` | unknown S-HN4801 (the board) | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | ALi M3031 at I2C 0x20 on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/g232evmuaousluk/file), Kazmi Elecom |
+| `S-HN4907/S-HN4907-V1.0.abs` | unknown S-HN4907 (the board) | ALi C3503 class (boots from the chip's ROM; the chunks say "3510C") | ALi M3031 at I2C 0x20 on SCB2 | - | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/7w7m21pffoe7vrd/file), Kazmi Elecom |
 | `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.5.22_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, Amstar GUI 1.5.22) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_amstar_sab_1.5.22_gisclub.tv.rar&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv Amstar GUI mod) |
 | `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, Amstar GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_amstar_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv Amstar GUI mod) |
 | `SAB TITAN I HD 3602/globo_x4_xwindow_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, XWindow GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_xwindow_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv XWindow GUI mod) |
 | `SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs` | Samtel 7000 Galaxy | ALi M3105D (by the file's name; "OST M3105", "OST3105D" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/hvnl8d8lp6pfi01/SAMTEL_7000_Galaxy_MPEG4_M3105D_AV2012.rar), Kazmi Elecom |
+| `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin` | Samtel ST-2900 | ALi M3329 (chip ID 0x3329) | RDA5815S (by the file's name) | TM1650-compatible (SCL 2, SDA 3) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/134oxqflacb26s0/file), Kazmi Elecom |
+| `SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN` | Samtel ST999 | MStar MSD7816 "Kronus" (MIPS, 552 MHz, 16-bit DDR3) | Airoha AV2012 DVB-S2 at I2C 0x62 | 4-digit LED (FD650K by U-Boot's "MDrv_FD650K_Init"), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file), Kazmi Elecom |
 | `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs` | Skybox A3 / A4 / M5 | ALi M3606 / M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | PT6315 / uPD16315 (PAN_PT_0 24-byte 3-wire VFD, mode 0x04) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20A3-A4-M5) |
 | `SKYBOX F4/SKYBOX F4_GPRS_3601HD_1210310486.abs` | Skybox F4 | ALi M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX%20F4_GPRS_3601HD_1210310486.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20F3-F4-F5-M3) |
 | `SKYBOX S12/skybox s12.abs` | Skybox S12 HD PVR | ALi M3602 / M3601E (the bootloader chunk's version "SMT---1.0.0"; the main code is "Application version 1.0.0@M3606_DVBS2_SABBAT_20110323" built on Libcore 5.2.0@SDK4.0aa.5.2_20110615) | Sharp BS2S7HZ6306A (I2C 0x60) | PT6964 / TM1628-compatible (PAN_PT_0) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=skybox%20s12.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S9-S10-S11-S12) |
@@ -699,8 +712,11 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `SKYSTAR 1500 SUPER PLUS/skystar 1500super plus 3328f C1-5812.bin` | Skystar 1500 super plus | ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "5812" by the dump's name, which would be an RDA5812 (the... | TM1628-class 3-wire (CLK 15, DIO 16, STB 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/dnwphwmf1z63cl2/Dump_Skystar_1500_super_plus_3328f_C1-5812.rar), Kazmi Elecom |
 | `srt8115.BIN` | Strong SRT 8115 | ALi M3801 | MaxLinear MxL603 family (MxL603 / pin-compatible MxL608)... | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3123357.html#15195863), andrzej 4 |
 | `SRT_Prima_VIII_V1.0.6_20160114.abs` | Strong Prima VIII | ALi M3801 | Silicon Labs Si2144 at I2C 0x60 | - | yes / yes / yes | not recorded |
+| `STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin` | Stargold SG-3050T2 HD | MStar MSD7T01 "Kriti" (MIPS) | MaxLinear MxL608 (by its driver's messages; not modelled) | TM1650 (SCL 41, SDA 40) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/1t5r0u7j3ro65en/file), Kazmi Elecom |
+| `STARSAT SR-2070HD/STARSAT SR-2070HD.abs` | StarSat SR-2070HD | ALi M3503 class (one CPU, chip word 0x35030001; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [receiverpoint.blogspot.com](https://www.mediafire.com/file/9ab9vzllmtdj2hu/file) |
 | `STARSAT SR-X4000D/ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin` | StarSat SR-X4000D / SR-X4200D | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT03---3.0.4") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9) | SMTM51 (PAN_SMTM51_0: an 8051 microcontroller on the first serial port, 0xB8001300, 9600 baud; it also receives the remote and has the power switch) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/), StarSat |
 | `STARTRACK 140 HD/StarTrack 140 HD M3618 V2018.abs` | Startrack 140 HD | ALi M3618 (by the file's name and the maincode chunk's, "M3618 DVB-S"; the single-CPU M3801 / S3811 family, chip ID 0x3811, as the M3612 of the Amiko HD8140) | Airoha AV2012 DVB-S2 on SCB0 at I2C 0x63 | CH455 (TM1650-compatible, uPAN_CH455_0) (SCL 31, SDA 9) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/4j7g13jcklwdstf/Dump_StarTrack_140_HD_M3618_V2018.rar/file), Kazmi Elecom |
+| `STARTRACK 5900HD/Startrack 5900HD ALI3510A-S14064.abs` | Startrack 5900HD | ALi M3510A by the file's name (one CPU; the M3503 family, chip word 0x35030001) | RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the... | FD650K (TM1650-compatible, PAN_FD650K) (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/8uv13pu4c1c7jp2/Dump_Startrack_5900HD_ALI_3510A-_S14064.rar), Kazmi Elecom |
 | `STARTRACK M3328F/startrackm3328f A1-5812.bin` | Startrack M3328F A1-5812 | ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "5812" by the dump's name, which would be an RDA5812 (the... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 4) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/j4qvyrwkjmathyo/Dump_Startrack_M3328F_A1-5812.rar), Kazmi Elecom |
 | `STARTRACK SR-140 PLUS/SR-140 plus 3328B1 AV2020.BIN` | Startrack SR-140 plus | ALi M3328 (by the board's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | AV2020 by the dump's name (the firmware loads its "tuner... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 15) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/s7181m098r56q9i/Dump_STARTRACK_SR-140_plus_3328B1_AV2020.rar), Kazmi Elecom |
 | `STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin` | Startrack SR-150 | ALi M3105D (by the file's name; "Demo M3105", "M3105 Demo_S" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here) | - | FD650K (TM1650-compatible, PAN_FD650K) (SCL 9, SDA 10) | yes / yes / no | [kazmielecom.tech](https://www.mediafire.com/file/9cgup2f3legqp46/Dump_Startrack_sr_150_MPEG4_ALi_M3105D.rar/file), Kazmi Elecom |
@@ -709,6 +725,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `THOMSON THT501/THT501-V1.0.9.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v109.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501-V1.1.1_20120428.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v111.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501_V1.1.5a_20120925.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v115a.rar), Thomson (Strong), mirrored by Gutek |
+| `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN` | TSA HM09C | ALi M3329C (chip ID 0x3101) | not identified | the chip's own scan block (PAN_HWSCAN_0), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/luhh9nznl5lhhdd/Dump_TSA_M3329C_HM09C_V1.3_100109.rar/file), Kazmi Elecom |
 | `urz0195_full_dump(ESMTF25L3204).bin` | Cabletech URZ0195 | ALi M3801 | MaxLinear MxL5007T (I2C 0x60 on the first hardware I2C ma... | uPD16312-class 3-wire (CLK 31, DIO 9, STB 14) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3573829.html#17909725), jmalko |
 | `WIWA HD100 NEW/usb_upgrade_all_flash.bin` | Wiwa HD100 NEW! (the older HD100 is an MSD7C28) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/wiwahd100new/hd100new_20-12-10-25.rar), Wiwa, mirrored by Gutek |
 | `WIWA HD50 MEMO DISPLAY/usb_upgrade_all_flash.bin` | Wiwa HD50 MEMO DISPLAY (MC+) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/wiwahd50mcp/hd50mcp_121101.rar), Wiwa, mirrored by Gutek |
@@ -784,6 +801,25 @@ Features cache-as-RAM bootloader initialization and split SEE coprocessor.
 The V1.11.19423 firmware for the AB CryptoBox 652HD Combo receiver built on the ALi M3516 dual-core SoC.
 
 Supports satellite DVB-S2 and terrestrial/cable DVB-T2/C reception.
+
+
+## `ALI M3510-S14010/M3510-ME140702-S14010.abs`
+
+* **Box:** unknown board M3510-ME140702-S14010
+* **Type:** DVB-S2 HD satellite receiver with a USB media player (2015)
+* **Board:** M3510-ME140702-S14010 (by the file's name)
+* **SoC:** ALi M3510A (one CPU; the M3503 family, chip word 0x35030001) (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** not identified
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650K (TM1650-compatible) (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-9-25), 2015-09-26, 4194304 bytes, SHA-1 8ee09ffc32a698ca6540c933f4b7ffdbf433f8ac
+* **Layout:** bootloader 0x000000 (1.0.0, 2009-06-18), HDCPKey 0x01EE00 (00000001, 2009-11-10), MemCfg 0x01F200 (00000001, 2015-9-25), maincode 0x020000 (M3503 DVB-S, 2015-9-25, 2465667 bytes, 9.6 MB unpacked), Radioback 0x2A0000 (1.0.0, 2015-9-26), Sys Data 0x2B0000 (00000001, 2015-9-26), keydata 0x2C0000 (TDX-1.0.0, 2012-03-20), viakey 0x2D0000 (TDX-1.0.0, 2014-07-24), defaultdb 0x2E0000 (1.1.0, 2015-9-26), userdb 0x30FF80 (1.0.0, 2015-9-25)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/h7kl619k71ddo47/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Dump M3510-ME140702-S14010.abs' there.  The same page's 'Dump STARMAX 2020 MONSTAR.rar' (https://www.mediafire.com/file/fm7h9wez77wnvv9/file) holds the same image byte for byte, so this board was sold as the Starmax 2020 Monstar
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'ON  ' -> 'Strt' -> 'noCH'. Boots as the M3503 family, revision B (2026-12-27), by the maincode chunk's "M3503 DVB-S", like the Startrack 5900HD, whose front panel it has too (GPIO 88 / 114; its seven keys and the remote's lead to the same screens).  There is no channel in the dump ("noCH"), so after 71 s it opens its main menu, which the remote moves in.
+
+A box of unknown make with the board M3510-ME140702-S14010: its 4 MB flash, read by Kazmi Elecom.
 
 
 ## `Ali_3801_Globo_DVBT_dump SPI 4mb.bin`
@@ -10299,6 +10335,27 @@ Dynavision Davinci / Sparkle Plus HD (Synaps 1.5.28, System ID 06020200, 2012-03
 Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
+## `ECHOLINK EL-5013/Echolink EL-5013 ALI3510D.abs`
+
+* **Box:** Echolink EL-5013
+* **Type:** DVB-S2 HD satellite receiver (2018)
+* **Board:** not named (the bootloader chunk's version is "M3503d--0.1.0")
+* **SoC:** ALi M3510D by the file's name (C3503D, chip word 0x3503D000) (C3503 (chips/c3503.py))
+* **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
+* **Tuner:** not identified: the driver asks I2C 0x20 on SCB1, the address of ALi's M3031
+* **Flash:** 4 MB SPI
+* **Front panel:** CH455 (TM1650-compatible, PAN_CH455_0) (SCL 24, SDA 23)
+* **IR coding:** necfirst
+* **Image:** dump, 030101FE.5974 (maincode "M3503" 2018-3-30; application 1.0.0@SDK4.0ia.17.12_20170628, Libcore 17.14.0), 2018-04-11, 4194304 bytes, SHA-1 f1167d67eb311dcad903995bc1f66a017990bda9
+* **Layout:** bootloader 0x000000 (M3503d--0.1.0, 2015-09-24), HDCPKey 0x020E00 (00000001, 2015-09-24), commondata 0x021000 (030101FE.5974, 2018-3-30), maincode 0x022000 (M3503, 2018-3-30, 2637441 bytes, 10.0 MB unpacked), osd_string 0x2C5000 (030101FE.5974, 2018-3-16), defaultdb 0x2E0000 (1.0.0, 2018-4-11), Sys Data 0x30FF80 (030101FE.5974, 2018-4-11), DefTurnRoundKey 0x320000 (1.0.0, 2016-07-22), MenuBackground 0x323000 (1.0.0, 2016-07-22), TurnRoundKey 0x32FF80 (1.0.0, 2016-07-22), Radioback 0x340000 (1.0.0, 2018-4-11), userdb 0x34FF80 (1.0.0, 2018-3-30)
+* **Source:** [kazmielecom.tech](http://www.mediafire.com/file/ddu8n7a2wbrd8xp/Dump_Echolink_EL-5013_ALI3510D.rar), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, named ALI3510D.abs there, and a text file).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'boot'. Boots as the single-CPU C3503 family (2026-12-27).  The front panel's CH455 shows " ON " from the bootloader, " on ", "Strt" and "boot"; after 56 s of the firmware's time the banner of channel 9, Rishtey Cineplex, is drawn, 15 s later "No Signal!".  Not working: the application takes no key, neither the remote's (the frames are delivered and read; the coding, necfirst, is the one its own key conversion gives) nor the panel's.  That is the maker's protection and is left as it is: check_otp_protect, an RSA check of the chip's OTP ID ("rsa data check failed!" on the console), sets the flag for which the key function (0x8024ACBC) drops every key.  Without a tuner in the sidecar the panel shows "OOO9" for a moment when the channel starts.
+
+Echolink EL-5013: the 4 MB flash of an ALi M3510D box, read by Kazmi Elecom.
+
+It draws its channel banner in the simulator, but answers no key, for the firmware blocks them outside its own box.
+
+
 ## `ECHOLINK EL-700 FTA/flash ECHOLINK EL700FTA mx29lv160.bin`
 
 * **Box:** Echolink EL-700 FTA
@@ -10707,7 +10764,7 @@ Pairs dual-CPU C3505 maincode + seecode ("M3606 SEE" at 0xAE000200) with a CH455
 * **Image:** update, tceq_hd2618n_2011-11-24 (application built Nov 24 2011, U-Boot 1.1.6 of Nov 23 2011), 2011-11-24, 3034232 bytes, SHA-1 6bfb98a759846856824d5d6c2d163b0504374708
 * **Layout:** an MStar USB upgrade file: a U-Boot script (`cusid 4d5354 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x2E3C74 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x263C55 bytes, 7245236 unpacked, loaded at 0x80000180, entered at 0x80000224)
 * **Source:** [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/tceq_hd2618n/tceq_hd2618n_2011-11-24.rar), Elpio, mirrored by Gutek (2026-11-30). Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive tceq_hd2618n_2011-11-24.rar; downloaded on 2026-11-30
-* **Simulator:** boots yes, application yes, display no. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its "Reset TSP CPU" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank).
+* **Simulator:** boots yes, application yes, display yes. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot starts the application, which starts the transport-stream processor (TSP_Init: mstar/tsp.py; until 2026-12-27 it waited there for ever) and draws its installation wizard 22 s after power-on; the remote moves in it (run_dump_mstar_tsp_boxes.py).
 
 Elpio tc'eq HD2618N: a DVB-T receiver on MStar's MSD7818 ("Kronus"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 4d5354 1 1), which U-Boot runs from a USB stick.
 
@@ -11753,6 +11810,67 @@ Like the T750i it has a "seecode" chunk (the SEE co-processor's code, Libcore 1.
 Changelog (changelog.txt, PL / EN): V1.5B4-14092021 -- YouPorn hidden by the "parental lock" function; improved PVR screen keyboard.
 
 
+## `FORTEC STAR 2200HD/FORTEC STAR 2200HD GSR-GN462-V2.0.abs`
+
+* **Box:** Fortec Star 2200HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** GSR-GN462 V2.0 (by the archive's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** Airoha AV2011 or AV2012 at I2C 0x63 on SCB0
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 135, SDA 134)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2014-10-29), 2014-10-29, 4194304 bytes, SHA-1 7b99fd023e54109b97c39d477ed0fa9bd29c8324
+* **Layout:** bootloader 0x000000 (1.0.0, 2009-06-18), HDCPKey 0x04EE00 (ALI3510E, 2009-11-10), MemCfg 0x04F000 (2014-10-29), maincode 0x050000 (M3503 DVB-S, 2014-10-29), bootlogo 0x250000 (2009-05-08), menu_logo 0x270000 (2009-05-08), ota_config 0x280000 (2014-03-21), biss_key 0x290000 (2011-10-09), defaultdb 0x2A0000 (1.1.0, 2014-07-11), userdb 0x2BFF80 (2014-10-29)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/451c5c1g09pgcgl/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'dump201607070955.abs' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'O149'. Boots as the M3503 family, revision B (2026-12-27): channel 149 after 75 s, the menus in French.  The front panel's keys and the remote's lead to the same screens; POWER leaves the clock on the panel.
+
+Fortec Star 2200HD with the board GSR-GN462 V2.0: a 4 MB flash image of an ALi M3510 / M3503-class box.
+
+Draws, tunes, takes the remote's keys and its front panel's.
+
+
+## `FORTECSTAR 555HD PLUS/FORTECSTAR 555HD Plus ALI3510-S13148.abs`
+
+* **Box:** Fortec Star 555HD Plus
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** ALi3510-S13148 version A/0, 2014-09-18 (on the board)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 / RDA5816 class at I2C 0x0C on SCB0 (by the registers its driver writes)
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 135, SDA 134)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2014-06-06), 2014-06-06, 4194304 bytes, SHA-1 39adce95be158209286cf858f566fef898d84850
+* **Layout:** bootloader 0x000000 (1.0.0, 2014-06-06), HDCPKey 0x04EE00 (Demo M38XX, 2009-11-10), MemCfg 0x04F000 (2014-06-06), maincode 0x050000 (M3503 DVB-S, 2014-06-06), Radioback 0x290000 (2014-09-16), Sys Data 0x2A0000 (2014-09-16), keydata 0x2B0000 (TDX-1.0.0, 2014-06-06), defaultdb 0x2C0000 (1.1.0, 2014-09-16), userdb 0x2EFF80 (2014-07-09)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/6rmqx39t8setcd5/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Flash200911272102.abs' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'OO42'. Boots as the M3503 family, revision B (2026-12-27): channel 42, Pashto 1 on AsiaSat 7, after 62 s, in English.  The front panel's keys and the remote's lead to the same screens; POWER shows "oFF " on the panel.
+
+Fortec Star 555HD Plus with the board ALi3510-S13148 (2014-09-18): a 4 MB flash image of an ALi M3510 / M3503-class box.
+
+Draws, tunes, takes the remote's keys and its front panel's.
+
+
+## `GETMECOM HD-5/GETMECOM HD-5 MSD7816-E2022-S1228.bin`
+
+* **Box:** Getmecom HD-5
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** MSD7816-E2022-S1228 (by the file's name)
+* **SoC:** MStar MSD7816 "Kronus" (MIPS, 552 MHz) (MSD7818 (chips/msd7818.py))
+* **Demodulator:** not identified: the driver asks I2C 0x68 on the first port, which nothing answers here
+* **Tuner:** not identified
+* **Flash:** 4 MB SPI
+* **Front panel:** not modelled
+* **IR coding:** nec
+* **Image:** dump, U-Boot 1.1.6, eCos application (LZMA, 2578427 bytes, 7.2 MB unpacked to 0x80000180), 2014-01-01, 4194304 bytes, SHA-1 b00d69ea08a9ce4638b5f1809ed9c8c3047f5ba1
+* **Layout:** boot block 0x000000, application (LZMA) in the clear after its header
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/skvbgow9959mfma/file), Kazmi Elecom (2019-01-20). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SPI GETMECOM HD-5_MSD7816-E2022-S1228.bin' there
+* **Simulator:** boots yes, application yes, display yes. Boots as the Samtel ST999, the other MSD7816, does (2026-12-27): 22 s after power-on its channel banner, in Indonesian; the main menu and the lists answer the remote.  Its demodulator, at I2C 0x68, is another one than the Samtel's and is not modelled, so it finds no signal.
+
+Getmecom HD-5: the 4 MB flash of an MStar MSD7816 box, read by Kazmi Elecom; its menus are in Indonesian.
+
+
 ## `GLOBO HD-XS2/140_M3511-RETAIL_PL.abs`
 
 * **Box:** Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): Polish retail build
@@ -11854,6 +11972,27 @@ The pack's second image, Sw_Globo_HD-XS2_Reta_pol_1.3.5_2015-06-22.abs, is the P
 Golden Media Uni-Box 9060 / 9080 CRCI HD PVR Class / Opticum HD X4-series (System ID 06020200) firmware 1.5.13 with the XWindow GUI and old remote table (2012-03-18) on a 4 MB SPI flash for the ALi M3602B Full HD DVB-S2 satellite receiver.
 
 Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microcontroller at I2C 0x28 on GPIO 62 / 171 (CRC-16/XMODEM protocol, " ON " -> " on "), an ALi S3501 DVB-S2 demodulator at I2C 0x33, an Airoha AV2011 tuner at I2C 0x60, and a 50-key 0x80xx remote control table ("necfirst" coding).
+
+
+## `GSR-GN410/GSR-GN410-V1.4.bin`
+
+* **Box:** unknown GSR-GN410 (the board)
+* **Type:** DVB-S2 HD satellite receiver with SCART and a USB media player
+* **Board:** GSR-GN410-V1.4 (by the file's name)
+* **SoC:** ALi M3602 class (one CPU used; chip ID 0x3603) (M3602 (chips/m3602.py), matched by the bootloader chunk's version "DVBS2_0.1.0"; chip ID 0x3603)
+* **Demodulator:** ALi S3501 at I2C 0x33 on SCB0 (the chip's own, chips/m3602.py)
+* **Tuner:** not identified: behind the demodulator
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 62, SDA 63)
+* **IR coding:** necfirst
+* **Image:** dump, 1.02.09 (the maincode chunk's, 2011-04-13); the libraries are of 2012-09-11, 2012-09-11, 4194304 bytes, SHA-1 04d5f71ea9285e5498668641eb92aef11eaf681c
+* **Layout:** bootloader 0x000000 (DVBS2_0.1.0, 2009-06-18), maincode 0x020000 (1.02.09, 2011-04-13), ota_config 0x200000 (2011-10-12), logo boot 0x210000 (2011-08-18), logo menu 0x220000 (2011-05-31), logo radio 0x228000 (2011-05-31), biss_key 0x230000 (2011-10-09), defaultdb 0x240000 (1.1.0, 2012-12-08), userdb 0x25FF80 (2012-06-21)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/cek33rdnjkpwidc/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> ' ---' -> ' O1S'. Boots as the M3602 family with the chip ID 0x3603 (2026-12-27): channel 15, JTV on Palapa D, after 47 s, in Indonesian.  Its application stops at an assertion where the MAX9670, which switches its SCART socket, does not answer at 0x4A (board_chips.py).  The chip enlarges its 608 x 430 picture to the 1080i output, which the capture does as well (gma_capture.py).  The front panel's keys and the remote's lead to the same screens.
+
+A receiver of unknown make with the board GSR-GN410-V1.4: a 4 MB flash image of an ALi M3602-class box with SCART.
+
+Draws, takes the remote's keys and its front panel's; the menus are in Indonesian.
 
 
 ## `GTMEDIA V8 UHD/GTMedia_V8UHD_V248_20231110.bin`
@@ -12193,7 +12332,7 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 * **Image:** update, jtab_fs815t_2012-02-07 (application built Feb  7 2012, U-Boot 1.1.6 of Feb  7 2012), 2012-02-07, 3095216 bytes, SHA-1 308fe746fb70e564da423e5416e346dca8f359c5
 * **Layout:** an MStar USB upgrade file: a U-Boot script (no cusid line, spi_wrc 0x80001000 -> flash 0x000000, 0x2F2AAC bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x272A8D bytes, 7319156 unpacked, loaded at 0x80000180, entered at 0x80000224)
 * **Source:** [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/jtab/jtab_fs815t_2012-02-07.rar), jTab, mirrored by Gutek (2026-11-30). Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive jtab_fs815t_2012-02-07.rar; downloaded on 2026-11-30
-* **Simulator:** boots yes, application yes, display no. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its upgrade script has no cusid line (mstar/upgrade.py takes any script with a spi_wrc line); U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its "Reset TSP CPU" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank).
+* **Simulator:** boots yes, application yes, display yes. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its upgrade script has no cusid line (mstar/upgrade.py takes any script with a spi_wrc line); U-Boot starts the application, which starts the transport-stream processor (TSP_Init: mstar/tsp.py; until 2026-12-27 it waited there for ever) and draws its installation wizard 22 s after power-on; the remote moves in it (run_dump_mstar_tsp_boxes.py).  Before that it writes a word at 0x88000FFC, just past the DRAM, where the simulator has a page for it (msd7818.BEYOND_DRAM).
 
 jTab FS-815T: a DVB-T receiver on MStar's MSD7818 ("Kronus"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file, which U-Boot runs from a USB stick.
 
@@ -12402,11 +12541,32 @@ Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 
 * **Image:** update, t105fta_430585.120809.1 (application built Aug  9 2012, U-Boot 1.1.6 of Sep 19 2011), 2012-08-09, 3159500 bytes, SHA-1 4c01e16bd6bcbebf8006100c905302d6af8a78e6
 * **Layout:** an MStar USB upgrade file: a U-Boot script (`cusid 169b 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x3025C8 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x090000: LZMA at 0x09001C, 0x2725A9 bytes, 7277428 unpacked, loaded at 0x80000180, entered at 0x80000224)
 * **Source:** [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar), Maximum, mirrored by Gutek (2026-11-30). Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive t105fta_430585.120809.1.rar; downloaded on 2026-11-30
-* **Simulator:** boots yes, application yes, display no. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its application sits at flash 0x90000; U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its "Reset TSP CPU" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank).
+* **Simulator:** boots yes, application yes, display yes. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): its application sits at flash 0x90000; U-Boot starts the application, which starts the transport-stream processor (TSP_Init: mstar/tsp.py; until 2026-12-27 it waited there for ever) and draws its installation wizard 42 s after power-on; the remote moves in it (run_dump_mstar_tsp_boxes.py).
 
 Maximum T-105 FTA PVR: a DVB-T receiver on MStar's MSD7818 ("Kronus"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.
 
 Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 0x16, LEFT 0x1B, RIGHT 0x5A, OK 0x1A, MENU 0x05, EXIT 0x45, POWER 0x59.
+
+
+## `NATE 666HD/NATE 666HD DZ03-2AHS63.abs`
+
+* **Box:** Nate 666HD ("clone model", by the archive's name)
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** DZ03-2AHS63 (by the archive's name)
+* **SoC:** ALi M3503 class (one CPU) (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** Airoha AV2011 or AV2012 at I2C 0x63, bit-banged on GPIO 121 (SCL) / 120 (SDA); the driver looks for an RDA5815S at 0x0C too
+* **Flash:** 4 MB SPI (W25Q32, by the archive's name)
+* **Front panel:** FD650K (SCL 135, SDA 134)
+* **IR coding:** necfirst
+* **Image:** dump, V1.27B7*, 2014-11-19, 4194304 bytes, SHA-1 d91faa0a048a4b546776e7eb5f3f56a32983ef47
+* **Layout:** HS63 bootloader 0x000000 (39014-02040, 2014-07-24), MemCfg 0x02F000 (2014-11-19), maincode 0x030000 (V1.27B7*, 2014-11-19), Nate 0x2B0000 (1.0.0, 2014-08-19), seeback 0x2CFF80, data 0x2E0000, defaultdb 0x2F0000 (2014-08-19), userdb 0x32FF80 (2014-11-19)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/zf5t63xteem9ced/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'backup.abs' there
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'OOO1'. Boots as the M3503 family (2026-12-27) with an HS63 bootloader and shows channel 1 after 66 s; the menus are in English.  The tuner hangs on a second I2C bus, bit-banged on GPIO 121 / 120: the driver asks for an Airoha at 0x63 and an RDA5815S at 0x0C, takes the first and tunes it.  The front panel's digits and keys are wired as on the Ferguson boxes; the keys and the remote's lead to the same screens.
+
+Nate 666HD, a clone model with the board DZ03-2AHS63: a 4 MB flash image of an ALi M3503-class box.
+
+Draws, tunes, takes the remote's keys and its front panel's.
 
 
 ## `NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN`
@@ -12428,6 +12588,48 @@ Its remote (the application's key table, MSD7818.find_key_table): UP 0x06, DOWN 
 Neosat NEO 2015 FTA: the 1 MB flash of an ALi M3328G box of 2014 (board 3328G_2028_B3 V1.0), read by Kazmi Elecom.  It has the bootloader of the 2005 M3329 board (dumps/other) in a build that insists on the M3328G's chip word, and a 2010 build of that board's application, with that board's remote and a panel driver in a chunk of its own.
 
 Its channel list holds 54 TV channels (PTV-Spor, DTV1, D-TV1, Sindh TV, DTV2, DVB-Server, DHARTI, DTV3, Sindh News, ...); the last one watched is 5, DTV2.
+
+
+## `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs`
+
+* **Box:** Neosat SX8888 HD
+* **Type:** DVB-S2 HD satellite receiver (2016)
+* **Board:** S15073 (by the file's name)
+* **SoC:** ALi M3510C by the file's name (C3503C, chip word 0x3503C000) (C3503 (chips/c3503.py))
+* **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
+* **Tuner:** ALi M3031 at I2C 0x20 (by the address the driver asks)
+* **Flash:** 4 MB SPI
+* **Front panel:** not found
+* **IR coding:** nec
+* **Image:** dump, 030101FE.0001 (maincode, 2016-8-12), 2016-08-12, 4194304 bytes, SHA-1 a6072dbb07f07fdcff3a17a78b3fb556d827ffd0
+* **Layout:** bootloader 0x000000 (1.0.0, 2015-09-24), HDCPKey 0x01FE00 (00000001, 2015-09-24), blcommondata 0x020000 (1.0.0, 2012-02-15), commondata 0x021000 (030101FE.0001, 2016-8-12), maincode 0x022000 (030101FE.0001, 2016-8-12, 2688994 bytes, 10.1 MB unpacked), osd_string 0x2D5000 (030101FE.0001, 2016-8-10), deskey 0x2EFF80 (1.0.0, 2011-12-10), Radioback 0x300000 (1.0.0, 2016-8-12), Sys Data 0x30FF80 (030101FE.0001, 2016-8-12), DefTurnRoundKey 0x320000 (1.0.0, 2016-04-16), MenuBackground 0x323000 (1.0.0, 2016-04-16), defaultdb 0x330000 (1.0.0, 2016-8-12), userdb 0x35FF80 (1.0.0, 2016-8-12)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'dump200501010400.abs' there
+* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (2026-12-27) and draws its main menu (Edit Channel, Installation, System, Tools, Media, Games) after 90 s, for there is no channel in the dump.  Not working: the remote.  The application encrypts the unique ID of the chip and compares it with 16 bytes kept in the original box (0x802AAB04); where they differ, as here, its key function (0x800D06F0) drops every key.  That is the maker's protection and is left as it is.  (Its key table is in no layout ir_remote.find_key_table knows, either.)  No activity of a front panel was seen on the GPIO pins.
+
+Neosat SX8888 HD: the 4 MB flash of an ALi M3510C box, read by Kazmi Elecom, with a photo.
+
+It draws its main menu; its remote does nothing, for the firmware blocks it outside its own box.
+
+
+## `NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin`
+
+* **Box:** Newmax NM-771 HD USB PVR
+* **Type:** DVB-S2 HD satellite receiver with USB recording
+* **Board:** HMS160S7 (by the file's name)
+* **SoC:** MStar MSD78xx "Kronus" (MIPS) (MSD7818 (chips/msd7818.py))
+* **Demodulator:** not identified: the driver asks I2C 0x0C, 0x79 and 0x60..0x63 on the first port
+* **Tuner:** not identified
+* **Flash:** 4 MB SPI (W25Q32B, by the file's name)
+* **Front panel:** two shift registers, scanned by the application (shift_panel.py) (CLK 20)
+* **IR coding:** nec
+* **Image:** dump, U-Boot, eCos application (LZMA), -, 4194304 bytes, SHA-1 c0580438bdf0226b88b9bb199fe3333d228f2da9
+* **Layout:** boot block 0x000000 (the newer one, "MSVC0000S3"), application (LZMA)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/5qyr0jiuwlzkngn/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file there, 'NEWMAX NM-771 HD USB PVR 25Q32B HMS160S7.BIN', has 1 KB of 0xFF after the 4 MB, cut off here
+* **Simulator:** boots yes, application yes, display yes, panel 'boot' -> 'OO26' -> 'NENU'. Boots as the MStar Kronus family (2026-12-27): "boot" on the panel, the channel number 0026 and, after 36 s, the box "not valid" in Arabic over the empty channel.  Its panel is two shift registers the application refreshes itself; the eight keys were found by pressing each and give the same screens as the remote's (shift_panel.py).  MENU takes ~10 s to open the first menu: the tuner and the demodulator, which nothing here answers for, are asked first.  Not working: POWER does not switch it off, and that tuner and demodulator are not modelled, so there is no signal.
+
+Newmax NM-771 HD USB PVR: a 4 MB flash image (W25Q32B) of an MStar Kronus satellite receiver, board HMS160S7.
+
+Draws, takes the remote's keys and its front panel's; the menus are in Arabic.
 
 
 ## `NOT ONLY TV LV6T BOXHD V2/usb_upgrade_all_flash.bin`
@@ -14682,7 +14884,7 @@ Its application names a "Djtuner driver" and the NIM_M3327 front end; its channe
 * **Image:** update, overmax_ovtn06 (application built Aug 24 2011, U-Boot 1.1.6 of Aug 14 2011), 2011-08-24, 3063916 bytes, SHA-1 3651f1ee0d436a69a8f2292f3885b38336bd3073
 * **Layout:** an MStar USB upgrade file: a U-Boot script (`cusid 169b 1 1`, spi_wrc 0x80001000 -> flash 0x000000, 0x2EB068 bytes, then setenv bootcmd / saveenv / reset) and the payload from file offset 0x1000: the flash from 0x000000 -- boot block, U-Boot, boot logo, and the eCos application (header DEADBEEF at 0x080000: LZMA at 0x08001C, 0x26B049 bytes, 7139508 unpacked, loaded at 0x80000180, entered at 0x80000224)
 * **Source:** [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/overmax_ovtn06.rar), Overmax, mirrored by Gutek (2026-11-30). Gutek's firmware list (https://www.gutek.com.pl/tunery_oprog_do_tunerow.htm), the archive overmax_ovtn06.rar; downloaded on 2026-11-30
-* **Simulator:** boots yes, application yes, display no. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot starts the application, which stops in TSP_Init: it starts the transport-stream processor (bank 0x1015 register 0x7A bit 2) and waits for its bit 3, which no model answers (the TSP co-processor is not modelled; a bit that merely reads set makes its "Reset TSP CPU" check fail).  Nothing is drawn (one GE command, GOP3's 1920x1080 plane blank).
+* **Simulator:** boots yes, application yes, display yes. Loaded as the flash its spi_wrc writes (mstar/upgrade.py; the rest erased): U-Boot starts the application, which starts the transport-stream processor (TSP_Init: mstar/tsp.py; until 2026-12-27 it waited there for ever) and draws its installation wizard 42 s after power-on; the remote moves in it (run_dump_mstar_tsp_boxes.py).
 
 Overmax OV-TN06: a DVB-T receiver on MStar's MSD7818 ("Kronus"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.
 
@@ -14729,6 +14931,47 @@ Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO
 Proton HD (Lemontree GUI 1.5.12, System ID 06020200, 2012-03-18) 4 MB SPI firmware for the ALi M3602B DVB-S2 Full HD satellite receiver (ported to Opticum HD X402p/X403p).
 
 Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-key 0x80xx remote control table ("necfirst" coding).
+
+
+## `S-HN4801/S-HN4801-V2.0.abs`
+
+* **Box:** unknown S-HN4801 (the board)
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** S-HN4801-V2.0 (by the file's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** ALi M3031 at I2C 0x20 on SCB0
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-03-12), 2015-03-12, 4194304 bytes, SHA-1 7b047e52763a03ea74c902c788534f9e28d6a8a0
+* **Layout:** bootloader 0x000000 (1.0.0, 2014-11-12), HDCPKey 0x06EE00 (ALI3510A, 2014-10-10), MemCfg 0x06F000 (2015-03-12), maincode 0x070000 (M3503 DVB-S, 2015-03-12), bootlogo 0x280000 (2014-11-25), Menuback 0x290000 (2015-01-23), ota_config 0x2A0000 (2014-10-21), biss_key 0x2B0000 (2015-01-28), defaultdb 0x2C0000 (1.1.0, 2015-03-12), userdb 0x2EFF80 (2015-03-12)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/g232evmuaousluk/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'O839'. Boots as the M3503 family, revision B (2026-12-27): channel 839, Qatar TV on Nilesat, after 52 s, the menus in Arabic.  Without the M3031 the application never draws.  The front panel's keys and the remote's lead to the same screens; POWER leaves the clock on the panel.
+
+A receiver of unknown make with the board S-HN4801-V2.0: a 4 MB flash image of an ALi M3510 / M3503-class box.
+
+Draws, tunes, takes the remote's keys and its front panel's; the menus are in Arabic.
+
+
+## `S-HN4907/S-HN4907-V1.0.abs`
+
+* **Box:** unknown S-HN4907 (the board)
+* **Type:** DVB-S2 HD satellite receiver with a USB media player and network
+* **Board:** S-HN4907-V1.0, 2016-05-12 (on the board)
+* **SoC:** ALi C3503 class (boots from the chip's ROM; the chunks say "3510C") (C3503 (chips/c3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB804C000)
+* **Tuner:** ALi M3031 at I2C 0x20 on SCB2
+* **Flash:** 4 MB SPI
+* **IR coding:** necfirst
+* **Image:** dump, APP 0.1 (2015-11-24), application 1.0.0@SDK4.0ja.17.0_20151106, 2015-11-24, 4194304 bytes, SHA-1 4d5340bf5c3613474f5e5db95eaa5d0a8c117eee
+* **Layout:** cboot 0x000000 (0.1, 2015-11-24), CHDCPKey 0x05FE00 (2015-11-24), cloader 0x060000 (0.1, 2015-12-21), APP 0x0B0000 (0.1, 2015-11-24), LOGO 0x2F0000 (2015-11-24), biss_key 0x310000 (2011-10-09), DDF 0x320000 (2015-11-24), user 0x34FF80 (2016-11-02)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/7w7m21pffoe7vrd/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Dump S-HN4907-V1.0 12.05.2016 4Mb.abs' there
+* **Simulator:** boots yes, application yes, display yes. Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one ("cboot", then "cloader"): it knows no 'NCRC' in a chunk's CRC field and reported "+bad app!" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The firmware drives no front-panel bus on its GPIO pins, so there are no digits and no panel keys.
+
+A receiver of unknown make with the board S-HN4907-V1.0 (2016-05-12): a 4 MB flash image of an ALi M3510C / C3503-class box.
+
+Draws, tunes and takes the remote's keys.
 
 
 ## `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.5.22_gisclub.tv.abs`
@@ -14813,6 +15056,46 @@ Uses the external Lemontree EuP standby and 4-digit 7-segment front-panel microc
 Samtel 7000 Galaxy: the 2 MB flash of an ALi M3105D box, read by Kazmi Elecom.  The application, which calls the box "Samtel 7000 Galaxy", is built on ALi's SDK 4.0 (Libcore 6.10.0, built on 18 December 2012), like the Echolink EL-9119's.
 
 The channel list holds Arabsat 5A's C-band channels (DTV1, DTV2, SABZBAAT, DHOOM, DHARTI, ..., Ahlebait, Noor TV); the last one watched is 72, Ahlebait.
+
+
+## `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin`
+
+* **Box:** Samtel ST-2900
+* **Type:** DVB-S SD satellite receiver (2010)
+* **Board:** ZB-ALI3329-5815S-V1.1 (by the file's name)
+* **SoC:** ALi M3329 (chip ID 0x3329) (M3329 (chips/m3329.py))
+* **Demodulator:** internal DVB-S
+* **Tuner:** RDA5815S (by the file's name)
+* **Flash:** 1 MB SPI
+* **Front panel:** TM1650-compatible (SCL 2, SDA 3)
+* **IR coding:** nec
+* **Image:** dump, 1.7.0 (maincode(CU-mx), 2005-2-26; panel code 1.7.0 of 2010-9-25), 2010-12-01, 1048576 bytes, SHA-1 64f957fd05dd8bd5b85f2e54fcf448100abe3ced
+* **Layout:** bootloader 0x000000 (1.1.0, 2005-2-25), pan bin 0x004400 (1.7.0, 2010-9-25), logo 0x005000 (1.0.0, 2005-4-08), defaultdb(PRC) 0x009000 (0.9.1, 2005-2-28), tuner driver 0x00B000 (1.0.0, 2007-8-01), common data 0x00B800 (1.0.1, 2005-10-18), maincode(CU-mx) 0x00C000 (1.7.0, 2005-2-26), defdb 0x070000 (1.0.0, 2010-12-01), userdb(64+64) 0x08FF80 (1.0.1, 2005-1-1)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/134oxqflacb26s0/file), Kazmi Elecom (2018-11-01). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'OO1S'. Boots as the M3329 family (2026-12-27): the 2005 board's bootloader and application (maincode(CU-mx)), as on the M3328 boxes.  " ON " and the channel number on the front panel, a TM1650-compatible chip on GPIO 2 (SCL) and 3 (SDA); MENU on the remote opens the main menu (Channel, Installation, System, Tools).  The panel's keys were not worked out.
+
+Samtel ST-2900: the 1 MB flash of an ALi M3329 box, read by Kazmi Elecom.
+
+
+## `SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN`
+
+* **Box:** Samtel ST999
+* **Type:** DVB-S2 HD satellite receiver with a USB media player (2013)
+* **Board:** MSD7816-M1310-AV2012-S13026, 2013-3-6 (printed on it)
+* **SoC:** MStar MSD7816 "Kronus" (MIPS, 552 MHz, 16-bit DDR3) (MSD7818 (chips/msd7818.py))
+* **Demodulator:** MStar MSB1310 DVB-S2 (the driver's MSB131X) on the first I2C port at 0x79
+* **Tuner:** Airoha AV2012 DVB-S2 at I2C 0x62
+* **Flash:** 4 MB SPI
+* **Front panel:** 4-digit LED (FD650K by U-Boot's "MDrv_FD650K_Init"), not modelled
+* **IR coding:** nec
+* **Image:** dump, U-Boot 1.1.6 (Jan 17 2013), eCos application, 2013-01-17, 4194304 bytes, SHA-1 87a6a511dfa57b00a0c9ebca9a110ee071dec00c
+* **Layout:** boot block 0x000000, boot logo 0x070000 (JPEG, 0x153C8 bytes), application 0x090000 (LZMA, 2635025 bytes, 7.3 MB unpacked to 0x80000180)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file), Kazmi Elecom (2019-07-09). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, photos of the box and its board and a text file).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes. Boots as the MStar Kronus of the MSD7818 boxes (2026-12-27): the boot block, U-Boot 1.1.6 ("Board: MSTAR KRNOUS") and the eCos application, which loads the MSB1310's own program (30 KB) over the hardware I2C master, sets up the AV2012 tuner and starts the transport-stream processor.  22 s after power-on it is on channel 16, ARYDigitalAsia, with its banner and "Searching...": there is no signal, and the demodulator model never locks.  The remote works: the main menu (Program, picture, channel search, time, option, system, USB), the channel list with OK, UP and DOWN, the volume, and POWER, which switches the picture off.  The front panel is not modelled.
+
+Samtel ST999: the 4 MB flash of an MStar MSD7816 box, read by Kazmi Elecom, with photos of the box and its board.
+
+The first MSD7816 and the first MStar satellite receiver here; the other MStar boxes are DVB-T ones with the MSD7818.
 
 
 ## `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs`
@@ -14956,6 +15239,48 @@ The attachment "Strong srt8115 MC6422-M3801.BIN" of the elektroda thread "Aktual
 Despite the .abs name it is a complete 4 MB flash image.
 
 
+## `STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin`
+
+* **Box:** Stargold SG-3050T2 HD
+* **Type:** DVB-T2 HD terrestrial receiver with USB recording
+* **Board:** MS8373-V2.0, 2014-12-18 (on the board)
+* **SoC:** MStar MSD7T01 "Kriti" (MIPS) (MSD7T01 (chips/msd7t01.py))
+* **Demodulator:** internal DVB-T/T2 of the MSD7T01 (not modelled)
+* **Tuner:** MaxLinear MxL608 (by its driver's messages; not modelled)
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650 (SCL 41, SDA 40)
+* **IR coding:** nec
+* **Image:** dump, U-Boot, eCos application 962377 (LZMA), 2015-03-30, 4194304 bytes, SHA-1 b4baa7aa2bd0230d10bbc5807c7dfbedd0c693cb
+* **Layout:** boot block 0x000000 ("MSVC0000S3"), U-Boot 0x010100 (LZMA), application 0x070000 (LZMA from 0x07001C)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/1t5r0u7j3ro65en/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the archive has the image twice, as 'MS8373-V2.0' and 'MS8373-V2.0 20141218.bin', and photos of the box and its board
+* **Simulator:** boots yes, application yes, display yes, panel '----' -> 'COO1' -> 'COO2'. Boots as the MStar Kriti family (2026-12-27), the first image of this chip.  The screen stays black over the empty channel, with C001 on the panel after 26 s, until a key is pressed: UP and DOWN show the channel banner, MENU the main menu (5 to 8 s later), in Russian.  Twenty Russian channels are stored.  The front panel's three keys, found by pressing every code of its chip, do what the remote's do.  Not working: POWER switches it off, but it does not come back (Restart), because the standby program's wake-up bits are not modelled; the tuner and the demodulator are not modelled either, so there is no signal.
+
+Stargold SG-3050T2 HD with the board MS8373-V2.0 (2014-12-18): a 4 MB flash image of an MStar MSD7T01 DVB-T2 receiver.
+
+Draws, takes the remote's keys and its front panel's; the menus are in Russian.
+
+
+## `STARSAT SR-2070HD/STARSAT SR-2070HD.abs`
+
+* **Box:** StarSat SR-2070HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player (2014)
+* **Board:** not named
+* **SoC:** ALi M3503 class (one CPU, chip word 0x35030001; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the address the driver asks)
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 135, SDA 134)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2014-10-22), 2014-10-22, 4194304 bytes, SHA-1 dba86cf9ca414078715ded470a9c4eef3fa514d4
+* **Layout:** bootloader 0x000000 (1.0.0, 2014-04-21), HDCPKey 0x04EE00 (Demo M35xx, 2009-11-10), MemCfg 0x04F200 (00000001, 2014-10-22), maincode 0x050000 (M3503 DVB-S, 2014-10-22, 2242160 bytes, 8.8 MB unpacked), Radioback 0x290000 (1.0.0, 2009-05-08), Sys Data 0x2A0000 (00000001, 2014-10-22), keydata 0x2B0000 (TDX-1.0.0, 2012-03-20), viakey 0x2C0000 (TDX-1.0.0, 2014-07-24), defaultdb 0x2D0000 (1.1.0, 2014-10-22), userdb 0x30FF80 (1.0.0, 2014-10-22)
+* **Source:** [receiverpoint.blogspot.com](https://www.mediafire.com/file/9ab9vzllmtdj2hu/file) (2019-06-01). Linked from https://receiverpoint.blogspot.com/2019/06/dump-flash-files-of-branded-or-original.html (MediaFire).  Added to this repository on 2026-12-27; the file is named 'DUMP STARSAT SR-2070HD BY AYMENZED .abs' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'Strt' -> 'boot'. Boots as the M3503 family, revision B (2026-12-27), and is on channel 2, $PROGRAMME NATI on Nilesat, after 78 s, in French.  Its text showed two gaps in the graphics engine's model: a font pattern whose format field holds a colour format is 1 bit per pixel, and the byte-endian bit counts for such patterns too (ge_m36f.py).  The front panel's keys work (OK opens the channel list, POWER switches the box off with "OFF " on the panel).  Not working: the remote.  The application checks its bootloader's signature with a key that only the number burnt into the original box's chip decrypts; where that fails, as here, it clears bit 0 of every code the remote sends (0x80024134), so none is in its key table.  That is the maker's protection and is left as it is.
+
+StarSat SR-2070HD: a 4 MB flash image of an ALi M3503-class box, from receiverpoint.blogspot.com.
+
+Its panel keys work; its remote does not, for the firmware blocks it outside its own box.
+
+
 ## `STARSAT SR-X4000D/ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin`
 
 * **Box:** StarSat SR-X4000D / SR-X4200D
@@ -14996,6 +15321,27 @@ Its SMT03---3.0.4 bootloader unpacks an LZMA-compressed application, which opens
 Startrack 140 HD: the 4 MB flash of an ALi M3618 box, read by Kazmi Elecom.  The M3618 is an HD chip with one CPU, as the M3612 in the Amiko HD8140; the demodulator is a separate S3501.
 
 The satellite list has 17 entries, of which one is switched on: Thaicom 5 in the C band, with 54 transponders.  There is no channel.
+
+
+## `STARTRACK 5900HD/Startrack 5900HD ALI3510A-S14064.abs`
+
+* **Box:** Startrack 5900HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player (2015)
+* **Board:** S14064 (by the file's name)
+* **SoC:** ALi M3510A by the file's name (one CPU; the M3503 family, chip word 0x35030001) (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core, NIM_S3501_0, at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the address the driver asks)
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, PAN_FD650K) (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-12-22; application 1.0.0@SDK4.0fa.13.4_20140912, Libcore 13.4n.0), 2015-12-22, 4194304 bytes, SHA-1 5f71017e17ed61c998522f0db43348404c913de4
+* **Layout:** bootloader 0x000000 (1.0.0, 2009-06-18), HDCPKey 0x02EE00 (00000001, 2009-11-10), MemCfg 0x02F200 (00000001, 2015-12-22), maincode 0x030000 (M3503 DVB-S, 2015-12-22, 2886000 bytes, 10.8 MB unpacked), keydata 0x300000 (TDX-1.0.0, 2012-03-20), Sys Data 0x310000 (00000001, 2015-12-22), bootlogo 0x320000 (1.0.0, 2015-12-22), Radioback 0x330000 (1.0.0, 2014-12-10), defaultdb 0x340000 (1.1.0, 2015-12-22), userdb 0x36FF80 (1.0.0, 2015-12-22)
+* **Source:** [kazmielecom.tech](http://www.mediafire.com/file/8uv13pu4c1c7jp2/Dump_Startrack_5900HD_ALI_3510A-_S14064.rar), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, named Flash201607031434.abs there, and a text file).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'Strt' -> 'OO17'. Boots as the M3503 family (2026-12-27).  Its bootloader has no chip in its version, only "1.0.0"; the maincode chunk's, "M3503 DVB-S", tells the family.  The chip reads as revision B: under revision A the SDK's capability task (0x80598214) cleared bit 0 of GMA layer 0's control 0xB8006300 every 0.3 s from 88 s on, and the screen stayed dark.  The front panel's FD650K shows " ON " and "Strt", and after 86 s the box is on channel 17, Zee ANMOL, with its banner.  MENU opens the main menu, with "----" on the panel.  The panel's seven keys, all on DIG4 (down, up, OK, MENU, left, right, POWER), do what the remote's do.  POWER: a dark screen and "OFF ", and the next POWER starts the box again.
+
+Startrack 5900HD: the 4 MB flash of an ALi M3510A box, read by Kazmi Elecom.
+
+It opens on channel 17, Zee ANMOL; the main menu has the pages Installation, TV, Media, Tools and Games.
 
 
 ## `STARTRACK M3328F/startrackm3328f A1-5812.bin`
@@ -15184,6 +15530,27 @@ Release notes (THT501_Release_notes_PL.txt, Polish), V1.1.5a of 2012-09-25: SD /
 The simulator runs it as the M3602 family (chips/m3602.py).
 
 Devices found in the simulator (2026-10-11, chip ID 0x3602 = enum 0x10046 of the firmware's chip-ID function at 0x80000734): the GE_M36F at 0xB800A000 with its interrupt on OS IRQ 12 = interrupt-controller line 4 (the attach at 0x8028AE40 picks the base by chip enum; the M3329 enums get 0xB8015000); the HDMI transmitter driver (EDID parser, HDCP keys in an AT88SC0404C, "HDMI Control Task") on byte registers at 0xB800A0xx too, polling bit 0 of +08 as hot-plug every 150 ms; the two demultiplexers at 0xB8022000 and 0xB8024000 (sync byte 0x47, FIFO thresholds 0x2C, united ring of 6144 packets, their tasks polling the pointers); the SPI flash controller at 0xB8000098 (SF_INS / FMT / data at +98 / +99 / +9A, polled tens of thousands of times while the application reads its flash); the tuner driver is an MxL5007T at I2C 0x60 on the first hardware master (its soft reset "ff 00" then the full init table once a model answers); the demodulator (M3101, external) is not seen on the hardware I2C masters.
+
+
+## `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN`
+
+* **Box:** TSA HM09C
+* **Type:** DVB-S SD satellite receiver (2010)
+* **Board:** TSA_M3329C_HM09C_V1.3_100109 (printed on it)
+* **SoC:** ALi M3329C (chip ID 0x3101) (M3329 (chips/m3329.py))
+* **Demodulator:** internal DVB-S (NIM_M3327_0)
+* **Tuner:** not identified
+* **Flash:** 2 MB SPI
+* **Front panel:** the chip's own scan block (PAN_HWSCAN_0), not modelled
+* **IR coding:** nec
+* **Image:** dump, 1.1.1 (maincode(AV), 2010-1-27; Libcore 1.3.1 of 2009-04-28), 2010-01-27, 2097152 bytes, SHA-1 f4a6366333dded3e9b938b214b387f1a23ec8551
+* **Layout:** bootloader 0x000000 (M3329C 1.0.5, 2009-08-10), maincode(AV) 0x010000 (1.1.1, 2010-1-27, 724513 bytes, 2.5 MB unpacked), default_lang 0x0DFD80 (1.0.0, 2007-12-05), patch 0x0DFF80 (1.0.0, 2006-03-03), logo_user 0x0F0000 (1.0.0, 2006-03-03), logo_menu 0x100000 (1.0.0, 2006-03-01), logo_radio 0x108000 (1.0.0, 2006-03-01), logo_def 0x110000 (1.0.0, 2006-03-01), defaultdb(PRC) 0x118000 (0.9.1, 2005-2-28), userdb(64+64) 0x15FF80 (1.0.1, 2005-1-1)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/luhh9nznl5lhhdd/Dump_TSA_M3329C_HM09C_V1.3_100109.rar/file), Kazmi Elecom (2019-07-08). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive holds the dump, a photo of the board and a text file).  Added to this repository on 2026-12-27
+* **Simulator:** boots yes, application yes, display yes. Boots as the M3329 family (2026-12-27).  The dump was taken in standby: the application starts, finds that, and jumps back into the bootloader's standby loop after some 20 s, with a dark screen.  POWER on the remote starts it again, and 21 s later it is on channel 1, ARYNewsAsia on Asiasat 3S, with its banner.  MENU opens the main menu (Channel, Installation, System, Tools, Game), and POWER switches the box off again.  The remote's customer code is 0x807F; the bootloader has two wake codes, that remote's POWER, 0x807F00FF, and another's, 0x020250AF.  The front panel is on the chip's own scan block (PAN_HWSCAN_0), which is not modelled.
+
+TSA HM09C: the 2 MB flash of an ALi M3329C box, read by Kazmi Elecom, with a photo of the board.
+
+The dump was taken in standby, so it needs POWER on the remote before it shows anything.
 
 
 ## `urz0195_full_dump(ESMTF25L3204).bin`

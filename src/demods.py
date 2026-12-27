@@ -28,6 +28,14 @@ which 7-bit address, is its dump sidecar's device.demodModel
     patch-decompression ready bit 0 at 0x110048, core running (reset = 0) at
     0x110840, core ready word 0x5AA57FF7 at 0x0000A0, and idle command mailbox
     0x0000 at 0x000200 so AVL_Init completes without a 50-poll timeout.
+  * MStar MSB131x (the MSB1310 of the MSD7816 boards, a DVB-S2 demodulator; the
+    application's driver calls it MSB131X), 7-bit address 0x79, spoken to in
+    MStar's serial-debug protocol: one-byte messages open, close and set up the
+    port (0x80 / 0x81 choose its program memory or its registers), 0x10 and a
+    32-bit big-endian address start a write, or set where the next read is.  The
+    driver loads the chip's own 30 KB program at 0x8000 and polls registers
+    0x0990 and 0x13FE for a lock.  Memory only: the program is not run, and it
+    never locks.
 """
 from ali.i2c_scb import RegisterSlave
 
@@ -254,8 +262,41 @@ class AVL6862A(AVL6862):
     READ_ONLY = {**AVL6862.READ_ONLY, 0x108003: 0x0F}
 
 
+class MSB131x:
+    ADDRESS = 0x79
+
+    def __init__(self, tuned=None):
+        self.spaces = ({}, {})          # program memory, registers: address -> byte
+        self.space = 1
+        self.address = 0
+        self.signal = False
+        self.tuned = tuned
+
+    def locked(self):
+        return False                    # (what its driver reads at a lock is not known yet)
+
+    def set_signal(self, on=True):
+        self.signal = bool(on)
+
+    def write(self, data):
+        if len(data) == 1:
+            if data[0] in (0x80, 0x81):
+                self.space = data[0] & 1
+        elif len(data) >= 5 and data[0] == 0x10:
+            self.address = int.from_bytes(data[1:5], "big")
+            for i, byte in enumerate(data[5:]):
+                self.spaces[self.space][self.address + i] = byte
+        return True
+
+    def read(self, n):
+        memory, at = self.spaces[self.space], self.address
+        self.address += n
+        return bytes(memory.get(at + i, 0) for i in range(n))
+
+
 MODELS = {
     "atbm7812": ATBM7812,
+    "msb131x": MSB131x,
     "avl6762": AVL6762,
     "avl6862": AVL6862,
     "avl6862a": AVL6862A,

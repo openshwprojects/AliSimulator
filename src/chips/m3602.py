@@ -88,7 +88,7 @@ class M3602(ChipFamily):
     @classmethod
     def matches(cls, image):
         raw = bytes(memoryview(image)[:0x100])
-        if b"DVBS2---" in raw:
+        if b"DVBS2---" in raw or b"DVBS2_" in raw:         # (the GSR-GN410's: "DVBS2_0.1.0")
             return True
         for _offset, name, version in chunk_chain(image):
             if name == "HDCPKey" and version.startswith(("Demo s3602", "S3606")):
@@ -155,9 +155,10 @@ class M3602(ChipFamily):
         # VIP3 "M3606c 1.1.3" and Openbox S16 EU "S3606H-1.0.0") compute a 4 MB
         # flash base (0xAFC00000) under 0x3602 and overflow past 0xB0000000 when
         # reading chunks above 4 MB; on M3606 / C3603 silicon (0x3603) they use
-        # the 16 MB flash base 0xAF000000.
+        # the 16 MB flash base 0xAF000000.  The GSR-GN410's ("DVBS2_0.1.0") stops
+        # at an sdbbp while it draws its first screen under 0x3602.
         if type(self) is M3602 and self.sim.rom_image:
-            if any(version.startswith(("M3606", "S3606", "370"))
+            if any(version.startswith(("M3606", "S3606", "370", "DVBS2_"))
                    for _o, _n, version in chunk_chain(self.sim.rom_image)):
                 return C3603
         return super().default_chip_id()

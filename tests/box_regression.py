@@ -1,0 +1,59 @@
+"""
+Boots boxes of the catalog until their first full screen, then presses one key: the part
+the run_dump_new_boxes_*.py tests share.
+"""
+import numpy as np
+
+from front_panel import make_panel
+from screen_regression import count_colours
+from simulator import AliMipsSimulator, flash_size_for
+
+
+def run_until(sim, seconds, condition=lambda: False):
+    until = sim._vtime() + seconds
+    while sim._vtime() < until:
+        sim.run(max_instructions=sim.instruction_count + 1_000_000)
+        if condition():
+            return True
+    return False
+
+
+def check_boxes(boxes):
+    """boxes: (image, family, colours of its first full screen, limit in s of the firmware's
+    time, key -- "panel ...": a front-panel button; None: the screen only has to stay on).
+    Prints every check and returns the failed ones."""
+    failures = []
+
+    def check(ok, text):
+        print(f"  [{'PASS' if ok else 'FAIL'}] {text}")
+        if not ok:
+            failures.append(text)
+
+    for dump, family, colours, limit, key in boxes:
+        name = dump.split("/")[0]
+        sim = AliMipsSimulator(rom_size=flash_size_for(dump), log_handler=lambda m: None)
+        sim.setSPIDump(False)
+        sim.setUartHandler(lambda c: None)
+        panel, buttons, _description = make_panel(dump, log_handler=lambda m: None)
+        panel.dump_enabled = False
+        sim.setGpioHandler(panel.on_gpio_write)
+        sim.loadFile(dump)
+        sim.attach_tuner()
+        drawn = run_until(sim, limit, lambda: count_colours(sim.capture_screen()) >= colours)
+        check(type(sim.chip).__name__ == family and drawn,
+              f"{name}: {type(sim.chip).__name__}, drawn after {sim._vtime():.0f} s of the firmware's time")
+        if not drawn:
+            continue
+        run_until(sim, 14)
+        before = sim.capture_screen().copy()
+        if key is None:
+            check(count_colours(before) >= colours, f"{name}: the screen stays on")
+            continue
+        if key.startswith("panel "):
+            panel.press_key(dict(buttons)[key.split()[1]])
+        else:
+            sim.press_key(key)
+        # (15 s: the Newmax NM-771 asks its tuner, which nothing answers for, before its menu opens)
+        moved = run_until(sim, 15, lambda: np.count_nonzero((sim.capture_screen() != before).any(-1)) > 5000)
+        check(moved, f"{name}: {key} changes the screen")
+    return failures

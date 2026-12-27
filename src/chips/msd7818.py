@@ -12,6 +12,13 @@ Korr HD128 and the Maximum T-105; header 0xDEADBEEF; loaded at 0x80000180,
 entered at 0x80000224).  The manufacturers' USB upgrade files are loaded as
 the flash they write (mstar/upgrade.py).
 
+The MSD7816 of DVB-S2 receivers (the Samtel ST999's board
+"MSD7816-M1310-AV2012-S13026") is the same Kronus to its firmware: the same boot
+block and U-Boot ("Board: MSTAR KRNOUS"), the same registers, an application built
+from the satellite side of MStar's sources ("DVBS/app/...").  Its front end is on
+the I2C master's first port (mstar/iic.py): an MSB1310 demodulator (demods.MSB131x)
+and an AV2012 tuner.
+
 What the boot code waits for, all modelled as ready at once (ReadyBits):
   MIU0 (bank 0x1012) register 0x00 bit 15: the DDR initialisation done
   MIU0 register 0x70 bit 15: the memory self-test (BIST) done, bits 13-14 (fail) clear
@@ -23,17 +30,15 @@ What the boot code waits for, all modelled as ready at once (ReadyBits):
   JPD (bank 0x1017) register 0x18 bit 1: the JPEG decoder's error event, so
     U-Boot gives its boot logo up at once instead of after its 3 s timeout
     (the logo is not decoded)
-Not modelled: the TSP co-processor (bank 0x1015), whose start the 2011
-applications (Overmax OV-TN06, Maximum T-105, jTab FS-815T, Elpio HD2618N)
-wait for in TSP_Init (register 0x7A bit 3 after they set bit 2; a bit that
-merely reads set makes their "Reset TSP CPU" check fail instead), and the
-USB host, on which the Manta DVBT02's U-Boot looks for an upgrade at boot.
-The audio DSPs' command / acknowledge handshake is mstar/audio.py.
+Not modelled: the USB host, on which the Manta DVBT02's U-Boot looks for an
+upgrade at boot.  The audio DSPs' command / acknowledge handshake is
+mstar/audio.py, the start of the TSP and its CPU, which the applications of 2011
+and the MSD7816's do not go on without, mstar/tsp.py.
 """
 import struct
 
 import platforms
-from mstar import reg
+from mstar import gpio, reg
 from uc_const import UC_MIPS_REG_PC
 from .base import ChipFamily, ReadyBits, count_lui
 
@@ -49,12 +54,13 @@ READY = {
 def is_mstar_image(image):
     """An MStar MIPS boot image: its first code programs the RIU (lui $r,
     0xBF00 / 0xBF20 all over the boot block) and the PM code's MDrv_ strings
-    are in the clear."""
+    are in the clear -- or, in the boot blocks that start with a jump over their
+    date (the Newmax NM-771's, 2013), MStar's version mark "MSVC00"."""
     head = bytes(image[:0x10000])
     if len(head) < 0x1000:
         return False
     riu = count_lui(head, 0xBF20) + count_lui(head, 0xBF00)
-    return riu >= 32 and (b"MDrv_PM" in bytes(image[:0x80000]) or b"MIU_U4" in head)
+    return riu >= 32 and (b"MDrv_PM" in bytes(image[:0x80000]) or b"MIU_U4" in head or b"MSVC00" in head)
 
 
 # The applications' key codes (MStar's KEY_* numbers; the same in every
@@ -68,11 +74,29 @@ KEY_CODES = {
     'UP': 0x0B, 'POWER': 0x0C, 'MENU': 0x0D, 'EXIT': 0x0F, 'DOWN': 0x10, 'RIGHT': 0x11, 'OK': 0x12, 'LEFT': 0x13,
     **{str(d): 0x14 + d for d in range(10)},
 }
+# The satellite applications have two of them the other way round: 0x0F opens the
+# main menu and 0x0D leaves it (each pressed on the Samtel ST999)
+SATELLITE_KEY_CODES = {**KEY_CODES, 'MENU': 0x0F, 'EXIT': 0x0D}
+SATELLITE_SOURCES = b"/DVBS/app/"           # a path in their assertions' texts
+
+
+# Past the 128 MB of DRAM: the jTab FS-815T's application leaves a mark at 0x88000FFC
+# (MApp_DataBase_RestoreDefaultSystem, 0x8015D824) and never reads it.  What the chip has
+# there is not known -- not the DRAM again, whose 0xFFC is code --, so: memory of its own.
+# The Newmax NM-771's boot block has its variables and its stack there (from 0x88001C40 down)
+# until the DRAM is started: it sets the data cache's tags for 0x88000000 with CACHE 9 and uses
+# the cache as RAM, 8 KB
+BEYOND_DRAM, BEYOND_DRAM_SIZE = 0x08000000, 0x2000
 
 
 class MSD7818(ChipFamily):
     name = "MSD7818"
+    codename = "Kronus"
     platform = platforms.MSTAR
+    # what the MSD7T01 (msd7t01.py) has otherwise
+    ready_bits = READY
+    pads = gpio.KRONUS
+    gop_unit = 8                    # bytes per unit of the GOP's addresses and widths
 
     def remote_frame(self, key):
         """(address, command, address_hi) of the NEC frame for a key name of
@@ -96,9 +120,15 @@ class MSD7818(ChipFamily):
             self.key_table = self.find_key_table(ram)
             if not self.key_table:
                 raise RuntimeError("no remote key table in RAM (has the application started?)")
-        if KEY_CODES[name] not in self.key_table:
+            self.key_codes = self.application_key_codes(ram)
+        code = self.key_codes[name]
+        if code not in self.key_table:
             raise KeyError(f"key {key!r} is not in the application's key table")
-        return address, self.key_table[KEY_CODES[name]], address_hi
+        return address, self.key_table[code], address_hi
+
+    def application_key_codes(self, ram):
+        """What the application in RAM calls the keys (KEY_CODES or another naming)."""
+        return SATELLITE_KEY_CODES if SATELLITE_SOURCES in ram[:0x01000000].tobytes() else KEY_CODES
 
     _KEY_SPAN = (KEY_CODES['UP'], KEY_CODES['9'])
 
@@ -117,7 +147,33 @@ class MSD7818(ChipFamily):
         lo, hi = cls._KEY_SPAN
         for first, last in zip(edges[::2], edges[1::2]):        # entries first..last
             if key[first] <= lo and key[last] >= hi:
-                return {int(k): int(c) for k, c in zip(key[first:last + 1], cmd[first:last + 1]) if c != 0xFF}
+                table = {int(k): int(c) for k, c in zip(key[first:last + 1], cmd[first:last + 1]) if c != 0xFF}
+                if KEY_CODES['DOWN'] in table and KEY_CODES['OK'] in table:     # (not a table of the numbers 0, 1, 2 ...)
+                    return table
+        return cls._find_unordered_key_table(key, cmd)
+
+    @staticmethod
+    def _find_unordered_key_table(key, cmd):
+        """The same table in no order, as the builds that know several remotes have
+        them (the Newmax NM-771's eight, one after the other): the first with every
+        key of KEY_CODES, each key and command once.  The first is the remote whose
+        customer code the application gives the IR receiver."""
+        import numpy as np
+        wanted = set(KEY_CODES.values())
+        entry = ((key > 0) & (key < 0x80) & (cmd < 0xFF)).astype(np.int8)
+        edges = np.flatnonzero(np.diff(np.concatenate(([0], entry, [0]))))
+        for first, last in zip(edges[::2], edges[1::2]):
+            if last - first < len(wanted):
+                continue
+            table = {}
+            for k, c in zip(key[first:last].tolist(), cmd[first:last].tolist()):
+                if k in table:                                  # the next remote's, or no table
+                    if wanted <= table.keys() and len(set(table.values())) == len(table):
+                        return table
+                    table = {}
+                table[k] = c
+            if wanted <= table.keys() and len(set(table.values())) == len(table):
+                return table
         return {}
 
     @classmethod
@@ -126,14 +182,21 @@ class MSD7818(ChipFamily):
 
     def install(self):
         from mstar.audio import AudioDsps
-        self.ready = ReadyBits(self.sim, READY)
+        self.ready = ReadyBits(self.sim, self.ready_bits)
+        self.sim.mstar_pads.attach(self.pads)
+        self.sim.mstar_gop.unit = self.gop_unit
         self.audio = AudioDsps(self.sim)
         self._idle_hook = None
         self._forget_application()
         self.sim.slice_services.append(self._idle_service)
+        self._beyond = [seg + BEYOND_DRAM for seg in (0x00000000, 0x80000000, 0xA0000000)] if self.sim.ram_size == BEYOND_DRAM else []
+        for address in self._beyond:
+            self.sim.mu.mem_map(address, BEYOND_DRAM_SIZE)
 
     def uninstall(self):
         super().uninstall()
+        for address in self._beyond:
+            self.sim.mu.mem_unmap(address, BEYOND_DRAM_SIZE)
         self._forget_application()
 
     def _forget_application(self):
@@ -143,6 +206,7 @@ class MSD7818(ChipFamily):
             self._idle_hook = None
         self.idle_head = None           # the eCos idle thread's loop, once found (find_idle_loop)
         self.key_table = {}             # the remote's key table, once read (find_key_table)
+        self.key_codes = KEY_CODES      # ... and what its application calls the keys
 
     # The eCos idle thread runs whenever every task waits -- most of the time
     # once the menus are up -- and counts its passes:
@@ -201,7 +265,7 @@ class MSD7818(ChipFamily):
         pass                            # (the chip names itself in its own registers: none modelled yet)
 
     def label(self):
-        return f"{self.name} (MStar Kronus)"
+        return f"{self.name} (MStar {self.codename})"
 
     def code_ranges(self):
         # U-Boot runs from the top of the 128 MB (its exception vectors at
@@ -217,10 +281,10 @@ class MSD7818(ChipFamily):
     @staticmethod
     def app_header(image):
         """The eCos application's header (DEADBEEF), on a 64 KB boundary from
-        flash offset 0x80000 (the TE 2040's and the WIWA boxes'; 0x90000 on the
-        KORR HD128): (load address, entry, compressed offset, compressed size)
+        flash offset 0x70000 (the SG-3050T2's; 0x80000 on the TE 2040 and the WIWA
+        boxes, 0x90000 on the KORR HD128): (load address, entry, compressed offset, compressed size)
         or None."""
-        for at in range(0x80000, min(len(image), 0x200000), 0x10000):
+        for at in range(0x70000, min(len(image), 0x200000), 0x10000):
             if bytes(image[at:at + 4]) == b"\xDE\xAD\xBE\xEF":
                 size, load, entry, offset = struct.unpack_from(">IIII", image, at + 4)
                 return load, entry, offset, size

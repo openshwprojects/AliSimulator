@@ -381,6 +381,16 @@ class Ge:
         colr = self.col(r(0x70), r(0x71))
         raw = FMT_BITS.get(dfmt) == 8
         en = r(0x00) & ~(0x44 if raw else 0x40)
+        if x0 == x1 or y0 == y1:                              # along a row or a column: its pixels at once
+            xs = np.arange(max(min(x0, x1), clip[0]), min(max(x0, x1), clip[2]) + 1)
+            ys = np.arange(max(min(y0, y1), clip[1]), min(max(y0, y1), clip[3]) + 1)
+            if len(xs) and len(ys):
+                d = self.read_px(dbase, dpitch, dfmt, xs, ys, raw_index=raw)
+                out = self.combine(np.broadcast_to(colr, (len(ys), len(xs), 4)), d, en)
+                self.write_px(dbase, dpitch, dfmt, xs, ys, out)
+                t['w'] = max(t['w'], int(xs[-1]) + 1)
+                t['h'] = max(t['h'], int(ys[-1]) + 1)
+            return
         for i in range(n):
             x = x0 + (x1 - x0) * i // max(n - 1, 1)
             y = y0 + (y1 - y0) * i // max(n - 1, 1)

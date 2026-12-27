@@ -1,0 +1,51 @@
+{
+  "file": "STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin",
+  "device": {
+    "brand": "Stargold",
+    "model": "SG-3050T2 HD",
+    "type": "DVB-T2 HD terrestrial receiver with USB recording",
+    "board": "MS8373-V2.0, 2014-12-18 (on the board)",
+    "soc": "MStar MSD7T01 \"Kriti\" (MIPS)",
+    "family": "MSD7T01 (chips/msd7t01.py)",
+    "demod": "internal DVB-T/T2 of the MSD7T01 (not modelled)",
+    "tuner": "MaxLinear MxL608 (by its driver's messages; not modelled)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650",
+      "scl": 41,
+      "sda": 40
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "U-Boot, eCos application 962377 (LZMA)",
+    "date": "2015-03-30",
+    "size": 4194304,
+    "sha1": "b4baa7aa2bd0230d10bbc5807c7dfbedd0c693cb",
+    "layout": "boot block 0x000000 (\"MSVC0000S3\"), U-Boot 0x010100 (LZMA), application 0x070000 (LZMA from 0x07001C)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/1t5r0u7j3ro65en/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the archive has the image twice, as 'MS8373-V2.0' and 'MS8373-V2.0 20141218.bin', and photos of the box and its board"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "----",
+      "COO1",
+      "COO2"
+    ],
+    "note": "Boots as the MStar Kriti family (2026-12-27), the first image of this chip.  The screen stays black over the empty channel, with C001 on the panel after 26 s, until a key is pressed: UP and DOWN show the channel banner, MENU the main menu (5 to 8 s later), in Russian.  Twenty Russian channels are stored.  The front panel's three keys, found by pressing every code of its chip, do what the remote's do.  Not working: POWER switches it off, but it does not come back (Restart), because the standby program's wake-up bits are not modelled; the tuner and the demodulator are not modelled either, so there is no signal."
+  },
+  "desc": [
+    "Stargold SG-3050T2 HD with the board MS8373-V2.0 (2014-12-18): a 4 MB flash image of an MStar MSD7T01 DVB-T2 receiver.",
+    "Draws, takes the remote's keys and its front panel's; the menus are in Russian."
+  ]
+}

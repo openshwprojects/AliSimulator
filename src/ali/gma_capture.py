@@ -742,7 +742,9 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
     In an SD or 1080i output mode the regions are drawn at the size their
     bitmaps have, at the scaled-back position (the display engine's scaling
     undone, see output_scale), so the picture is what the TV shows, at the
-    OSD's own resolution.  m3327_palettes: the M3329's OSD layers' palettes
+    OSD's own resolution; a bitmap the display engine enlarges beyond that (the
+    GSR-GN410's 608 x 430 one in a 1622 x 806 window of its 1080i output) is
+    enlarged to its window's size on the canvas.  m3327_palettes: the M3329's OSD layers' palettes
     (chips/m3329.Osd) -- its regions are drawn too, scaled from its output
     frame to the canvas like the M3602's."""
     W, H = screen
@@ -750,7 +752,7 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
     info = {'layers': [], 'output_scale': (fx, fy)}
     active_heads = []
     matrix = bool(head_matrix and dev[0])
-    lines, _out = output_mode(dev)
+    lines, out_size = output_mode(dev)
     bt709 = not lines or lines >= 750           # (the TV decodes an HD output as BT.709; not yet set up: HD)
     for layer in range(len(LAYER_REGS)):
         enabled, heads = layer_heads(ram, dev, layer, ycbcr_bit=ycbcr_bit, matrix=matrix)
@@ -762,7 +764,7 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
         for h in heads:
             if not h['enable'] or not h['bitmap']:
                 continue
-            if (fx, fy) != (1.0, 1.0) and h['x1'] >= h['x0'] and h['y1'] >= h['y0']:
+            if out_size and h['x1'] >= h['x0'] and h['y1'] >= h['y0']:
                 # the window the output shows, scaled back to the bitmap's pixels --
                 # only when the bitmap was scaled to the output; a Full HD 1920 x 1080
                 # bitmap shown 1:1 on a 1080i/1080p output (e.g. Amiko HD8260+) is
@@ -772,7 +774,9 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
                 vh = round((h['y1'] - h['y0'] + 1) * fy)
                 pitch_px = h['pitch'] * 8 // ge_m36f.BPP.get(h['format'], 8) if h['pitch'] else 0
                 src_w = h.get('bitmap_w') or pitch_px
-                if fx < 1.0 and src_w > vw + 16 and out_w <= pitch_px + 16:
+                if (fx, fy) == (1.0, 1.0) and vw <= pitch_px + 16:
+                    pass
+                elif fx < 1.0 and src_w > vw + 16 and out_w <= pitch_px + 16:
                     h = dict(h, resample=(fx, fy))
                 elif vw <= pitch_px + 16:
                     # (a window a few pixels wider than the bitmap is the firmware's own
@@ -782,6 +786,9 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
                     h = dict(h, x0=round(h['x0'] * fx), y0=round(h['y0'] * fy))
                     h['x1'], h['y1'] = h['x0'] + vw - 1, h['y0'] + vh - 1
                     h['scaled_back'] = (fx, fy)
+                elif h['bitmap_w'] and h['bitmap_h'] and h['bitmap_w'] <= pitch_px:
+                    h = dict(h, enlarged=(vw, vh, round(h['x0'] * fx), round(h['y0'] * fy)))
+                    h['x1'], h['y1'] = h['x0'] + h['bitmap_w'] - 1, h['y0'] + h['bitmap_h'] - 1
             active_heads.append(h)
     info['m3602_layers'] = m3602_layers(ram, dev)
     if m3327_palettes is not None:
@@ -794,7 +801,7 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
             out = np.empty((H, W, 3), np.uint8)
             out[...] = background
             return out, info
-        if len(active_heads) == 1 and not active_de and 'resample' not in active_heads[0]:
+        if len(active_heads) == 1 and not active_de and not {'resample', 'enlarged'} & active_heads[0].keys():
             res = _render_head_on_bg(ram, active_heads[0], screen, background)
             if res is not None:
                 return res, info
@@ -818,6 +825,9 @@ def capture(ram, dev, screen=(1280, 720), background=(0, 0, 0), m3327_palettes=N
             rh, rw = rgba.shape[:2]
             rgba = _resample_to(rgba, max(1, round(rh * ry)), max(1, round(rw * rx)))
             x, y = round(x * rx), round(y * ry)
+        elif 'enlarged' in h:
+            tw, th, x, y = h['enlarged']
+            rgba = _resample_to(np.ascontiguousarray(rgba), th, tw)
         _blend(canvas, rgba, x, y)
     # the M3602's layers (the T50), in the output's coordinates: scaled up to the canvas
     for layer in info['m3602_layers']:

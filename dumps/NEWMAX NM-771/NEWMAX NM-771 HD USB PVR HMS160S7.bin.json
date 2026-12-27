@@ -1,0 +1,52 @@
+{
+  "file": "NEWMAX NM-771 HD USB PVR HMS160S7.bin",
+  "device": {
+    "brand": "Newmax",
+    "model": "NM-771 HD USB PVR",
+    "type": "DVB-S2 HD satellite receiver with USB recording",
+    "board": "HMS160S7 (by the file's name)",
+    "soc": "MStar MSD78xx \"Kronus\" (MIPS)",
+    "family": "MSD7818 (chips/msd7818.py)",
+    "demod": "not identified: the driver asks I2C 0x0C, 0x79 and 0x60..0x63 on the first port",
+    "tuner": "not identified",
+    "flash": "4 MB SPI (W25Q32B, by the file's name)",
+    "panel": {
+      "chip": "two shift registers, scanned by the application (shift_panel.py)",
+      "clk": 20,
+      "data": 19,
+      "key": 18
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "U-Boot, eCos application (LZMA)",
+    "date": null,
+    "size": 4194304,
+    "sha1": "c0580438bdf0226b88b9bb199fe3333d228f2da9",
+    "layout": "boot block 0x000000 (the newer one, \"MSVC0000S3\"), application (LZMA)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/5qyr0jiuwlzkngn/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file there, 'NEWMAX NM-771 HD USB PVR 25Q32B HMS160S7.BIN', has 1 KB of 0xFF after the 4 MB, cut off here"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "boot",
+      "OO26",
+      "NENU"
+    ],
+    "note": "Boots as the MStar Kronus family (2026-12-27): \"boot\" on the panel, the channel number 0026 and, after 36 s, the box \"not valid\" in Arabic over the empty channel.  Its panel is two shift registers the application refreshes itself; the eight keys were found by pressing each and give the same screens as the remote's (shift_panel.py).  MENU takes ~10 s to open the first menu: the tuner and the demodulator, which nothing here answers for, are asked first.  Not working: POWER does not switch it off, and that tuner and demodulator are not modelled, so there is no signal."
+  },
+  "desc": [
+    "Newmax NM-771 HD USB PVR: a 4 MB flash image (W25Q32B) of an MStar Kronus satellite receiver, board HMS160S7.",
+    "Draws, takes the remote's keys and its front panel's; the menus are in Arabic."
+  ]
+}

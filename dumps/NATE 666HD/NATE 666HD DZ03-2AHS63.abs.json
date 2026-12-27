@@ -1,0 +1,60 @@
+{
+  "file": "NATE 666HD DZ03-2AHS63.abs",
+  "device": {
+    "brand": "Nate",
+    "model": "666HD (\"clone model\", by the archive's name)",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "DZ03-2AHS63 (by the archive's name)",
+    "soc": "ALi M3503 class (one CPU)",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "Airoha AV2011 or AV2012 at I2C 0x63, bit-banged on GPIO 121 (SCL) / 120 (SDA); the driver looks for an RDA5815S at 0x0C too",
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    },
+    "flash": "4 MB SPI (W25Q32, by the archive's name)",
+    "panel": {
+      "chip": "FD650K",
+      "scl": 135,
+      "sda": 134
+    },
+    "irCoding": "necfirst",
+    "gpioI2c": {
+      "scl": 121,
+      "sda": 120
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "V1.27B7*",
+    "date": "2014-11-19",
+    "size": 4194304,
+    "sha1": "d91faa0a048a4b546776e7eb5f3f56a32983ef47",
+    "layout": "HS63 bootloader 0x000000 (39014-02040, 2014-07-24), MemCfg 0x02F000 (2014-11-19), maincode 0x030000 (V1.27B7*, 2014-11-19), Nate 0x2B0000 (1.0.0, 2014-08-19), seeback 0x2CFF80, data 0x2E0000, defaultdb 0x2F0000 (2014-08-19), userdb 0x32FF80 (2014-11-19)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/zf5t63xteem9ced/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'backup.abs' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " On ",
+      " on ",
+      "Strt",
+      "OOO1"
+    ],
+    "note": "Boots as the M3503 family (2026-12-27) with an HS63 bootloader and shows channel 1 after 66 s; the menus are in English.  The tuner hangs on a second I2C bus, bit-banged on GPIO 121 / 120: the driver asks for an Airoha at 0x63 and an RDA5815S at 0x0C, takes the first and tunes it.  The front panel's digits and keys are wired as on the Ferguson boxes; the keys and the remote's lead to the same screens."
+  },
+  "desc": [
+    "Nate 666HD, a clone model with the board DZ03-2AHS63: a 4 MB flash image of an ALi M3503-class box.",
+    "Draws, tunes, takes the remote's keys and its front panel's."
+  ]
+}
