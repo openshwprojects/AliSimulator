@@ -1,0 +1,56 @@
+{
+  "file": "STARGOLD SG-1700HD ALI3510A.bin",
+  "device": {
+    "brand": "Stargold",
+    "model": "SG-1700HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "ALi 3510A (by the file's name)",
+    "soc": "ALi M3503 class (one CPU; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0",
+    "tunerModel": {
+      "chip": "rda5815",
+      "address": 12
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 88,
+      "sda": 114
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-11-18)",
+    "date": "2015-11-18",
+    "size": 4194304,
+    "sha1": "ece79dec667461a7639522ad342636eba33cf91c",
+    "layout": "bootloader 0x000000 (2009-06-18), HDCPKey 0x02EE00, MemCfg 0x02F200, maincode 0x030000 (M3503 DVB-S, 2015-11-18), Radioback 0x2B0000, Sys Data 0x2C0000, keydata 0x2D0000 (TDX, 2012-03-20), viakey 0x2E0000 (TDX, 2014-07-24), defaultdb 0x2F0000 (2015-11-18), userdb 0x31FF80"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/gdjagry1wi7d7qz/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-02-10",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'M3510A F1 F2 Ali3510 Green goto flash.BIN' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "ON  ",
+      "----",
+      "OO3S"
+    ],
+    "note": "Boots as the M3503 family (2026-12-27): channel 35, Zee News on AsiaSat 7 (C band), after 62 to 74 s, in English.  The Tiger 7110 Plus and the Starmax 3000 Spark run the same application with other settings.  The front panel's seven keys and the remote's lead to the same screens; POWER shows \"OFF \" on the panel."
+  },
+  "desc": [
+    "Stargold SG-1700HD: a 4 MB flash image of an ALi M3510A / M3503-class box.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

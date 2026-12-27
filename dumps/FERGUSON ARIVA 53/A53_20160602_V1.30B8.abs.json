@@ -10,7 +10,8 @@
     "demod": "internal DVB-S2 (NIM_S3505_0 at 0xB804C000)",
     "tuner": "ALi M3031 at I2C 0x20",
     "flash": "8 MB SPI",
-    "panel": null,
+    "panel": {"chip": "FD650K (TM1650-compatible, on external IR/LED sensor)", "scl": 192, "sda": 202},
+    "gpioPullUps": [30],
     "irCoding": "ext00",
     "tunerModel": {
       "chip": "m3031",
@@ -37,8 +38,8 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": null,
-    "note": "Boots as the single-CPU C3503 family (chips/c3503.py, run_dump_a53_130b8_app_starts.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in 0xB8000300 (\"RingOSDelay=296.29600(ns)\"), prints \"CRC Check Result : Pass\", and unpacks the maincode (\"V1.30B8*\") to 0x80000200.  Passes the C3503C (0x10050) / OTP product 5 board check, initializes the internal DVB-S2 demodulator at 0xB804C000 and the ALi M3031 tuner at I2C 0x20 (\"M3031\" on UART), and starts its application tasks."
+    "panelText": [" On ", " on ", "Strt", "nenu"],
+    "note": "Boots as the single-CPU C3503 family (chips/c3503.py, run_dump_a53_130b8_app_starts.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in 0xB8000300 (\"RingOSDelay=296.29600(ns)\"), prints \"CRC Check Result : Pass\", and unpacks the maincode (\"V1.30B8*\") to 0x80000200.  Passes the C3503C (0x10050) / OTP product 5 board check, initializes the internal DVB-S2 demodulator at 0xB804C000 and the ALi M3031 tuner at I2C 0x20 (\"M3031\" on UART), and starts its application tasks.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): \" On \", \" on \", \"Strt\", \"nenu\", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed \"LnbP\"."
   },
   "desc": [
     "Ferguson Ariva 53 official firmware V1.30B8 (2016-06-02) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.",

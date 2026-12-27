@@ -14,7 +14,11 @@
       "address": 32
     },
     "flash": "4 MB SPI",
-    "panel": null,
+    "panel": {
+      "chip": "FD650K (TM1650-compatible, PAN_FD650K)",
+      "scl": 192,
+      "sda": 202
+    },
     "irCoding": "necfirst"
   },
   "image": {
@@ -37,11 +41,16 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": [],
-    "note": "Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one (\"cboot\", then \"cloader\"): it knows no 'NCRC' in a chunk's CRC field and reported \"+bad app!\" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The firmware drives no front-panel bus on its GPIO pins, so there are no digits and no panel keys."
+    "panelText": [
+      " ON ",
+      " on ",
+      " ---",
+      " O66"
+    ],
+    "note": "Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one (\"cboot\", then \"cloader\"): it knows no 'NCRC' in a chunk's CRC field and reported \"+bad app!\" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, not on a numbered GPIO bank: 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  Its seven keys and the remote's lead to the same screens."
   },
   "desc": [
     "A receiver of unknown make with the board S-HN4907-V1.0 (2016-05-12): a 4 MB flash image of an ALi M3510C / C3503-class box.",
-    "Draws, tunes and takes the remote's keys."
+    "Draws, tunes, takes the remote's keys and its front panel's."
   ]
 }

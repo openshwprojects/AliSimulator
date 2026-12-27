@@ -1,0 +1,56 @@
+{
+  "file": "ROSVANIA S-HN4905-V3.0.bin",
+  "device": {
+    "brand": "Rosvania",
+    "model": "S-HN4905 (the board; the front says only \"Rosvania\")",
+    "type": "DVB-S2 HD satellite receiver with a USB media player and network",
+    "board": "S-HN4905-V3.0, 2016/8/15 (on the board, on a photo in the dump's archive)",
+    "soc": "ALi C3503 class (boots from the chip's ROM, as the S-HN4907)",
+    "family": "C3503 (chips/c3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB804C000)",
+    "tuner": "ALi M3031 at I2C 0x20 on SCB2",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "flash": "4 MB SPI (GD25Q32, by the file's name)",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible, PAN_FD650K)",
+      "scl": 192,
+      "sda": 202
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "APP 0.1 (2015-11-24), application 1.0.0@SDK4.0ja.17.0_20151106",
+    "date": "2015-11-24",
+    "size": 4194304,
+    "sha1": "cc5735fbd31c57772ee821d6a5aeb86406abbc92",
+    "layout": "cboot 0x000000 (0.1, 2015-11-24), CHDCPKey 0x05FE00, cloader 0x060000 (0.1, 2015-12-21), APP 0x0B0000 (0.1, 2015-11-24), LOGO 0x2C0000, biss_key 0x2E0000 (2011-10-09), DDF 0x2F0000, user 0x31FF80 (2016-8-31)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/yhg44y41mt6wd21/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-01-23",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'GD25Q32_20190120_170709.BIN' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "----",
+      "OOO1"
+    ],
+    "note": "Boots as the C3503 family (2026-12-27): channel 1, MADANI TV on AsiaSat 3S (C band), after 70 to 80 s, in English.  Without the M3031 the picture goes dark again.  Its loader \"cloader\" runs at 48 MB, beyond the RAM the Unicorn engine scans for CP0 instructions (chips/c3503.py code_ranges).  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, not on a numbered GPIO bank: 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  The front panel's seven keys and the remote's lead to the same screens (STANDBY, MENU, OK, CH+/-, VOL+/- on the photo); POWER shows \"OFF \" on the panel."
+  },
+  "desc": [
+    "Rosvania receiver with the board S-HN4905-V3.0 (2016/8/15): a 4 MB flash image of an ALi C3503-class box, read on 2019-01-20.",
+    "Draws, tunes, takes the remote's keys and its front panel's."
+  ]
+}

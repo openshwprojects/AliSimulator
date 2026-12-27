@@ -10,7 +10,7 @@
     "demod": "internal DVB-S2 (NIM_S3505_0 at 0xB804C000)",
     "tuner": null,
     "flash": "8 MB SPI",
-    "panel": null,
+    "panel": {"chip": "TM1650-compatible (driven by the bootloader)", "scl": 192, "sda": 202},
     "irCoding": "necfirst",
     "gpioI2c": {
       "scl": 4,
@@ -37,8 +37,8 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": [],
-    "note": "Boots as the single-CPU C3503 family (chips/c3503.py, matched by C3503C_GUARD, chip word 0x3503C000, OTP 0x210 product 5, run_dump_mira_wifi_app_starts.py, run_dump_mira_wifi_capture_screen.py): the boot-ROM SRAM bootloader (\"3510CA 1.1.1\") copies itself to 0x81000000, verifies the CRC of maincode(AV), unpacks 13.9 MB (0xD42424 bytes) to 0x80000200 and enters the application (CP0 EBase 0x80002000).  The application initialises hs_config_init and userdb(64+64), probes the DVB-S2 tuner over bit-banged GPIO I2C on SCL = GPIO 4 / SDA = GPIO 3, and draws its 4-colour 1280x720 CLUT8 OSD dialog through GeM36F / GMA layer 0 (9 GE commands)."
+    "panelText": [" ON "],
+    "note": "Boots as the single-CPU C3503 family (chips/c3503.py, matched by C3503C_GUARD, chip word 0x3503C000, OTP 0x210 product 5, run_dump_mira_wifi_app_starts.py, run_dump_mira_wifi_capture_screen.py): the boot-ROM SRAM bootloader (\"3510CA 1.1.1\") copies itself to 0x81000000, verifies the CRC of maincode(AV), unpacks 13.9 MB (0xD42424 bytes) to 0x80000200 and enters the application (CP0 EBase 0x80002000).  The application initialises hs_config_init and userdb(64+64), probes the DVB-S2 tuner over bit-banged GPIO I2C on SCL = GPIO 4 / SDA = GPIO 3, and draws its 4-colour 1280x720 CLUT8 OSD dialog through GeM36F / GMA layer 0 (9 GE commands).  The bootloader writes \" ON \" to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it."
   },
   "desc": [
     "Amiko Mira WiFi EMU firmware v1.1.74 (System ID 67010A00) for the first-generation compact Full HD DVB-S2 satellite receiver with built-in Wi-Fi on the single-CPU ALi M3510C / C3503C SoC (128 MB DDR3, 8 MB SPI flash).",

@@ -10,14 +10,14 @@ For building a small C application for `dump_maciej.bin`, preserving its factory
 
 | Chip | Module | Chip ID | Receivers | Images | Second CPU (SEE) |
 |---|---|---|---|---|---|
-| ALi M3801 / M3612 / M3618 (the silicon reports itself as S3811) | `src/chips/m3801.py` | 0x3811 | DVB-T HD, DVB-C HD, DVB-S2 HD and DVB-S2 + DVB-T2/C combo | 19 (+ the SDK test program `ali_sdk.bin`) | no |
-| ALi M3601A / M3601E / M3601S / M3602 / M3606 (the M36xx family) | `src/chips/m3602.py` | 0x3602 (M3602), 0x3603 (M3601 / M3606) | DVB-T, DVB-C and DVB-S2 HD | 74 | M3601A / M3606 / S3606H: yes (the `seecode` chunk) |
-| ALi M3503 / M3510 / M3511 / M3515 / M3516A / M3516C / M3516F | `src/chips/m3503.py` | 0x3503 (0x35030001 rev B on M3510B / M3511 / M3515 / M3516) | DVB-S2 HD and DVB-S2 + DVB-T2/C combo (128 / 256 MB DDR3) | 27 | ESR-250, Startrack 5900HD, S14010, SR-2070HD, Nate 666HD, Fortec Star 555HD Plus / 2200HD, S-HN4801: no; the others: yes |
-| ALi C3503C / C3503D / C3507 (M3510C / M3510D / M3507) | `src/chips/c3503.py` | 0x3503 (0x3503C000 on C3503C, 0x3503D000 on C3503D), 0x3507 (C3507) | DVB-S2 HD | 8 | no |
+| ALi M3801 / M3612 / M3618 (the silicon reports itself as S3811) | `src/chips/m3801.py` | 0x3811 | DVB-T HD, DVB-C HD, DVB-S2 HD and DVB-S2 + DVB-T2/C combo | 20 (+ the SDK test program `ali_sdk.bin`) | no |
+| ALi M3601A / M3601E / M3601S / M3602 / M3606 (the M36xx family) | `src/chips/m3602.py` | 0x3602 (M3602), 0x3603 (M3601 / M3606) | DVB-T, DVB-C and DVB-S2 HD | 75 | M3601A / M3606 / S3606H: yes (the `seecode` chunk) |
+| ALi M3503 / M3510 / M3511 / M3515 / M3516A / M3516C / M3516F | `src/chips/m3503.py` | 0x3503 (0x35030001 rev B on M3510B / M3511 / M3515 / M3516) | DVB-S2 HD and DVB-S2 + DVB-T2/C combo (128 / 256 MB DDR3) | 32 | ESR-250, Startrack 5900HD, S14010, SR-2070HD, Nate 666HD, Fortec Star 555HD Plus / 2200HD, S-HN4801, Stargold SG-1700HD, Tiger 7110 Plus, Starmax 3000 Spark, Neosat NS-8100, Vizio 999HD: no; the others: yes |
+| ALi C3503C / C3503D / C3507 (M3510C / M3510D / M3507) | `src/chips/c3503.py` | 0x3503 (0x3503C000 on C3503C, 0x3503D000 on C3503D), 0x3507 (C3507) | DVB-S2 HD | 9 | no |
 | ALi C3505 (M3521A / M3526A / M3529A / M3529F / M3626A / M3712A / M3716A) | `src/chips/c3505.py` | 0x3505 | DVB-S2, DVB-T2/C and DVB-C HD with HEVC (128 / 256 MB DDR3) | 42 | yes |
 | ALi S3922 (M3922 / M2661A / M2662A / M3759A) | `src/chips/s3922.py` | 0x3922 | DVB-S2X and DVB-S2X + DVB-T2/C with HEVC, most of them 4K (512 MB DDR) | 13 | an ARM core that only starts the MIPS CPU |
 | ALi M3821 / M3821A / M3822P | `src/chips/m3821.py` | 0x3821 | DVB-T2/C HD with HEVC | 7 | M3821A: yes; M3821 / M3822P: yes or no |
-| ALi M3329 / M3329C / M3329E, M3328 / M3328F / M3328G and M3105D (M3327 platform) | `src/chips/m3329.py` | 0x3329 (0x3101 on M3329C / M3101C and M3105D, 0x3327 on M3328G) | DVB-S SD (2005-2014), DVB-S2 MPEG-4 SD on the M3105D (2012-2013) | 18 | no |
+| ALi M3329 / M3329C / M3329E, M3328 / M3328F / M3328G and M3105D (M3327 platform) | `src/chips/m3329.py` | 0x3329 (0x3101 on M3329C / M3101C and M3105D, 0x3327 on M3328G) | DVB-S SD (2005-2014), DVB-S2 MPEG-4 SD on the M3105 / M3105D (2012-2013) | 19 | no |
 | MStar MSD7818 and MSD7816 "Kronus" (K1), not ALi chips | `src/chips/msd7818.py` on the MStar platform (`src/platforms.py`, `src/mstar/`) | - | DVB-T HD, DVB-S2 HD (MSD7816, the Newmax NM-771) | 25 | no |
 | MStar MSD7T01 "Kriti", not an ALi chip either | `src/chips/msd7t01.py` on the same platform | - | DVB-T2 HD | 1 | no |
 
@@ -28,7 +28,7 @@ Every family boots its bootloader and application, draws its first OSD screen an
 | Chip | Bus | Modelled |
 |---|---|---|
 | TM1650 | I2C bit-banged on two GPIOs (`src/tm1650_decoder.py`) | 4 digits in the TV window, brightness and on/off, the key matrix KI1-7 x DIG1-4 answered on SDA when a panel button is pressed |
-| FD650K (TM1650-compatible) | the same; on the M3105D boards the application drives it through a hardware I2C master (`TM1650Slave`) | the same decoder with Ferguson's digit layout and 8-key map, the M3105D boards' with 7 keys |
+| FD650K (TM1650-compatible) | the same; on the M3105D boards the application drives it through a hardware I2C master (`TM1650Slave`), on several C3503 boxes (S-HN49xx, Ariva 53) it is on port pins beside the GPIO banks (`src/ali/gpio_c3503.py`) | the same decoder with Ferguson's digit layout and 8-key map, the M3105D boards' with 7 keys |
 | CH455 (TM1650-compatible) | the same | the same 4-digit display and key matrix protocol |
 | HD2015 (TM1650-compatible) | the same | keys (3-button panel without soldered display) |
 | Lemontree EuP MCU | I2C 0x28 bit-banged on two GPIOs (`src/lemontree_decoder.py`) | 8-byte CRC-16/XMODEM command frames, 4-digit / 8-char VFD text and front-panel key polling |
@@ -66,7 +66,7 @@ With "Signal + TS" on, the tuner reports a lock and the demultiplexer model (`sr
 
 ## Tested devices
 
-One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is not listed). "Boots", "App runs" and "OSD drawn" are what the sidecar records for the box's images; "Remote", "UART console" and "Signal + TS" mean a test in `tests/` covers it on that box (a `-` there means not tested, not necessarily not working).
+One row per box (147 boxes, 222 images; the SDK test program `ali_sdk.bin` is not listed). "Boots", "App runs" and "OSD drawn" are what the sidecar records for the box's images; "Remote", "UART console" and "Signal + TS" mean a test in `tests/` covers it on that box (a `-` there means not tested, not necessarily not working).
 
 | Box | SoC | Front panel (GPIO) | Tuner | Images | Boots | App runs | OSD drawn | Remote | UART console | Signal + TS |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -102,7 +102,7 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Amiko Mini HD RE | M3511A / M3503 | CH455 (SCL 135, SDA 134) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko Mini HD T2/C | M3612 / M3801 | CH455 (SCL 31, SDA 9) | R836 (AVL6862) | 1 | yes | yes | yes | - | - | - |
 | Amiko Mini HD265 | M3521A / C3505 | CH455 (SCL 107, SDA 110) | internal DVB-S2 | 1 | yes | yes | yes | yes | - | - |
-| Amiko Mira WiFi | M3510C / C3503C | - | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
+| Amiko Mira WiFi | M3510C / C3503C | TM1650-compatible (port pins 0xB805C055 / 0xB805C05D) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko Mira2 WiFi | M3510D / C3503D | CH455 (SCL 24, SDA 23) | internal DVB-S2 | 1 | yes | yes | yes | - | - | - |
 | Amiko SHD-7900 / SHD-8000 | M3602B | Lemontree EuP MCU (SCL 62, SDA 171) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
 | Amiko SHD-8110 | M3601A / C3603 | - | S3501 | 1 | yes | yes | yes | - | - | - |
@@ -119,7 +119,7 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Board GSR-GN410-V1.4 (make unknown) | M3602 class (chip ID 0x3603) | TM1650-compatible (SCL 62, SDA 63) | - (S3501) | 1 | yes | yes | yes | yes | - | - |
 | Board M3510-ME140702-S14010 (make unknown) | M3510A / M3503 | FD650K (SCL 88, SDA 114) | not identified | 1 | yes | yes | yes | yes | - | - |
 | Board S-HN4801-V2.0 (make unknown) | M3510A / M3503 | TM1650-compatible (SCL 88, SDA 114) | M3031 | 1 | yes | yes | yes | yes | - | - |
-| Board S-HN4907-V1.0 (make unknown) | M3510C / C3503C | none driven | M3031 | 1 | yes | yes | yes | yes | - | - |
+| Board S-HN4907-V1.0 (make unknown) | M3510C / C3503C | FD650K (port pins 0xB805C055 / 0xB805C05D) | M3031 | 1 | yes | yes | yes | yes | - | - |
 | Cabletech URZ0083 | M3601E | - | - | 8 | yes | yes | yes | yes | - | - |
 | Cabletech URZ0083Q | M3801 | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | MxL603 | 1 | yes | yes | yes | yes | - | - |
 | Cabletech URZ0086 | M3606 | - | MxL101SF | 5 | yes | yes | yes | yes | - | - |
@@ -132,6 +132,7 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Echolink EL-5013 | M3510D / C3503D | CH455 (SCL 24, SDA 23) | internal DVB-S2 | 1 | yes | yes | yes (takes no key) | - | - | - |
 | Echolink EL-9119 | M3105D | FD650K (SCL 8, SDA 7; the application: I2C master 2) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | yes |
 | Echolink EL-9119 HDMI | M3105D | FD650K (SCL 8, SDA 7; the application: I2C master 2) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | - |
+| Echolink EL-999 Ultra Plus | M3105 | FD650K (SCL 8, SDA 7) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | - |
 | Echosonic Mini ESR-250 | M3510A | TM1650-compatible (SCL 135, SDA 134) | RDA5815 | 1 | yes | yes | yes | yes | - | - |
 | Edision Argus Miniplus Highspeed | M3606 / C3603 | - | - | 1 | yes | yes | yes | - | - | - |
 | Edision Argus VIP3 | M3606C / C3603 | Lemontree EuP MCU (SCL 103, SDA 102) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
@@ -150,7 +151,7 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Ferguson Ariva 255 Combo | C3505 (256 MB) | FD650K (SCL 107, SDA 108) | M3031 + R836 (AVL6862) | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva 255 Combo S | C3505 (256 MB) | FD650K (SCL 107, SDA 108) | RDA5816 + R840 (AVL6862) | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva 52E | M3606 class | PT6964 3-wire (CLK 65, DIO 66, STB 64) | - | 1 | yes (bootloader only: the main code needs the board's security IC) | no | no | - | - | - |
-| Ferguson Ariva 53 | C3503C | - | M3031 | 1 | yes | yes | yes | yes | - | - |
+| Ferguson Ariva 53 | C3503C | FD650K (port pins 0xB805C055 / 0xB805C05D) | M3031 | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva 54 | C3503D | FD650K (SCL 24, SDA 23) | M3031 | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva T50 | M3602 | TM1628-class 3-wire (CLK 62, DIO 171, STB 170) | MxL5007T | 1 | yes | yes | yes | yes | - | - |
 | Ferguson Ariva T650i | M3801 | FD650K (SCL 31, SDA 9) | MxL603 | 1 | yes | yes | yes | yes | - | yes |
@@ -168,7 +169,8 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Kruger&Matz KM0186 | M3606 | - | MxL101SF | 3 | yes | yes | yes | - | - | - |
 | Nate 666HD | M3503 | FD650K (SCL 135, SDA 134) | AV2011 / AV2012 (bit-banged I2C) | 1 | yes | yes | yes | yes | - | - |
 | Neosat NEO 2015 FTA | M3328G | TM1628-class 3-wire (CLK 5, DIO 17, STB 16) | internal DVB-S ("2028" tuner) | 1 | yes | yes | yes | yes | - | - |
-| Neosat SX8888 HD | M3510C / C3503C | not found | M3031 | 1 | yes | yes | yes | - (blocked by its copy protection) | - | - |
+| Neosat NS-8100 | M3510A / M3503 | TM1650-compatible (SCL 88, SDA 114) | M3031 | 1 | yes | yes | yes | yes | - | - |
+| Neosat SX8888 HD | M3510C / C3503C | TM1650-compatible (port pins 0xB805C055 / 0xB805C05D) | M3031 | 1 | yes | yes | yes | - (blocked by its copy protection) | - | - |
 | Newmax NM-771 | MStar Kronus | two shift registers (CLK 20, DATA 19, keys 18) | not modelled | 1 | yes | yes | yes | yes | - | - |
 | Openbox S16 HD PVR | M3601S | TM1650-compatible (SCL 62, SDA 63) | - | 1 | yes | yes | yes | yes | - | - |
 | Openbox S16 HD PVR (EU ALi 3606C) | S3606H / M3606C | TM1650-compatible (SCL 62, SDA 63) | AV2011 (S3501) | 1 | yes | yes | yes | yes | - | - |
@@ -188,12 +190,17 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Opticum XS65 Combo | M3515 / M3503 (256 MB) | FD650K (SCL 135, SDA 134) | AV2011 | 1 | yes | yes | yes | yes | - | - |
 | Opticum XS65 Twin | M3511 / M3503 (256 MB) | FD650K (SCL 135, SDA 134) | AV2011 (2x DVB-S2, S3501) | 1 | yes | yes | yes | yes | - | - |
 | Proton HD | M3602B | Lemontree EuP MCU (SCL 62, SDA 171) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
+| Rosvania S-HN4905 | M3510C / C3503C | FD650K (port pins 0xB805C055 / 0xB805C05D) | M3031 | 1 | yes | yes | yes | yes | - | - |
 | SAB Titan I HD 3602 | M3602B | Lemontree EuP MCU (SCL 62, SDA 171) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |
 | Samtel 7000 Galaxy | M3105D | FD650K (SCL 8, SDA 7; the application: I2C master 2) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | - |
 | Samtel ST-2900 | M3329 | TM1650-compatible (SCL 2, SDA 3) | internal DVB-S (RDA5815S) | 1 | yes | yes | yes | yes | - | - |
 | Samtel ST999 | MStar MSD7816 | FD650K (not modelled) | AV2012 (MSB1310) | 1 | yes | yes | yes | yes | - | - |
 | Satellite board s15125 (2005) | M3329 | TM1650-compatible (SCL 15, SDA 16) | - | 1 | yes | yes | yes | yes | - | - |
 | Skystar 1500 super plus | M3328F | TM1628-class 3-wire (CLK 15, DIO 16, STB 7) | internal DVB-S ("5812" tuner) | 1 | yes | yes | yes | yes | - | - |
+| SR 2013 HD | M3601S | TM1628-class 3-wire (CLK 64, DIO 63, STB 62) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | - |
+| Stargold 1050HD | M3618 / M3801 | TM1650-compatible (SCL 31, SDA 9) | AV2012 (S3501) | 1 | yes | yes | yes | yes | - | - |
+| Stargold SG-1700HD | M3510A / M3503 | TM1650-compatible (SCL 88, SDA 114) | RDA5815 | 1 | yes | yes | yes | yes | - | - |
+| Starmax 3000 Spark | M3510A / M3503 | TM1650-compatible (SCL 88, SDA 114) | RDA5815 | 1 | yes | yes | yes | yes | - | - |
 | StarSat SR-2070HD | M3503 class | TM1650-compatible (SCL 135, SDA 134) | RDA5815 | 1 | yes | yes | yes | - (blocked by its copy protection; panel keys work) | - | - |
 | StarSat SR-X4000D | M3329C | SMTM51 MCU on the first UART (0xB8001300) | internal DVB-S | 1 | yes | yes | yes | yes | - | - |
 | Stargold SG-3050T2 HD | MStar MSD7T01 | TM1650 (SCL 41, SDA 40) | not modelled (MxL608) | 1 | yes | yes | yes | yes | - | - |
@@ -205,6 +212,8 @@ One row per box (138 boxes, 213 images; the SDK test program `ali_sdk.bin` is no
 | Strong Prima VIII | M3801 | no driver, 2 buttons (GPIO 31 / 9) | MxL603 / Si2144 | 2 | yes | yes | yes | yes | - | - |
 | Strong SRT 8115 | M3801 | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | MxL603 | 1 | yes | yes | yes | yes | - | - |
 | Synaps STC-3220 Combo | M3516A / M3503 (256 MB, 16 MB flash) | CH455 (SCL 135, SDA 134) | DVB-S2 + DVB-T2/C | 1 | yes | yes | yes | - | - | - |
+| Tiger 7110 Plus | M3510 / M3503 | TM1650-compatible (SCL 88, SDA 114) | RDA5815 | 1 | yes | yes | yes | yes | - | - |
 | TSA HM09C | M3329C | the chip's own scan block (not modelled) | internal DVB-S | 1 | yes | yes | yes (after POWER: taken in standby) | yes | - | - |
 | Thomson THT501 | M36xx | - | MxL101SF | 3 | yes | yes | yes | yes | - | - |
+| Vizio 999HD | M3510 / M3503 | TM1650-compatible (SCL 135, SDA 134) | RDA5815 | 1 | yes | yes | yes | yes | - | - |
 | Yumatu Full HD IQ / HD X4 | M3602B | Lemontree EuP MCU (SCL 62, SDA 171) | AV2011 (S3501) | 1 | yes | yes | yes | - | - | - |

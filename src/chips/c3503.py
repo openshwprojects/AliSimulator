@@ -165,6 +165,9 @@ class C3503(C3505):
         self.nim = InternalDemod(self.sim, base=DEMOD_BASE)
         # no SEE program on this chip: the "start" at 0xA0000A00 points at nothing
         self.see.run_program = False
+        # the pins beside the GPIO banks, where the S-HN boards have their front panel
+        from ali.gpio_c3503 import PortPins
+        self.port_pins = PortPins(self.sim)
 
     def start(self):
         if self.default_chip_id() == 0x3507:
@@ -176,7 +179,11 @@ class C3503(C3505):
         self.sim.mu.reg_write(UC_MIPS_REG_SP, BOOTROM_STACK)
 
     def code_ranges(self):
-        return super().code_ranges() + ([(0x80100000, 0x100000)] if self.default_chip_id() == 0x3507 else [])
+        ranges = super().code_ranges() + ([(0x80100000, 0x100000)] if self.default_chip_id() == 0x3507 else [])
+        # the S-HN boards' "cboot" starts its "cloader" at 48 MB, whose delay() reads Count
+        if any(name == "cloader" for _offset, name, _version in chunk_chain(self.sim.rom_image or b"", limit=4)):
+            ranges.append((0x83000000, 0x100000))
+        return ranges
 
     def uninstall(self):
         self.sim._IC_GE = 4

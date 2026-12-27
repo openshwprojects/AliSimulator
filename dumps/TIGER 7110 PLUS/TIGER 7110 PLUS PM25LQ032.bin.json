@@ -1,0 +1,56 @@
+{
+  "file": "TIGER 7110 PLUS PM25LQ032.bin",
+  "device": {
+    "brand": "Tiger",
+    "model": "7110 Plus",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "ALi3510-S13148 (by the archive's name)",
+    "soc": "ALi M3503 class (one CPU; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0",
+    "tunerModel": {
+      "chip": "rda5815",
+      "address": 12
+    },
+    "flash": "4 MB SPI (PM25LQ032, by the file's name)",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 88,
+      "sda": 114
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-11-18)",
+    "date": "2015-11-19",
+    "size": 4194304,
+    "sha1": "1ac9b987bf01b69a33b83500c9bc97c0989716b4",
+    "layout": "as the Stargold SG-1700HD's: bootloader 0x000000 (2009-06-18), HDCPKey 0x02EE00, MemCfg 0x02F200, maincode 0x030000 (M3503 DVB-S, 2015-11-18), Radioback 0x2B0000, Sys Data 0x2C0000 (2015-11-19), keydata 0x2D0000, viakey 0x2E0000, defaultdb 0x2F0000 (2015-11-19), userdb 0x31FF80"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/vea6pn3gpbdk9mz/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'PM25LQ032_20171028_170628.BIN' there; the archive's other file, 'Flash200911272102.abs', is the Fortec Star 555HD Plus's image, byte for byte"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "ON  ",
+      "----",
+      "OO73"
+    ],
+    "note": "Boots as the M3503 family (2026-12-27): channel 73, ARYNewsAsia on AsiaSat 7 (C band), after 74 s, in English.  The application is the Stargold SG-1700HD's with other settings.  The front panel's seven keys and the remote's lead to the same screens; POWER shows \"OFF \" on the panel."
+  },
+  "desc": [
+    "Tiger 7110 Plus: a 4 MB flash image of an ALi M3510 / M3503-class box, read on 2017-10-28.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

@@ -1332,6 +1332,10 @@ class CppAliMipsSimulator(AliMipsSimulator):
         callback = getattr(self, 'gpio_callback', None)
         cb_owner = getattr(callback, '__self__', None) if callback else None
         use_native_gpio = self._native_gpio and self.platform.native_gpio
+        # (a panel on the C3503's port pins, ali/gpio_c3503.py: the core does not know those)
+        ports = getattr(self.chip, 'port_pins', None)
+        if ports is not None and getattr(cb_owner, 'scl_offset', None) == ports.DO_OFFSET:
+            use_native_gpio = False
         sync_key = (
             use_native_gpio,
             id(callback),

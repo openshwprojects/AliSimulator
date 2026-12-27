@@ -10,7 +10,7 @@
     "demod": "internal ALi C3503C DVB-S2 (NIM_S3503_0)",
     "tuner": null,
     "flash": "8 MB SPI",
-    "panel": null,
+    "panel": {"chip": "TM1650-compatible (driven by the bootloader)", "scl": 192, "sda": 202},
     "irCoding": "necfirst"
   },
   "image": {
@@ -33,8 +33,8 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": null,
-    "note": "Boots on C3503 (chips/c3503.py) (run_dump_mira_1189_emu_app_starts.py, run_dump_mira_1189_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0."
+    "panelText": [" ON "],
+    "note": "Boots on C3503 (chips/c3503.py) (run_dump_mira_1189_emu_app_starts.py, run_dump_mira_1189_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.  The bootloader writes \" ON \" to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it."
   },
   "desc": [
     "Amiko Mira Wi-Fi (System ID 2A000A00, v1.1.89 EMU) firmware (2017-12-07) on a 8 MB SPI flash for ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000)."

@@ -14,9 +14,7 @@
       "address": 32
     },
     "flash": "4 MB SPI",
-    "panel": {
-      "chip": "not found"
-    },
+    "panel": {"chip": "TM1650-compatible", "scl": 192, "sda": 202},
     "irCoding": "nec"
   },
   "image": {
@@ -39,8 +37,8 @@
     "boots": true,
     "application": true,
     "display": true,
-    "panelText": [],
-    "note": "Boots as the single-CPU C3503 family (2026-12-27) and draws its main menu (Edit Channel, Installation, System, Tools, Media, Games) after 90 s, for there is no channel in the dump.  Not working: the remote.  The application encrypts the unique ID of the chip and compares it with 16 bytes kept in the original box (0x802AAB04); where they differ, as here, its key function (0x800D06F0) drops every key.  That is the maker's protection and is left as it is.  (Its key table is in no layout ir_remote.find_key_table knows, either.)  No activity of a front panel was seen on the GPIO pins."
+    "panelText": [" on ", "Strt", "boot"],
+    "note": "Boots as the single-CPU C3503 family (2026-12-27) and draws its main menu (Edit Channel, Installation, System, Tools, Media, Games) after 90 s, for there is no channel in the dump.  Not working: the remote.  The application encrypts the unique ID of the chip and compares it with 16 bytes kept in the original box (0x802AAB04); where they differ, as here, its key function (0x800D06F0) drops every key.  That is the maker's protection and is left as it is.  (Its key table is in no layout ir_remote.find_key_table knows, either.)  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): \" on \", \"Strt\", \"boot\".  The application reads its keys as well and drops them where it drops the remote's."
   },
   "desc": [
     "Neosat SX8888 HD: the 4 MB flash of an ALi M3510C box, read by Kazmi Elecom, with a photo.",

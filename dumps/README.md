@@ -412,11 +412,11 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `AMIKO MINI HD265/AMIKO_Mini_HD265_1.4.21_emu.abs` | Amiko Mini HD265 (System ID 6B000A00, v1.4.21 EMU) | ALi M3521A / C3505 with 128 MB DDR3 (maincode "ALI_C3505:0x%x", seecode "M3606 SEE" at 0xA6000200) | - | CH455 (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mini_HD265_1.4.21_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
 | `AMIKO MINI HD265/AMIKO_Mini_HD265_1.5.03_emu.abs` | Amiko Mini HD265 (System ID 6B000A00, v1.5.03 EMU) | ALi M3521A / C3505 with 128 MB DDR3 (maincode "ALI_C3505:0x%x", seecode "M3606 SEE" at 0xA6000200) | - | CH455 (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mini_HD265_1.5.03_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
 | `AMIKO MINI HD265/AMIKO_Mini_HD265_Wifi_1.5.52_emu.abs` | Amiko Mini HD265 Wifi (System ID 6B000A00, v1.5.52 EMU) | ALi M3521A / C3505 with 128 MB DDR3 (maincode "ALI_C3505:0x%x", seecode "M3606 SEE" at 0xA6000200) | - | CH455 (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mini_HD265_Wifi_1.5.52_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
-| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.74_emu.abs` | Amiko Mira WiFi (System ID 67010A00, v1.1.74 build) | ALi M3510C / C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP 0x210 product 5) | - | - | yes / yes / yes | [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.74_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
-| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.81_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.81 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.81_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
-| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.82_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.82 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.82_emu.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
-| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.85_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.85 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.85_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
-| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.89_emu.abs` | Amiko Mira Wi-Fi (System ID 2A000A00, v1.1.89 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.89_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD) |
+| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.74_emu.abs` | Amiko Mira WiFi (System ID 67010A00, v1.1.74 build) | ALi M3510C / C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP 0x210 product 5) | - | TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.74_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
+| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.81_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.81 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.81_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
+| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.82_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.82 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.82_emu.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
+| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.85_emu.abs` | Amiko Mira Wi-Fi (System ID 67010A00, v1.1.85 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.85_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko |
+| `AMIKO MIRA WIFI/AMIKO_Mira_1.1.89_emu.abs` | Amiko Mira Wi-Fi (System ID 2A000A00, v1.1.89 EMU) | ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) | - | TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.89_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD) |
 | `AMIKO MIRA2 WIFI/AMIKO MIRA WIFI 2 Edision_v.1231.abs` | Amiko Mira2 WiFi (System ID 73010A00, Edision GUI v.1231) | ALi M3510D / C3503D (chip word 0x3503D000, SDK chip code 0x10051, bootloader "chip_id: HW_TYPE_CHIP+83; product_id 0.", Libcore 17.15.0@SDK4.0ia.17.15_20171115) | - | CH455 (TM1650-compatible, driven on external IR/LED sensor pins) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl (a mirror of the Amiko / Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO%20MIRA%20WIFI%202%20Edision_v.1231.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko / Edision |
 | `AMIKO MIRA2 WIFI/AMIKO_Mira2_wifi_1.2.35_emu.abs` | Amiko Mira2 WiFi (System ID 73010A00) | ALi M3510D / C3503D (chip word 0x3503D000, SDK chip code 0x10051, bootloader "chip_id: HW_TYPE_CHIP+83; product_id 0.") | - | CH455 (TM1650-compatible, driven by bootloader on external IR/LED sensor pins) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira2_wifi_1.2.35_emu%2014.04.2021.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Dekolte / Amiko |
 | `AMIKO SHD-8000/amiko_220_amstar_sab_1.6.17_gisclub.tv.abs` | Amiko / SAB SHD-8000 / SAB 220 Amstar (System ID 06020A00, v1.6.17 gisclub.tv build) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=amiko_220_amstar_sab_1.6.17_gisclub.tv.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko / SAB (gisclub.tv Amstar mod) |
@@ -481,6 +481,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `ECHOLINK EL-700 FTA/sw_v1.3.7_061108_2.bin` | Echolink EL-700 FTA | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT01---0.9.6") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9; maincode... | SMTM51 (PAN_SMTM51_0 8051 front-panel & security MCU over SCI_16550_1 UART2 at 0xB8001400, 9600 baud) | yes / no / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Dump%20ECHOLINK-700%20EUROSAT3023.rar&directory=J-Tag_Dump_Flash) |
 | `ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs` | Echolink EL-9119 HDMI | ALi M3105 ("OST M3105", "OST3105D" in the firmware; the M3501D of the file's name is the demodulator's number: an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/d36g967d09959h3/Dump_EL_9119_HDMI_M3501D_AV2012_2Mb.rar), Kazmi Elecom |
 | `ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin` | Echolink EL-9119 | ALi M3105D (the chip's print on the same photo, date code 1238; an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here; the M3327 platform's OSD_M3327C, VPO_M3327, SND_M3327, DECA_M3327 and DECV_M3327 drivers, and the later chips' DECV_S3601, DECV_AVC and DMX_S3601; DDR memory) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/cta8yo43frp6b2a/Dump_Echolink_EL-9119_MPEG4_M3105D_REV2.0B.rar/file), Kazmi Elecom |
+| `ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs` | Echolink EL-999 Ultra Plus | ALi M3105 (by the maincode chunk's version, "Demo M3105"; the M3327 platform, chip ID 0x3101 here, as the M3105D of the EL-9119) | Airoha AV2012 class DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/52m4nei3tg7jii5/file), Kazmi Elecom |
 | `EDISION ARGUS VIP3/Edision.vip3.0A050800_emu_1.6.60.abs` | Edision Argus VIP3 (System ID 0A050800, 1.6.60 EMU build) | ALi M3606C / C3603 (bootloader "M3606c 1.1.3", seecode "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | Airoha AV2011 DVB-S2 on SCB0 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 103, SDA 102) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Edision.vip3.0A050800_emu_1.6.60.rar&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision / Fulansoft |
 | `EDISION MINIPLUS HIGHSPEED/Edision.miniplus.highspeed.0A010800_emu_1.6.60.abs` | Edision Argus Miniplus Highspeed (System ID 0A010800, 1.6.60 EMU build) | ALi M3606A / C3603 (bootloader "M3606A 1.1.3", seecode "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | Airoha AV2011 DVB-S2 on SCB0 at I2C 0x60 | Lemontree EuP MCU + front-panel display (I2C 0x28) (SCL 103, SDA 102) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Edision.miniplus.highspeed.0A010800_emu_1.6.60.rar&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision / Fulansoft |
 | `EDISION MINIPLUS HIGHSPEED/miniplus_highspeed_official_hd_1.5.87.abs` | Edision Argus Miniplus Highspeed | ALi M3606 / C3603 (the main-code chunk's version "M3606 ", the seecode chunk's "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | - | - | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=miniplus_highspeed_official_hd_1.5.87.zip&directory=Firmware%20for%20to%20all%20receivers/Edision/Miniplus%20highspeed), Edision |
@@ -527,11 +528,11 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `FERGUSON ARIVA 255 COMBO S/Ferguson_A255 Slim_V1.30B4_20231103_EU.abs` | Ferguson Ariva 255 Combo S | ALi C3505 with 256 MB DDR3 (maincode "ALI_C3505:0x%x", seecode "M3505 SEE" at 0xAE000200) | RDA Microelectronics RDA5816 at I2C 0x0C (DVB-S2) + Rafae... | FD650K (TM1650-compatible) (SCL 107, SDA 108) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_255Combo_s/software/Ferguson_Ariva_255_Combo_S_20231103-EU_version.zip), Ferguson |
 | `FERGUSON ARIVA 255 COMBO/Ferguson_A255_V1.32B4.abs` | Ferguson Ariva 255 Combo | ALi C3505 with 256 MB DDR3 (maincode "ALI_C3505:0x%x", seecode "M3505 SEE" at 0xAE000200) | ALi M3031 at I2C 0x20 (DVB-S2) + Rafael Micro R836 at I2C... | FD650K (TM1650-compatible) (SCL 107, SDA 108) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_255Combo/software/Ferguson_A255_V1.32B4.zip), Ferguson |
 | `FERGUSON ARIVA 52E/A52E_20160812_V1.31B2.abs` | Ferguson Ariva 52E | ALi M3606-class dual-CPU chip (the main code's strings name the M3601E / M3606 platform, the seecode chunk is the SEE's program; Application SDK4.0ba.7.20_SAB_S2_20130314) | unknown (the main code carries an nim_av7306 driver) | PT6964 (TM1628-class 3-wire) (CLK 65, DIO 66, STB 64) | yes / no / no | [ferguson-digital.eu (the manufacturer's download area)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_52E/firmware/A52E_20160812_V1.31B2.zip), Ferguson |
-| `FERGUSON ARIVA 53/A53_20160602_V1.30B8.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20160602_V1.30B8.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ferguson%20Ariva%2053), Ferguson |
-| `FERGUSON ARIVA 53/A53_20180528_V1.33B5_PATCH.abs` | Ferguson Ariva 53 (V1.33B5 PATCH build) | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20180528_V1.33B5_patch.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
-| `FERGUSON ARIVA 53/A53_20190315_V1.33B6_PATCH.abs` | Ferguson Ariva 53 (V1.33B6 PATCH build) | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190315_V1.33B6_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
-| `FERGUSON ARIVA 53/A53_20190813_V1.33B7.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | - | yes / yes / yes | [ferguson-digital.eu (official Ferguson download)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_53/firmware/A53_20190813_V1.33B7.zip), Ferguson |
-| `FERGUSON ARIVA 53/A53_20190813_V1.33B7_PATCH.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190813_V1.33B7_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
+| `FERGUSON ARIVA 53/A53_20160602_V1.30B8.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20160602_V1.30B8.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ferguson%20Ariva%2053), Ferguson |
+| `FERGUSON ARIVA 53/A53_20180528_V1.33B5_PATCH.abs` | Ferguson Ariva 53 (V1.33B5 PATCH build) | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20180528_V1.33B5_patch.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
+| `FERGUSON ARIVA 53/A53_20190315_V1.33B6_PATCH.abs` | Ferguson Ariva 53 (V1.33B6 PATCH build) | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190315_V1.33B6_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
+| `FERGUSON ARIVA 53/A53_20190813_V1.33B7.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202) | yes / yes / yes | [ferguson-digital.eu (official Ferguson download)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_53/firmware/A53_20190813_V1.33B7.zip), Ferguson |
+| `FERGUSON ARIVA 53/A53_20190813_V1.33B7_PATCH.abs` | Ferguson Ariva 53 | ALi C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP product 5) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190813_V1.33B7_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch |
 | `FERGUSON ARIVA 54/A54_20190114_V1.12B0_PATCH.abs` | Ferguson Ariva 54 (V1.12B0 PATCH build) | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A54_20190114_V1.12B0_patch.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2054), Ferguson / patch |
 | `FERGUSON ARIVA 54/A54_20190926_V1.3B1.abs` | Ferguson Ariva 54 | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [ferguson-digital.eu (official Ferguson download)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_54/firmware/A54_20190926_V1.3B1.zip), Ferguson |
 | `FERGUSON ARIVA 54/Ferguson_A54_V1.3B1_26092019_PATCH.abs` | Ferguson Ariva 54 | ALi C3503D (chip word 0x3503D000, SDK chip code 0x10051) | ALi M3031 at I2C 0x20 | FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 24, SDA 23) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A54_20190926_V1.3B1_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2054), Ferguson / patch |
@@ -582,7 +583,8 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `MAXIMUM T-105 FTA/usb_upgrade_all_flash.bin` | Maximum T-105 FTA PVR | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/t105fta/t105fta_430585.120809.1.rar), Maximum, mirrored by Gutek |
 | `NATE 666HD/NATE 666HD DZ03-2AHS63.abs` | Nate 666HD ("clone model", by the archive's name) | ALi M3503 class (one CPU) | Airoha AV2011 or AV2012 at I2C 0x63, bit-banged on GPIO 1... | FD650K (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zf5t63xteem9ced/file), Kazmi Elecom |
 | `NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN` | Neosat NEO 2015 FTA | ALi M3328G (by the board's name; an M3327-platform chip that reads chip ID 0x3327 with 0x08 above the revision byte, the only chip word its bootloader goes on with: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "2028" by the board's name, which would be an AV2028 (the... | TM1628-class 3-wire (CLK 5, DIO 17, STB 16) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/ebg86682a7vlf5g/Dump_NEOSAT_NEO_2015_FTA_3328G-2028_b3_v1.0.rar), Kazmi Elecom |
-| `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs` | Neosat SX8888 HD | ALi M3510C by the file's name (C3503C, chip word 0x3503C000) | ALi M3031 at I2C 0x20 (by the address the driver asks) | not found | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom |
+| `NEOSAT NS-8100/NEOSAT NS-8100 S-HN4805-V1.2.bin` | Neosat NS-8100 | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | ALi M3031 at I2C 0x20 on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/q91miv9m5o5ks25/file), Kazmi Elecom |
+| `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs` | Neosat SX8888 HD | ALi M3510C by the file's name (C3503C, chip word 0x3503C000) | ALi M3031 at I2C 0x20 (by the address the driver asks) | TM1650-compatible (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom |
 | `NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin` | Newmax NM-771 HD USB PVR | MStar MSD78xx "Kronus" (MIPS) | not identified | two shift registers, scanned by the application (shift_panel.py) (CLK 20) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/5qyr0jiuwlzkngn/file), Kazmi Elecom |
 | `NOT ONLY TV LV6T BOXHD V2/usb_upgrade_all_flash.bin` | Not Only TV LV6T BOXHD V2 (OSD A) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/lv6tboxhd_v2/V2_LV6-OSD-A-V3.7.rar), Not Only TV, mirrored by Gutek |
 | `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS` | Openbox S10 HD PVR (C2HS2-12-06-18:05E3CMT) | ALi M3602 (single-CPU build without seecode chunk; chip ID 0x3602) | Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox |
@@ -697,8 +699,9 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `OVERMAX OV-TN06/usb_upgrade_app.bin` | Overmax OV-TN06 | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/overmax_ovtn06.rar), Overmax, mirrored by Gutek |
 | `PROTON HD/globo_x4_rc1.2_proton_lemontree_1.5.41.vi.abs` | Proton / Opticum Proton HD (Lemontree GUI 1.5.12 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | lemontree (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=lemontree_proton_1.5.12_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Proton / Fulansoft (Opticum X4 port) |
 | `PROTON HD/lemontree_proton_1.5.12_x4_newoldremote.abs` | Proton / Opticum Proton HD (Lemontree GUI 1.5.12 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=lemontree_proton_1.5.12_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), Proton / Fulansoft (Opticum X4 port) |
+| `ROSVANIA S-HN4905/ROSVANIA S-HN4905-V3.0.bin` | Rosvania S-HN4905 (the board; the front says only "Rosvania") | ALi C3503 class (boots from the chip's ROM, as the S-HN4907) | ALi M3031 at I2C 0x20 on SCB2 | FD650K (TM1650-compatible, PAN_FD650K) (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/yhg44y41mt6wd21/file), Kazmi Elecom |
 | `S-HN4801/S-HN4801-V2.0.abs` | unknown S-HN4801 (the board) | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | ALi M3031 at I2C 0x20 on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/g232evmuaousluk/file), Kazmi Elecom |
-| `S-HN4907/S-HN4907-V1.0.abs` | unknown S-HN4907 (the board) | ALi C3503 class (boots from the chip's ROM; the chunks say "3510C") | ALi M3031 at I2C 0x20 on SCB2 | - | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/7w7m21pffoe7vrd/file), Kazmi Elecom |
+| `S-HN4907/S-HN4907-V1.0.abs` | unknown S-HN4907 (the board) | ALi C3503 class (boots from the chip's ROM; the chunks say "3510C") | ALi M3031 at I2C 0x20 on SCB2 | FD650K (TM1650-compatible, PAN_FD650K) (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/7w7m21pffoe7vrd/file), Kazmi Elecom |
 | `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.5.22_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, Amstar GUI 1.5.22) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_amstar_sab_1.5.22_gisclub.tv.rar&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv Amstar GUI mod) |
 | `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, Amstar GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_amstar_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv Amstar GUI mod) |
 | `SAB TITAN I HD 3602/globo_x4_xwindow_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, XWindow GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_xwindow_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv XWindow GUI mod) |
@@ -710,9 +713,13 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `SKYBOX S12/skybox s12.abs` | Skybox S12 HD PVR | ALi M3602 / M3601E (the bootloader chunk's version "SMT---1.0.0"; the main code is "Application version 1.0.0@M3606_DVBS2_SABBAT_20110323" built on Libcore 5.2.0@SDK4.0aa.5.2_20110615) | Sharp BS2S7HZ6306A (I2C 0x60) | PT6964 / TM1628-compatible (PAN_PT_0) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=skybox%20s12.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S9-S10-S11-S12) |
 | `SKYBOX V6/product_sabbat_dual.abs` | Skybox / Freesat V6 / V7 / V8 HD (product_sabbat_dual) | ALi M3503 rev B (dual-CPU MIPS32, seecode at 0xA6000200, maincode at 0x80000200) | Airoha AV2011 / RDA5815M DVB-S2 | - | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/), Skybox |
 | `SKYSTAR 1500 SUPER PLUS/skystar 1500super plus 3328f C1-5812.bin` | Skystar 1500 super plus | ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "5812" by the dump's name, which would be an RDA5812 (the... | TM1628-class 3-wire (CLK 15, DIO 16, STB 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/dnwphwmf1z63cl2/Dump_Skystar_1500_super_plus_3328f_C1-5812.rar), Kazmi Elecom |
+| `SR 2013 HD/SR 2013 HD 3601_REV4.3_2.bin` | SR (make not proven) 2013 HD | ALi M3601S (by the maincode chunk's version; one CPU used; chip ID 0x3603) | Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus | TM1628-class (CLK 64, DIO 63, STB 62) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/baa3fleabnjrjjh/file), Kazmi Elecom |
 | `srt8115.BIN` | Strong SRT 8115 | ALi M3801 | MaxLinear MxL603 family (MxL603 / pin-compatible MxL608)... | TM1628-class 3-wire (CLK 31, DIO 9, STB 11) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3123357.html#15195863), andrzej 4 |
 | `SRT_Prima_VIII_V1.0.6_20160114.abs` | Strong Prima VIII | ALi M3801 | Silicon Labs Si2144 at I2C 0x60 | - | yes / yes / yes | not recorded |
+| `STARGOLD 1050HD/STARGOLD 1050HD S_GN426-V3.0.bin` | Stargold 1050HD | ALi M3618 (by the maincode chunk's version, "M3618 DVB-S"; the single-CPU M3801 / S3811 family, chip ID 0x3811) | Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus | TM1650-compatible (SCL 31, SDA 9) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/7327hphwfhu251h/file), Kazmi Elecom |
+| `STARGOLD SG-1700HD/STARGOLD SG-1700HD ALI3510A.bin` | Stargold SG-1700HD | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/gdjagry1wi7d7qz/file), Kazmi Elecom |
 | `STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin` | Stargold SG-3050T2 HD | MStar MSD7T01 "Kriti" (MIPS) | MaxLinear MxL608 (by its driver's messages; not modelled) | TM1650 (SCL 41, SDA 40) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/1t5r0u7j3ro65en/file), Kazmi Elecom |
+| `STARMAX 3000 SPARK/STARMAX 3000 SPARK ALI3510A-S14064.bin` | Starmax 3000 Spark | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/3bcw0gvqnfaakfx/file), Kazmi Elecom |
 | `STARSAT SR-2070HD/STARSAT SR-2070HD.abs` | StarSat SR-2070HD | ALi M3503 class (one CPU, chip word 0x35030001; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [receiverpoint.blogspot.com](https://www.mediafire.com/file/9ab9vzllmtdj2hu/file) |
 | `STARSAT SR-X4000D/ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin` | StarSat SR-X4000D / SR-X4200D | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT03---3.0.4") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9) | SMTM51 (PAN_SMTM51_0: an 8051 microcontroller on the first serial port, 0xB8001300, 9600 baud; it also receives the remote and has the power switch) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/), StarSat |
 | `STARTRACK 140 HD/StarTrack 140 HD M3618 V2018.abs` | Startrack 140 HD | ALi M3618 (by the file's name and the maincode chunk's, "M3618 DVB-S"; the single-CPU M3801 / S3811 family, chip ID 0x3811, as the M3612 of the Amiko HD8140) | Airoha AV2012 DVB-S2 on SCB0 at I2C 0x63 | CH455 (TM1650-compatible, uPAN_CH455_0) (SCL 31, SDA 9) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/4j7g13jcklwdstf/Dump_StarTrack_140_HD_M3618_V2018.rar/file), Kazmi Elecom |
@@ -725,8 +732,10 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `THOMSON THT501/THT501-V1.0.9.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v109.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501-V1.1.1_20120428.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v111.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501_V1.1.5a_20120925.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v115a.rar), Thomson (Strong), mirrored by Gutek |
+| `TIGER 7110 PLUS/TIGER 7110 PLUS PM25LQ032.bin` | Tiger 7110 Plus | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/vea6pn3gpbdk9mz/file), Kazmi Elecom |
 | `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN` | TSA HM09C | ALi M3329C (chip ID 0x3101) | not identified | the chip's own scan block (PAN_HWSCAN_0), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/luhh9nznl5lhhdd/Dump_TSA_M3329C_HM09C_V1.3_100109.rar/file), Kazmi Elecom |
 | `urz0195_full_dump(ESMTF25L3204).bin` | Cabletech URZ0195 | ALi M3801 | MaxLinear MxL5007T (I2C 0x60 on the first hardware I2C ma... | uPD16312-class 3-wire (CLK 31, DIO 9, STB 14) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3573829.html#17909725), jmalko |
+| `VIZIO 999HD/VIZIO 999HD ALI3510-S13136.bin` | Vizio 999HD | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815M (by the archive's name) at... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/5caedpek6zjzjli/file), Kazmi Elecom |
 | `WIWA HD100 NEW/usb_upgrade_all_flash.bin` | Wiwa HD100 NEW! (the older HD100 is an MSD7C28) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/wiwahd100new/hd100new_20-12-10-25.rar), Wiwa, mirrored by Gutek |
 | `WIWA HD50 MEMO DISPLAY/usb_upgrade_all_flash.bin` | Wiwa HD50 MEMO DISPLAY (MC+) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/wiwahd50mcp/hd50mcp_121101.rar), Wiwa, mirrored by Gutek |
 | `WIWA HD50/usb_upgrade_all_flash.bin` | Wiwa HD50 (also HD50 NEW! and MEMO (MC)) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/wiwahd50/hd50_120713.rar), Wiwa, mirrored by Gutek |
@@ -9003,11 +9012,12 @@ Uses a "maincode(AV)" application chunk, a CH455 (TM1650-compatible) 4-digit LED
 * **SoC:** ALi M3510C / C3503C (chip word 0x3503C000, SDK chip code 0x10050, OTP 0x210 product 5) (C3503 (chips/c3503.py))
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Flash:** 8 MB SPI
+* **Front panel:** TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** update, 1.1.74 emu (maincode(AV) "67010A001174"; bootloader "3510CA 1.1.1", 2012-12-20), 2018-01-15, 8388608 bytes, SHA-1 ccfc733fc49156452908f0e688b2573f029fa151
 * **Layout:** bootloader 0x000000 (3510CA 1.1.1, 2012-12-20), maincode(AV) 0x02F000 (67010A001174, 2010-08-12), default_lang 0x4EFD00 (1.0.0, 2007-12-05), cipluskey 0x4EFF80 (1.1.0, 2010-04-20), countryband 0x4FFF80 (1.0.0, 2008-09-23), img_webserver 0x507F80 (1.0.0, 2008-09-23), html_webserver 0x567F80 (1.0.0, 2008-09-23), logo_user 0x607F80 (1.0.0, 2006-03-03), logo_menu 0x617F80 (1.0.0, 2006-03-01), logo_radio 0x637F80 (1.0.0, 2006-03-01), logo_boot 0x657F80 (1.0.0, 2006-03-01), patch 0x67FF80 (1.0.0, 2010-02-24), defaultdb(PRC) 0x6A0000 (1.0.1, 2005-2-28), userdb(64+64) 0x73FF80 (1.0.1, 2005-1-1)
 * **Source:** [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.74_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2018-01-15). Archive AMIKO_Mira_1.1.74_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-02.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, matched by C3503C_GUARD, chip word 0x3503C000, OTP 0x210 product 5, run_dump_mira_wifi_app_starts.py, run_dump_mira_wifi_capture_screen.py): the boot-ROM SRAM bootloader ("3510CA 1.1.1") copies itself to 0x81000000, verifies the CRC of maincode(AV), unpacks 13.9 MB (0xD42424 bytes) to 0x80000200 and enters the application (CP0 EBase 0x80002000).  The application initialises hs_config_init and userdb(64+64), probes the DVB-S2 tuner over bit-banged GPIO I2C on SCL = GPIO 4 / SDA = GPIO 3, and draws its 4-colour 1280x720 CLUT8 OSD dialog through GeM36F / GMA layer 0 (9 GE commands).
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots as the single-CPU C3503 family (chips/c3503.py, matched by C3503C_GUARD, chip word 0x3503C000, OTP 0x210 product 5, run_dump_mira_wifi_app_starts.py, run_dump_mira_wifi_capture_screen.py): the boot-ROM SRAM bootloader ("3510CA 1.1.1") copies itself to 0x81000000, verifies the CRC of maincode(AV), unpacks 13.9 MB (0xD42424 bytes) to 0x80000200 and enters the application (CP0 EBase 0x80002000).  The application initialises hs_config_init and userdb(64+64), probes the DVB-S2 tuner over bit-banged GPIO I2C on SCL = GPIO 4 / SDA = GPIO 3, and draws its 4-colour 1280x720 CLUT8 OSD dialog through GeM36F / GMA layer 0 (9 GE commands).  The bootloader writes " ON " to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it.
 
 Amiko Mira WiFi EMU firmware v1.1.74 (System ID 67010A00) for the first-generation compact Full HD DVB-S2 satellite receiver with built-in Wi-Fi on the single-CPU ALi M3510C / C3503C SoC (128 MB DDR3, 8 MB SPI flash).
 
@@ -9022,11 +9032,12 @@ Predecessor to the Amiko Mira2 WiFi (C3503D, System ID 73010A00): uses the 3510C
 * **SoC:** ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) (C3503 (chips/c3503.py))
 * **Demodulator:** internal ALi C3503C DVB-S2 (NIM_S3503_0)
 * **Flash:** 8 MB SPI
+* **Front panel:** TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** update, 1.1.81 EMU (maincode(AV) "67010A001181"; bootloader "3510CA 1.1.1"), 2010-08-12, 8388608 bytes, SHA-1 e48b8dae49c1f84ccb26fe8e344532423ed4f019
 * **Layout:** bootloader 0x000000 (3510CA 1.1.1, 2012-12-20), maincode(AV) 0x02F000 (67010A001181, 2010-08-12, LZMA -> 13.23 MB), default_lang 0x4EFD00 (1.0.0), cipluskey 0x4EFF80 (1.1.0), countryband 0x4FFF80 (1.0.0), img_webserver 0x507F80 (1.0.0), patch 0x567F80 (1.0.0), logo_user 0x607F80 (1.0.0), logo_menu 0x617F80 (1.0.0), logo_radio 0x637F80 (1.0.0), logo_boot 0x657F80 (1.0.0), patch 0x67FF80 (1.0.0), defaultdb(PRC) 0x6A0000 (1.0.1), userdb(64+64) 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.81_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2010-08-12). Archive AMIKO_Mira_1.1.81_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-03.
-* **Simulator:** boots yes, application yes, display yes. Boots on C3503 (chips/c3503.py) (run_dump_mira_1181_emu_app_starts.py, run_dump_mira_1181_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots on C3503 (chips/c3503.py) (run_dump_mira_1181_emu_app_starts.py, run_dump_mira_1181_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.  The bootloader writes " ON " to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it.
 
 Amiko Mira Wi-Fi (System ID 67010A00, v1.1.81 EMU) firmware (2010-08-12) on an 8 MB SPI flash for ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000).
 
@@ -9039,11 +9050,12 @@ Amiko Mira Wi-Fi (System ID 67010A00, v1.1.81 EMU) firmware (2010-08-12) on an 8
 * **SoC:** ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) (C3503 (chips/c3503.py))
 * **Demodulator:** internal ALi C3503C DVB-S2 (NIM_S3503_0)
 * **Flash:** 8 MB SPI
+* **Front panel:** TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** update, 1.1.82 EMU (maincode(AV) "67010A001182"; bootloader "3510CA 1.1.1"), 2012-12-20, 8388608 bytes, SHA-1 f7cdda3a29c8d2aa3fdddbbe8eccc9f60a0f5849
 * **Layout:** bootloader 0x000000 (3510CA 1.1.1, 2012-12-20), maincode(AV) 0x02F000 (67010A001182, 2010-08-12, LZMA -> 13.23 MB), default_lang 0x4EFD00 (1.0.0), cipluskey 0x4EFF80 (1.1.0), countryband 0x4FFF80 (1.0.0), img_webserver 0x507F80 (1.0.0), patch 0x567F80 (1.0.0), logo_user 0x607F80 (1.0.0), logo_menu 0x617F80 (1.0.0), logo_radio 0x637F80 (1.0.0), logo_boot 0x657F80 (1.0.0), patch 0x67FF80 (1.0.0), defaultdb(PRC) 0x6A0000 (1.0.1), userdb(64+64) 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.82_emu.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2012-12-20). Archive AMIKO_Mira_1.1.82_emu.rar from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-04.
-* **Simulator:** boots yes, application yes, display yes. Boots on C3503 (chips/c3503.py) (run_dump_mira_1182_app_starts.py, run_dump_mira_1182_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots on C3503 (chips/c3503.py) (run_dump_mira_1182_app_starts.py, run_dump_mira_1182_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.  The bootloader writes " ON " to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it.
 
 Amiko Mira Wi-Fi (System ID 67010A00, v1.1.82 EMU) firmware (2012-12-20) on an 8 MB SPI flash for ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000).
 
@@ -9056,11 +9068,12 @@ Amiko Mira Wi-Fi (System ID 67010A00, v1.1.82 EMU) firmware (2012-12-20) on an 8
 * **SoC:** ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) (C3503 (chips/c3503.py))
 * **Demodulator:** internal ALi C3503C DVB-S2 (NIM_S3503_0)
 * **Flash:** 8 MB SPI
+* **Front panel:** TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** update, 1.1.85 EMU (maincode(AV) "67010A001185"; bootloader "3510CA 1.1.1"), 2012-12-20, 8388608 bytes, SHA-1 d8321e0864d84c50d66c6670d93547e05a34cab3
 * **Layout:** bootloader 0x000000 (3510CA 1.1.1, 2012-12-20), maincode(AV) 0x02F000 (67010A001185, 2010-08-12, LZMA -> 13.23 MB), default_lang 0x4EFD00 (1.0.0), cipluskey 0x4EFF80 (1.1.0), countryband 0x4FFF80 (1.0.0), img_webserver 0x507F80 (1.0.0), patch 0x567F80 (1.0.0), logo_user 0x607F80 (1.0.0), logo_menu 0x617F80 (1.0.0), logo_radio 0x637F80 (1.0.0), logo_boot 0x657F80 (1.0.0), patch 0x67FF80 (1.0.0), defaultdb(PRC) 0x6A0000 (1.0.1), userdb(64+64) 0x73FF80 (1.0.1)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.85_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), Amiko (2012-12-20). Archive AMIKO_Mira_1.1.85_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-04.
-* **Simulator:** boots yes, application yes, display yes. Boots on C3503 (chips/c3503.py) (run_dump_mira_1185_app_starts.py, run_dump_mira_1185_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots on C3503 (chips/c3503.py) (run_dump_mira_1185_app_starts.py, run_dump_mira_1185_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.  The bootloader writes " ON " to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it.
 
 Amiko Mira Wi-Fi (System ID 67010A00, v1.1.85 EMU) firmware (2012-12-20) on an 8 MB SPI flash for ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000).
 
@@ -9073,11 +9086,12 @@ Amiko Mira Wi-Fi (System ID 67010A00, v1.1.85 EMU) firmware (2012-12-20) on an 8
 * **SoC:** ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000) (C3503 (chips/c3503.py))
 * **Demodulator:** internal ALi C3503C DVB-S2 (NIM_S3503_0)
 * **Flash:** 8 MB SPI
+* **Front panel:** TM1650-compatible (driven by the bootloader) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** update, Amiko Mira (v1.1.89 EMU) (bootloader '3510CA 1.1.1'; maincode(AV) '67010A001189'; default_lang '1.0.0'), 2017-12-07, 8388608 bytes, SHA-1 f84ebe87ce8f5288a018425a2443f69a50e53f8a
 * **Layout:** bootloader 0x000000 (3510CA 1.1.1)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=AMIKO_Mira_1.1.89_emu.zip&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD) (2017-12-07). Archive AMIKO_Mira_1.1.89_emu.zip from the Amiko / Amiko HD directory on satedu.cba.pl; fetched 2026-11-02.
-* **Simulator:** boots yes, application yes, display yes. Boots on C3503 (chips/c3503.py) (run_dump_mira_1189_emu_app_starts.py, run_dump_mira_1189_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots on C3503 (chips/c3503.py) (run_dump_mira_1189_emu_app_starts.py, run_dump_mira_1189_emu_capture_screen.py) and renders its 1280x720 OSD on GMA layer 0.  The bootloader writes " ON " to a front panel on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py); the application leaves it at that and reads no keys from it.
 
 Amiko Mira Wi-Fi (System ID 2A000A00, v1.1.89 EMU) firmware (2017-12-07) on a 8 MB SPI flash for ALi M3510C / C3503C (single-CPU 64 MB DDR2 DVB-S2 SoC reading chip ID 0x3503 rev 0xC000).
 
@@ -10473,6 +10487,27 @@ Echolink EL-9119: the 2 MB flash of an ALi M3105D box of 2013 (board M3105D_REV2
 The channel database holds Paksat 1R's C-band channels (AVT Khyber, Khyber News, STV, APLUS, ...) and the last channel watched is 17, AVT Khyber.
 
 
+## `ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs`
+
+* **Box:** Echolink EL-999 Ultra Plus
+* **Type:** DVB-S2 satellite receiver, MPEG-4 (2013)
+* **Board:** S-GN421 VER1.0, 13.07.23, Leon (by the archive's name)
+* **SoC:** ALi M3105 (by the maincode chunk's version, "Demo M3105"; the M3327 platform, chip ID 0x3101 here, as the M3105D of the EL-9119) (M3329 (chips/m3329.py), told from the M3602 boxes, whose bootloaders are called "DVBS2" too, by the chunk ID 0xE3000010)
+* **Demodulator:** ALi S3501 DVB-S2 at I2C 0x33 on the first hardware master
+* **Tuner:** Airoha AV2012 class DVB-S2 at I2C 0x63 on the same master
+* **Flash:** 2 MB SPI
+* **Front panel:** FD650K (TM1650-compatible) (SCL 8, SDA 7)
+* **IR coding:** necfirst
+* **Image:** dump, Demo M3105 (the maincode chunk's, 2008-03-17); application SDK of 2012-07-23, 2013-09-12, 2097152 bytes, SHA-1 54946e7592a33ca8c7e9b6dd7f95928552179c3a
+* **Layout:** bootloader 0x000000 (DVBS2_0.1.0, 2008-01-12), maincode 0x020000 (Demo M3105, 2008-03-17), Logo Boot 0x140000 (2012-7-10), logo menu 0x148000, biss_key 0x150000, defaultdb 0x160000 (2007-12-19), userdb 0x17FF80 (2013-9-12)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/52m4nei3tg7jii5/file), Kazmi Elecom (2019-02-10). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'EL-999 Ultra Plus MPG4.abs' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'noCH'. Boots as the M3329 family (2026-12-27).  Its database holds no channels: "noCH" on the panel and the main menu, "Edit Channel", after 10 to 13 s, in English.  Without the S3501 the console says "reset nim failed".  The front panel's seven keys and the remote's lead to the same screens; POWER shows "oFF " and then the clock on the panel.
+
+Echolink EL-999 Ultra Plus with the board S-GN421: the 2 MB flash image of an ALi M3105 box of 2013.
+
+Draws, takes the remote's keys and its front panel's.
+
+
 ## `EDISION ARGUS VIP3/Edision.vip3.0A050800_emu_1.6.60.abs`
 
 * **Box:** Edision Argus VIP3 (System ID 0A050800, 1.6.60 EMU build)
@@ -11437,11 +11472,12 @@ The bootloader's progress depends on the slice length: in slices of 100 k instru
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20
 * **Flash:** 8 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202)
 * **IR coding:** ext00
 * **Image:** update, V1.30B8 (maincode "V1.30B8*" 20160602-135755; << SDK4.0ba.4.0_20101217 >>), 2016-06-02, 8388608 bytes, SHA-1 82db9a1f980e1f673585005ef2cf8287465c72be
 * **Layout:** HAS71 0x000000 (39072-01047, 20160506-143841), HDCPKey 0x02FE00 (00000001), ota_loader 0x030000 (1.0.0), maincode 0x130000 (V1.30B8*, 20160602-135755, LZMA), osd_string 0x590900 (1.1.0), Ariva53 0x5B0000 (1.0.0), seeback 0x5CFF80 (1.0.0), defaultdb 0x6C0000 (1.0.0), userdb 0x6FFF80 (1.0.0)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20160602_V1.30B8.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ferguson%20Ariva%2053), Ferguson (2016-06-02). Archive A53_20160602_V1.30B8.zip from the Ferguson Ariva 53 directory on satedu.cba.pl; fetched 2026-11-07.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, run_dump_a53_130b8_app_starts.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the maincode ("V1.30B8*") to 0x80000200.  Passes the C3503C (0x10050) / OTP product 5 board check, initializes the internal DVB-S2 demodulator at 0xB804C000 and the ALi M3031 tuner at I2C 0x20 ("M3031" on UART), and starts its application tasks.
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'nenu'. Boots as the single-CPU C3503 family (chips/c3503.py, run_dump_a53_130b8_app_starts.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the maincode ("V1.30B8*") to 0x80000200.  Passes the C3503C (0x10050) / OTP product 5 board check, initializes the internal DVB-S2 demodulator at 0xB804C000 and the ALi M3031 tuner at I2C 0x20 ("M3031" on UART), and starts its application tasks.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " On ", " on ", "Strt", "nenu", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed "LnbP".
 
 Ferguson Ariva 53 official firmware V1.30B8 (2016-06-02) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.
 
@@ -11457,11 +11493,12 @@ Earlier 2016 release alongside V1.33B7 (2019-08-13): uses bootloader chunk "HAS7
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20
 * **Flash:** 8 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202)
 * **IR coding:** ext00
 * **Image:** update, V1.33B5_PATCH (maincode "V1.33B5*" 20180528-142242; << SDK4.0ba.4.0_20101217 >>; Libcore 17.14.c@SDK4.0ia.17.14c_20171113, Application 1.0.0@SDK4.0ia.17.14b_20171018bytest), 2018-05-28, 8388608 bytes, SHA-1 16449d8732953492c2829924b83be8237f600908
 * **Layout:** HAS71 0x000000 (39072-01047), HDCPKey 0x02FE00 (00000001), ota_loader 0x030000 (1.0.0), maincode 0x130000 (V1.33B5*, LZMA -> 9.88 MB), osd_string 0x58CE00 (1.1.0), Ariva53 0x5B0000 (1.0.0), seeback 0x5CFF80 (1.0.0), defaultdb 0x6C0000 (1.0.0), userdb 0x6FFF80 (1.0.0)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20180528_V1.33B5_patch.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch (2018-05-28). Archive A53_20180528_V1.33B5_patch.zip from satedu.cba.pl; fetched 2026-11-03.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050, run_dump_a53_v133b5_patch_app_starts.py, run_dump_a53_v133b5_patch_capture_screen.py): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.88 MB maincode (0x9e0f2c bytes) to 0x80000200.  The internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'nenu'. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050, run_dump_a53_v133b5_patch_app_starts.py, run_dump_a53_v133b5_patch_capture_screen.py): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.88 MB maincode (0x9e0f2c bytes) to 0x80000200.  The internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " On ", " on ", "Strt", "nenu", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed "LnbP".
 
 Ferguson Ariva 53 patched firmware V1.33B5_PATCH (2018-05-28) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.
 
@@ -11477,11 +11514,12 @@ EMU/patch build of V1.33B5 (maincode timestamp 20180528-142242, unpacked size 10
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20
 * **Flash:** 8 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202)
 * **IR coding:** ext00
 * **Image:** update, V1.33B6_PATCH (maincode "V1.33B6*" 20190315-100339; << SDK4.0ba.4.0_20101217 >>; Libcore 17.14.c@SDK4.0ia.17.14c_20171113, Application 1.0.0@SDK4.0ia.17.14b_20171018bytest), 2019-03-15, 8388608 bytes, SHA-1 dbe10077d872d3d2aeaf80fa892384bee9c78101
 * **Layout:** HAS71 0x000000 (39072-01047), HDCPKey 0x02FE00 (00000001), ota_loader 0x030000 (1.0.0), maincode 0x130000 (V1.33B6*, LZMA -> 9.85 MB), osd_string 0x58CE00 (1.1.0), Ariva53 0x5B0000 (1.0.0), seeback 0x5CFF80 (1.0.0), defaultdb 0x6C0000 (1.0.0), userdb 0x6FFF80 (1.0.0)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190315_V1.33B6_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch (2019-03-15). Archive A53_20190315_V1.33B6_PATCH.zip from satedu.cba.pl; fetched 2026-11-03.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050, run_dump_a53_v133b6_patch_app_starts.py, run_dump_a53_v133b6_patch_capture_screen.py): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.85 MB maincode (0x9d87cc bytes) to 0x80000200.  The internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'nenu'. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050, run_dump_a53_v133b6_patch_app_starts.py, run_dump_a53_v133b6_patch_capture_screen.py): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.85 MB maincode (0x9d87cc bytes) to 0x80000200.  The internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " On ", " on ", "Strt", "nenu", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed "LnbP".
 
 Ferguson Ariva 53 patched firmware V1.33B6_PATCH (2019-03-15) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.
 
@@ -11497,11 +11535,12 @@ EMU/patch build of V1.33B6 (maincode timestamp 20190315-100339, unpacked size 10
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20
 * **Flash:** 8 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202)
 * **IR coding:** ext00
 * **Image:** update, V1.33B7 (maincode "V1.33B7*" 20190813-173937; << SDK4.0ba.4.0_20101217 >>; Libcore 17.14.c@SDK4.0ia.17.14c_20171113, Application 1.0.0@SDK4.0ia.17.14b_20171018bytest), 2019-08-13, 8388608 bytes, SHA-1 92888ad1a95e4973e72efe33c2c46113ab216783
 * **Layout:** HAS71 0x000000 (39072-01047), HDCPKey 0x02FE00 (00000001), ota_loader 0x030000 (1.0.0), maincode 0x130000 (V1.33B7*, LZMA -> 9.7 MB), osd_string 0x58CF00 (1.1.0), Ariva53 0x5B0000 (1.0.0), seeback 0x5CFF80 (1.0.0), defaultdb 0x6C0000 (1.0.0), userdb 0x6FFF80 (1.0.0)
 * **Source:** [ferguson-digital.eu (official Ferguson download)](https://ferguson-digital.eu/download/dvb-s/series_Ariva/Ariva_53/firmware/A53_20190813_V1.33B7.zip), Ferguson (2019-08-13). Official archive A53_20190813_V1.33B7.zip from ferguson-digital.eu; fetched 2026-10-31.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.7 MB maincode to 0x80000200.  Board start-up at 0x80150EBC checks for C3503C (0x10050), OTP word 0x210 bits 20..24 carry product 5 (the DVB-S2 entry in the SDK's C3503C product table at 0x8079ED98, without which the check task at 0x805B9B60 disables GMA layer 0 every second), the internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu (92 unique colours) through GMA layer 0 at 0xB8006300; board_cfg leaves its panel I2C attach pointer NULL (no LED digits on the external IR eye).
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'nenu'. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.7 MB maincode to 0x80000200.  Board start-up at 0x80150EBC checks for C3503C (0x10050), OTP word 0x210 bits 20..24 carry product 5 (the DVB-S2 entry in the SDK's C3503C product table at 0x8079ED98, without which the check task at 0x805B9B60 disables GMA layer 0 every second), the internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu (92 unique colours) through GMA layer 0 at 0xB8006300.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " On ", " on ", "Strt", "nenu", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed "LnbP".
 
 Ferguson Ariva 53 official firmware V1.33B7 (2019-08-13) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.
 
@@ -11517,11 +11556,12 @@ Pairs with the Ariva 54 (C3503D) on the C3503 family: its verbose bootloader pri
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20
 * **Flash:** 8 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, on external IR/LED sensor) (SCL 192, SDA 202)
 * **IR coding:** ext00
 * **Image:** update, V1.33B7_PATCH (maincode "V1.33B7*" 20190813-192926; << SDK4.0ba.4.0_20101217 >>; Libcore 17.14.c@SDK4.0ia.17.14c_20171113, Application 1.0.0@SDK4.0ia.17.14b_20171018bytest), 2019-08-13, 8388608 bytes, SHA-1 1138a2f7de91ca6da9fd346017602208b352c0be
 * **Layout:** HAS71 0x000000 (39072-01047), HDCPKey 0x02FE00 (00000001), ota_loader 0x030000 (1.0.0), maincode 0x130000 (V1.33B7*, LZMA -> 9.8 MB), osd_string 0x58CF00 (1.1.0), Ariva53 0x5B0000 (1.0.0), seeback 0x5CFF80 (1.0.0), defaultdb 0x6C0000 (1.0.0), userdb 0x6FFF80 (1.0.0)
 * **Source:** [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=A53_20190813_V1.33B7_PATCH.zip&directory=Firmware%20for%20to%20all%20receivers/Ferguson/Ariva%2053), Ferguson / patch (2019-08-13). Archive A53_20190813_V1.33B7_PATCH.zip from satedu.cba.pl.
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.8 MB maincode (0x9c431c bytes) to 0x80000200.  Board start-up at 0x80150EBC checks for C3503C (0x10050), OTP word 0x210 bits 20..24 carry product 5, the internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.
+* **Simulator:** boots yes, application yes, display yes, panel ' On ' -> ' on ' -> 'Strt' -> 'nenu'. Boots as the single-CPU C3503 family (chips/c3503.py, chip word 0x3503C000 -> SDK chip code 0x10050): its boot-ROM bootloader inherits $sp = 0x9FE07F00 from the boot ROM, calibrates DDR delay from the ring-oscillator count in the upper half of 0xB8000300 ("RingOSDelay=296.29600(ns)"), prints "CRC Check Result : Pass", and unpacks the 9.8 MB maincode (0x9c431c bytes) to 0x80000200.  Board start-up at 0x80150EBC checks for C3503C (0x10050), OTP word 0x210 bits 20..24 carry product 5, the internal DVB-S2 demodulator answers at 0xB804C000 and the M3031 tuner at I2C 0x20 ("M3031" on UART).  Renders its 1280x720 "System Setup" OSD menu through GMA layer 0 at 0xB8006300.  Its front panel was found on 2026-12-27 on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " On ", " on ", "Strt", "nenu", the Ariva 54's digits and keys, and the keys lead to the same screens as the remote's.  GPIO 30 is pulled up (device.gpioPullUps), the fault line of the LNB's supply: while it read low the panel showed "LnbP".
 
 Ferguson Ariva 53 patched firmware V1.33B7_PATCH (2019-08-13) for the compact Full HD DVB-S2 satellite receiver on the single-CPU ALi C3503C SoC.
 
@@ -12590,6 +12630,27 @@ Neosat NEO 2015 FTA: the 1 MB flash of an ALi M3328G box of 2014 (board 3328G_20
 Its channel list holds 54 TV channels (PTV-Spor, DTV1, D-TV1, Sindh TV, DTV2, DVB-Server, DHARTI, DTV3, Sindh News, ...); the last one watched is 5, DTV2.
 
 
+## `NEOSAT NS-8100/NEOSAT NS-8100 S-HN4805-V1.2.bin`
+
+* **Box:** Neosat NS-8100
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** S-HN4805-V1.2, 2015-08-21 (by the file's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** ALi M3031 at I2C 0x20 on SCB0
+* **Flash:** 4 MB SPI (GD25Q32, by the file's name)
+* **Front panel:** TM1650-compatible (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-12-22), 2015-12-22, 4194304 bytes, SHA-1 f2903a5843f7030c0c5ffdc13b8a5427169ef9c0
+* **Layout:** bootloader 0x000000 (2014-11-12), HDCPKey 0x06EE00 (ALI3510A), MemCfg 0x06F000, maincode 0x070000 (M3503 DVB-S, 2015-12-22), bootlogo 0x280000, biss_key 0x290000, replace_list 0x2A0000, defaultdb 0x2B0000 (2015-12-12), userdb 0x2EFF80 (2015-12-22)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/q91miv9m5o5ks25/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'NEO SAT NS-8100 (BORD NUBER (S-HN4805-V1.2 ) 2015-08-21  )GD25Q32_20171208_163225.BIN' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'noCH'. Boots as the M3503 family (2026-12-27).  Its database holds no channels: "noCH" on the panel and the main menu, "Installation", after 46 to 58 s, in English.  The front panel's seven keys and the remote's lead to the same screens; POWER leaves the clock on the panel.
+
+Neosat NS-8100 with the board S-HN4805-V1.2 (2015-08-21): a 4 MB flash image of an ALi M3510A / M3503-class box, read on 2017-12-08.
+
+Draws, takes the remote's keys and its front panel's.
+
+
 ## `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs`
 
 * **Box:** Neosat SX8888 HD
@@ -12599,12 +12660,12 @@ Its channel list holds 54 TV channels (PTV-Spor, DTV1, D-TV1, Sindh TV, DTV2, DV
 * **Demodulator:** internal DVB-S2 (NIM_S3505_0 at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20 (by the address the driver asks)
 * **Flash:** 4 MB SPI
-* **Front panel:** not found
+* **Front panel:** TM1650-compatible (SCL 192, SDA 202)
 * **IR coding:** nec
 * **Image:** dump, 030101FE.0001 (maincode, 2016-8-12), 2016-08-12, 4194304 bytes, SHA-1 a6072dbb07f07fdcff3a17a78b3fb556d827ffd0
 * **Layout:** bootloader 0x000000 (1.0.0, 2015-09-24), HDCPKey 0x01FE00 (00000001, 2015-09-24), blcommondata 0x020000 (1.0.0, 2012-02-15), commondata 0x021000 (030101FE.0001, 2016-8-12), maincode 0x022000 (030101FE.0001, 2016-8-12, 2688994 bytes, 10.1 MB unpacked), osd_string 0x2D5000 (030101FE.0001, 2016-8-10), deskey 0x2EFF80 (1.0.0, 2011-12-10), Radioback 0x300000 (1.0.0, 2016-8-12), Sys Data 0x30FF80 (030101FE.0001, 2016-8-12), DefTurnRoundKey 0x320000 (1.0.0, 2016-04-16), MenuBackground 0x323000 (1.0.0, 2016-04-16), defaultdb 0x330000 (1.0.0, 2016-8-12), userdb 0x35FF80 (1.0.0, 2016-8-12)
 * **Source:** [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'dump200501010400.abs' there
-* **Simulator:** boots yes, application yes, display yes. Boots as the single-CPU C3503 family (2026-12-27) and draws its main menu (Edit Channel, Installation, System, Tools, Media, Games) after 90 s, for there is no channel in the dump.  Not working: the remote.  The application encrypts the unique ID of the chip and compares it with 16 bytes kept in the original box (0x802AAB04); where they differ, as here, its key function (0x800D06F0) drops every key.  That is the maker's protection and is left as it is.  (Its key table is in no layout ir_remote.find_key_table knows, either.)  No activity of a front panel was seen on the GPIO pins.
+* **Simulator:** boots yes, application yes, display yes, panel ' on ' -> 'Strt' -> 'boot'. Boots as the single-CPU C3503 family (2026-12-27) and draws its main menu (Edit Channel, Installation, System, Tools, Media, Games) after 90 s, for there is no channel in the dump.  Not working: the remote.  The application encrypts the unique ID of the chip and compares it with 16 bytes kept in the original box (0x802AAB04); where they differ, as here, its key function (0x800D06F0) drops every key.  That is the maker's protection and is left as it is.  (Its key table is in no layout ir_remote.find_key_table knows, either.)  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, which are 192 and 202 in the simulator's numbering (ali/gpio_c3503.py): " on ", "Strt", "boot".  The application reads its keys as well and drops them where it drops the remote's.
 
 Neosat SX8888 HD: the 4 MB flash of an ALi M3510C box, read by Kazmi Elecom, with a photo.
 
@@ -14933,6 +14994,27 @@ Proton HD (Lemontree GUI 1.5.12, System ID 06020200, 2012-03-18) 4 MB SPI firmwa
 Uses a single-CPU M3602B maincode with the Lemontree EuP front-panel MCU on GPIO 62 / 171 (" ON " -> " on "), ALi S3501 demodulator at I2C 0x33, Airoha AV2011 tuner at I2C 0x60, and a 49-key 0x80xx remote control table ("necfirst" coding).
 
 
+## `ROSVANIA S-HN4905/ROSVANIA S-HN4905-V3.0.bin`
+
+* **Box:** Rosvania S-HN4905 (the board; the front says only "Rosvania")
+* **Type:** DVB-S2 HD satellite receiver with a USB media player and network
+* **Board:** S-HN4905-V3.0, 2016/8/15 (on the board, on a photo in the dump's archive)
+* **SoC:** ALi C3503 class (boots from the chip's ROM, as the S-HN4907) (C3503 (chips/c3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB804C000)
+* **Tuner:** ALi M3031 at I2C 0x20 on SCB2
+* **Flash:** 4 MB SPI (GD25Q32, by the file's name)
+* **Front panel:** FD650K (TM1650-compatible, PAN_FD650K) (SCL 192, SDA 202)
+* **IR coding:** necfirst
+* **Image:** dump, APP 0.1 (2015-11-24), application 1.0.0@SDK4.0ja.17.0_20151106, 2015-11-24, 4194304 bytes, SHA-1 cc5735fbd31c57772ee821d6a5aeb86406abbc92
+* **Layout:** cboot 0x000000 (0.1, 2015-11-24), CHDCPKey 0x05FE00, cloader 0x060000 (0.1, 2015-12-21), APP 0x0B0000 (0.1, 2015-11-24), LOGO 0x2C0000, biss_key 0x2E0000 (2011-10-09), DDF 0x2F0000, user 0x31FF80 (2016-8-31)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/yhg44y41mt6wd21/file), Kazmi Elecom (2019-01-23). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'GD25Q32_20190120_170709.BIN' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> '----' -> 'OOO1'. Boots as the C3503 family (2026-12-27): channel 1, MADANI TV on AsiaSat 3S (C band), after 70 to 80 s, in English.  Without the M3031 the picture goes dark again.  Its loader "cloader" runs at 48 MB, beyond the RAM the Unicorn engine scans for CP0 instructions (chips/c3503.py code_ranges).  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, not on a numbered GPIO bank: 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  The front panel's seven keys and the remote's lead to the same screens (STANDBY, MENU, OK, CH+/-, VOL+/- on the photo); POWER shows "OFF " on the panel.
+
+Rosvania receiver with the board S-HN4905-V3.0 (2016/8/15): a 4 MB flash image of an ALi C3503-class box, read on 2019-01-20.
+
+Draws, tunes, takes the remote's keys and its front panel's.
+
+
 ## `S-HN4801/S-HN4801-V2.0.abs`
 
 * **Box:** unknown S-HN4801 (the board)
@@ -14963,15 +15045,16 @@ Draws, tunes, takes the remote's keys and its front panel's; the menus are in Ar
 * **Demodulator:** internal DVB-S2 (the S3501 core at 0xB804C000)
 * **Tuner:** ALi M3031 at I2C 0x20 on SCB2
 * **Flash:** 4 MB SPI
+* **Front panel:** FD650K (TM1650-compatible, PAN_FD650K) (SCL 192, SDA 202)
 * **IR coding:** necfirst
 * **Image:** dump, APP 0.1 (2015-11-24), application 1.0.0@SDK4.0ja.17.0_20151106, 2015-11-24, 4194304 bytes, SHA-1 4d5340bf5c3613474f5e5db95eaa5d0a8c117eee
 * **Layout:** cboot 0x000000 (0.1, 2015-11-24), CHDCPKey 0x05FE00 (2015-11-24), cloader 0x060000 (0.1, 2015-12-21), APP 0x0B0000 (0.1, 2015-11-24), LOGO 0x2F0000 (2015-11-24), biss_key 0x310000 (2011-10-09), DDF 0x320000 (2015-11-24), user 0x34FF80 (2016-11-02)
 * **Source:** [kazmielecom.tech](https://www.mediafire.com/file/7w7m21pffoe7vrd/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'Dump S-HN4907-V1.0 12.05.2016 4Mb.abs' there
-* **Simulator:** boots yes, application yes, display yes. Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one ("cboot", then "cloader"): it knows no 'NCRC' in a chunk's CRC field and reported "+bad app!" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The firmware drives no front-panel bus on its GPIO pins, so there are no digits and no panel keys.
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> ' ---' -> ' O66'. Boots as the C3503 family (2026-12-27): channel 66, Enterr-10 on G-Sat 15, after 90 s, in English; the remote works.  Its loader chain is another one ("cboot", then "cloader"): it knows no 'NCRC' in a chunk's CRC field and reported "+bad app!" until chips/c3505.py left the field as it is.  Without the M3031 the application never draws.  The front panel is on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2, not on a numbered GPIO bank: 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  Its seven keys and the remote's lead to the same screens.
 
 A receiver of unknown make with the board S-HN4907-V1.0 (2016-05-12): a 4 MB flash image of an ALi M3510C / C3503-class box.
 
-Draws, tunes and takes the remote's keys.
+Draws, tunes, takes the remote's keys and its front panel's.
 
 
 ## `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.5.22_gisclub.tv.abs`
@@ -15202,6 +15285,27 @@ Skystar 1500 super plus: the 512 KB flash of an ALi M3328F box (board C1-5812, b
 Its channel list holds 48 TV channels ("Telstar": KTN-KARAC, KTN-KA, DATA, DVB-Server, DHARTI TV, D-TV1, FILMAZIA, FILMWORLD, ...); the last one watched is 3.
 
 
+## `SR 2013 HD/SR 2013 HD 3601_REV4.3_2.bin`
+
+* **Box:** SR (make not proven) 2013 HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** 3601_REV4.3_2, 2012.02.13 (by the file's name)
+* **SoC:** ALi M3601S (by the maincode chunk's version; one CPU used; chip ID 0x3603) (M3602 (chips/m3602.py); chip ID 0x3603: with 0x3602 the application crashes after 45 to 54 s)
+* **Demodulator:** ALi S3501 DVB-S2 at I2C 0x33 on SCB1
+* **Tuner:** Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1628-class (CLK 64, DIO 63, STB 62)
+* **IR coding:** necfirst
+* **Image:** dump, M3601S (the maincode chunk's, 2012-3-16; application SDK4.0ba.5.3_GLS_S2_20110701), 2012-03-16, 4194304 bytes, SHA-1 26731593c50d87f7b95a8ec74bc1ec55d38a19ee
+* **Layout:** bootloader 0x000000 (DVBS2---0.1.0, 2011-9-20), maincode 0x010000 (M3601S, 2012-3-16), keydb 0x180000, Radioback 0x190080, BootLogo 0x198000 (2011-12-22), defaultdb 0x1A0000 (2011-7-8), userdb 0x1DFF80 (2012-3-16)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/baa3fleabnjrjjh/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SR 2013 HD 3601_REV4.3_2 2012.02.13' there, without an extension
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'Strt' -> 'OO63'. Boots as the M3602 family (2026-12-27): channel 63, 743 Phoenix Chine on AsiaSat 3S, after 46 to 51 s, in English.  The front panel's seven keys and the remote's lead to the same screens.
+
+SR 2013 HD with the board 3601_REV4.3_2 (2012.02.13): a 4 MB flash image of an ALi M3601S box.
+
+Draws, takes the remote's keys and its front panel's.
+
+
 ## `srt8115.BIN`
 
 * **Box:** Strong SRT 8115
@@ -15239,6 +15343,48 @@ The attachment "Strong srt8115 MC6422-M3801.BIN" of the elektroda thread "Aktual
 Despite the .abs name it is a complete 4 MB flash image.
 
 
+## `STARGOLD 1050HD/STARGOLD 1050HD S_GN426-V3.0.bin`
+
+* **Box:** Stargold 1050HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** S_GN426_V3.0, 2014-2-11 (on the board, on a photo of the same dump's other archive)
+* **SoC:** ALi M3618 (by the maincode chunk's version, "M3618 DVB-S"; the single-CPU M3801 / S3811 family, chip ID 0x3811) (M3801 (chips/m3801.py))
+* **Demodulator:** ALi S3501 DVB-S2 on SCB0 at I2C 0x33
+* **Tuner:** Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 31, SDA 9)
+* **IR coding:** necfirst
+* **Image:** dump, M3618 DVB-S (the maincode chunk's, 2014-9-18; application SDK4.0bd.8.21_20140212), 2014-09-18, 4194304 bytes, SHA-1 881183561e82403ea15e824974718a10a0ca5c58
+* **Layout:** bootloader 0x000000 (1.0.0, 2012-02-06), HDCPKey 0x04FE00 (Demo M3501), maincode 0x050000 (M3618 DVB-S, 2014-9-18), Boot logo 0x280000, Menuback 0x290000, biss_key 0x2A0000 (2013-11-27), ota_config 0x2B0000, defaultdb 0x2C0000 (2014-8-19), userdb 0x2FFF80 (2014-9-18)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/7327hphwfhu251h/file), Kazmi Elecom (2019-01-20). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the archive 'Dump S_GN426_V3.0.rar' (https://www.mediafire.com/file/imrc2k7i5fvzv1a/file) holds the same image and the board's photo
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'OO9O'. Boots as the M3801 family (2026-12-27): channel 90, Al Rasheed on Nilesat 101, after 50 to 55 s, in Arabic.  MENU takes ~7 s to open the first menu.  The front panel's seven keys and the remote's lead to the same screens; POWER shows "oFF " on the panel.
+
+Stargold 1050HD with the board S_GN426_V3.0 (2014-2-11): a 4 MB flash image of an ALi M3618 box.
+
+Draws, takes the remote's keys and its front panel's; the menus are in Arabic.
+
+
+## `STARGOLD SG-1700HD/STARGOLD SG-1700HD ALI3510A.bin`
+
+* **Box:** Stargold SG-1700HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** ALi 3510A (by the file's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0
+* **Flash:** 4 MB SPI
+* **Front panel:** TM1650-compatible (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-11-18), 2015-11-18, 4194304 bytes, SHA-1 ece79dec667461a7639522ad342636eba33cf91c
+* **Layout:** bootloader 0x000000 (2009-06-18), HDCPKey 0x02EE00, MemCfg 0x02F200, maincode 0x030000 (M3503 DVB-S, 2015-11-18), Radioback 0x2B0000, Sys Data 0x2C0000, keydata 0x2D0000 (TDX, 2012-03-20), viakey 0x2E0000 (TDX, 2014-07-24), defaultdb 0x2F0000 (2015-11-18), userdb 0x31FF80
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/gdjagry1wi7d7qz/file), Kazmi Elecom (2019-02-10). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'M3510A F1 F2 Ali3510 Green goto flash.BIN' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'ON  ' -> '----' -> 'OO3S'. Boots as the M3503 family (2026-12-27): channel 35, Zee News on AsiaSat 7 (C band), after 62 to 74 s, in English.  The Tiger 7110 Plus and the Starmax 3000 Spark run the same application with other settings.  The front panel's seven keys and the remote's lead to the same screens; POWER shows "OFF " on the panel.
+
+Stargold SG-1700HD: a 4 MB flash image of an ALi M3510A / M3503-class box.
+
+Draws, takes the remote's keys and its front panel's.
+
+
 ## `STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin`
 
 * **Box:** Stargold SG-3050T2 HD
@@ -15258,6 +15404,27 @@ Despite the .abs name it is a complete 4 MB flash image.
 Stargold SG-3050T2 HD with the board MS8373-V2.0 (2014-12-18): a 4 MB flash image of an MStar MSD7T01 DVB-T2 receiver.
 
 Draws, takes the remote's keys and its front panel's; the menus are in Russian.
+
+
+## `STARMAX 3000 SPARK/STARMAX 3000 SPARK ALI3510A-S14064.bin`
+
+* **Box:** Starmax 3000 Spark
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** ALi 3510A-S14064 (by the file's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0
+* **Flash:** 4 MB SPI (PM25LQ032, by the file's name)
+* **Front panel:** TM1650-compatible (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-11-18), 2015-11-18, 4194304 bytes, SHA-1 271373792de58310b0eec9918fea731f1959fb38
+* **Layout:** as the Stargold SG-1700HD's: bootloader 0x000000 (2009-06-18), HDCPKey 0x02EE00, MemCfg 0x02F200, maincode 0x030000 (M3503 DVB-S, 2015-11-18), Radioback 0x2B0000, Sys Data 0x2C0000, keydata 0x2D0000, viakey 0x2E0000, defaultdb 0x2F0000, userdb 0x31FF80
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/3bcw0gvqnfaakfx/file), Kazmi Elecom (2018-11-01). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'star max 3000 spark ali 3510A-s14064 pm25lq032.bin' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'ON  ' -> 'Strt' -> 'noCH'. Boots as the M3503 family (2026-12-27).  Its database holds no channels: "noCH" on the panel and the main menu, "Edit Channel", after 53 to 70 s, in English.  The application is the Stargold SG-1700HD's with other settings.  The front panel's seven keys and the remote's lead to the same screens; POWER shows "OFF " on the panel.
+
+Starmax 3000 Spark with the board ALi 3510A-S14064: a 4 MB flash image of an ALi M3510A / M3503-class box.
+
+Draws, takes the remote's keys and its front panel's.
 
 
 ## `STARSAT SR-2070HD/STARSAT SR-2070HD.abs`
@@ -15532,6 +15699,27 @@ The simulator runs it as the M3602 family (chips/m3602.py).
 Devices found in the simulator (2026-10-11, chip ID 0x3602 = enum 0x10046 of the firmware's chip-ID function at 0x80000734): the GE_M36F at 0xB800A000 with its interrupt on OS IRQ 12 = interrupt-controller line 4 (the attach at 0x8028AE40 picks the base by chip enum; the M3329 enums get 0xB8015000); the HDMI transmitter driver (EDID parser, HDCP keys in an AT88SC0404C, "HDMI Control Task") on byte registers at 0xB800A0xx too, polling bit 0 of +08 as hot-plug every 150 ms; the two demultiplexers at 0xB8022000 and 0xB8024000 (sync byte 0x47, FIFO thresholds 0x2C, united ring of 6144 packets, their tasks polling the pointers); the SPI flash controller at 0xB8000098 (SF_INS / FMT / data at +98 / +99 / +9A, polled tens of thousands of times while the application reads its flash); the tuner driver is an MxL5007T at I2C 0x60 on the first hardware master (its soft reset "ff 00" then the full init table once a model answers); the demodulator (M3101, external) is not seen on the hardware I2C masters.
 
 
+## `TIGER 7110 PLUS/TIGER 7110 PLUS PM25LQ032.bin`
+
+* **Box:** Tiger 7110 Plus
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** ALi3510-S13148 (by the archive's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0
+* **Flash:** 4 MB SPI (PM25LQ032, by the file's name)
+* **Front panel:** TM1650-compatible (SCL 88, SDA 114)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2015-11-18), 2015-11-19, 4194304 bytes, SHA-1 1ac9b987bf01b69a33b83500c9bc97c0989716b4
+* **Layout:** as the Stargold SG-1700HD's: bootloader 0x000000 (2009-06-18), HDCPKey 0x02EE00, MemCfg 0x02F200, maincode 0x030000 (M3503 DVB-S, 2015-11-18), Radioback 0x2B0000, Sys Data 0x2C0000 (2015-11-19), keydata 0x2D0000, viakey 0x2E0000, defaultdb 0x2F0000 (2015-11-19), userdb 0x31FF80
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/vea6pn3gpbdk9mz/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'PM25LQ032_20171028_170628.BIN' there; the archive's other file, 'Flash200911272102.abs', is the Fortec Star 555HD Plus's image, byte for byte
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'ON  ' -> '----' -> 'OO73'. Boots as the M3503 family (2026-12-27): channel 73, ARYNewsAsia on AsiaSat 7 (C band), after 74 s, in English.  The application is the Stargold SG-1700HD's with other settings.  The front panel's seven keys and the remote's lead to the same screens; POWER shows "OFF " on the panel.
+
+Tiger 7110 Plus: a 4 MB flash image of an ALi M3510 / M3503-class box, read on 2017-10-28.
+
+Draws, takes the remote's keys and its front panel's.
+
+
 ## `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN`
 
 * **Box:** TSA HM09C
@@ -15569,6 +15757,27 @@ The dump was taken in standby, so it needs POWER on the remote before it shows a
 * **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> '----' -> '0004'. Boots into its application and draws (run_dump_urz0195_capture_screen.py, expected urz0195_2012_screen.png); its uPD16312-class panel shows " ON ", "----", then the channel number "0004".  Its UI's key map (58 entries) holds remote keys only, so no panel key can do anything (2026-10-14; all 40 key bits pressed on its live-TV screen had changed nothing).
 
 The older of the two URZ0195 dumps in this repository: a different bootloader build than cableteh_urz0195__w25q32bv.BIN's (Libcore 1.1.6, just.li, Fri Jul 13 2012, vs vic.wang Nov 26 2012) and maincode of 2012-08-02 (vs 2013-10-23); the same remote (standby wake code 807F00FF) and the same uPD16312-class front panel driver.
+
+
+## `VIZIO 999HD/VIZIO 999HD ALI3510-S13136.bin`
+
+* **Box:** Vizio 999HD
+* **Type:** DVB-S2 HD satellite receiver with a USB media player
+* **Board:** 3510-RDA5815M-S13136 (by the archive's name)
+* **SoC:** ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") (M3503 (chips/m3503.py))
+* **Demodulator:** internal DVB-S2 (the S3501 core at 0xB8028000)
+* **Tuner:** RDA Microelectronics RDA5815M (by the archive's name) at I2C 0x0C on SCB0
+* **Flash:** 4 MB SPI (GD25Q32, by the archive's name)
+* **Front panel:** TM1650-compatible (SCL 135, SDA 134)
+* **IR coding:** necfirst
+* **Image:** dump, M3503 DVB-S (the maincode chunk's, 2014-5-30), 2014-05-30, 4194304 bytes, SHA-1 c730487767a552cc17e45f9604cef66acbc697ad
+* **Layout:** bootloader 0x000000 (2009-06-18), HDCPKey 0x04EE00 (Demo M38XX), MemCfg 0x04F000, maincode 0x050000 (M3503 DVB-S, 2014-5-30), Radioback 0x290000, Sys Data 0x2A0000 (2014-5-22), keydata 0x2B0000, defaultdb 0x2C0000 (2014-5-26), userdb 0x2EFF80 (2014-5-30)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/5caedpek6zjzjli/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'VIZIO 999HD.BIN' there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> ' on ' -> 'Strt' -> 'OOO1'. Boots as the M3503 family (2026-12-27): channel 1, Al-Majd3 on Nilesat, after 64 to 68 s, in Arabic.  The front panel's seven keys and the remote's lead to the same screens; POWER shows "oFF " and then the clock on the panel.
+
+Vizio 999HD with the board 3510-S13136: a 4 MB flash image of an ALi M3510 / M3503-class box.
+
+Draws, takes the remote's keys and its front panel's; the menus are in Arabic.
 
 
 ## `WIWA HD100 NEW/usb_upgrade_all_flash.bin`

@@ -1,0 +1,60 @@
+{
+  "file": "EL-999 Ultra Plus S-GN421.abs",
+  "device": {
+    "brand": "Echolink",
+    "model": "EL-999 Ultra Plus",
+    "type": "DVB-S2 satellite receiver, MPEG-4 (2013)",
+    "board": "S-GN421 VER1.0, 13.07.23, Leon (by the archive's name)",
+    "soc": "ALi M3105 (by the maincode chunk's version, \"Demo M3105\"; the M3327 platform, chip ID 0x3101 here, as the M3105D of the EL-9119)",
+    "family": "M3329 (chips/m3329.py), told from the M3602 boxes, whose bootloaders are called \"DVBS2\" too, by the chunk ID 0xE3000010",
+    "demod": "ALi S3501 DVB-S2 at I2C 0x33 on the first hardware master",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tuner": "Airoha AV2012 class DVB-S2 at I2C 0x63 on the same master",
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    },
+    "flash": "2 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible)",
+      "scl": 8,
+      "sda": 7
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "Demo M3105 (the maincode chunk's, 2008-03-17); application SDK of 2012-07-23",
+    "date": "2013-09-12",
+    "size": 2097152,
+    "sha1": "54946e7592a33ca8c7e9b6dd7f95928552179c3a",
+    "layout": "bootloader 0x000000 (DVBS2_0.1.0, 2008-01-12), maincode 0x020000 (Demo M3105, 2008-03-17), Logo Boot 0x140000 (2012-7-10), logo menu 0x148000, biss_key 0x150000, defaultdb 0x160000 (2007-12-19), userdb 0x17FF80 (2013-9-12)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/52m4nei3tg7jii5/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-02-10",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'EL-999 Ultra Plus MPG4.abs' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "Strt",
+      "noCH"
+    ],
+    "note": "Boots as the M3329 family (2026-12-27).  Its database holds no channels: \"noCH\" on the panel and the main menu, \"Edit Channel\", after 10 to 13 s, in English.  Without the S3501 the console says \"reset nim failed\".  The front panel's seven keys and the remote's lead to the same screens; POWER shows \"oFF \" and then the clock on the panel."
+  },
+  "desc": [
+    "Echolink EL-999 Ultra Plus with the board S-GN421: the 2 MB flash image of an ALi M3105 box of 2013.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

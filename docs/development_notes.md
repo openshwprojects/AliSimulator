@@ -200,7 +200,7 @@ M3503).
   (`run_dump_a53_app_starts.py`, `run_dump_a53_capture_screen.py`,
   `run_dump_a54_app_starts.py`, `run_dump_a54_capture_screen.py`); the Ariva
   54 drives an FD650K on GPIO 24 / 23 (" On ", " on ", "Strt", "nenu"),
-  while the Ariva 53 leaves its panel I2C attach pointer NULL; the Edision Picco S2 (`M3510D` / `C3503D`, `run_dump_picco_s2_app_starts.py`) runs the same single-CPU `0x3503D000` platform with a CH455 sensor display on GPIO 24 / 23.
+  while the Ariva 53's is on the port pins of `ali/gpio_c3503.py`; the Edision Picco S2 (`M3510D` / `C3503D`, `run_dump_picco_s2_app_starts.py`) runs the same single-CPU `0x3503D000` platform with a CH455 sensor display on GPIO 24 / 23.
   The S3922 (`chips/s3922.py`, the Amiko HD9265+, Mini 4K UHD Combo and Mini 4K
   UHD S2X updates and the GTMedia V8 UHD's: chips marked M3759A, M2662A, M2661A
   and M3922) has an ARM core beside its MIPS 74Kf. The ARM's program at flash
@@ -393,6 +393,23 @@ M3503).
   LEFT / RIGHT swapped too. POWER ends in a loop at 0x805AA8A4 that waits for the PM block's
   IR wake-up bit (0xBF005670 bit 2, 0xBF001C10 bit 0) or the panel's power key (0x47) and
   then resets the whole chip through 0xBF001CB0 / 1CB4 / 1CA5; neither is modelled.
+  Nine more ALi boxes closed the day (`run_dump_new_boxes_2026_12_27c.py`,
+  `test_port_pins.py`): the Stargold 1050HD (M3618), the Stargold SG-1700HD, Tiger 7110 Plus
+  and Starmax 3000 Spark (M3503: one application, three settings), the Neosat NS-8100 and
+  Vizio 999HD (M3503), the Rosvania S-HN4905 (C3503), the Echolink EL-999 Ultra Plus (M3105)
+  and the SR 2013 HD (M3601S, chip ID 0x3603). Three things had to be found. The EL-999's
+  bootloader version is "DVBS2_0.1.0", like the GSR-GN410's, but its chunk ID 0xE3000010 is
+  the M3327 platform's: `chips/m3602.py` leaves it to `chips/m3329.py`. The S-HN4905's
+  "cloader" runs at 0x83000000: the Unicorn engine rewrites CP0 instructions in the first
+  32 MB only, so its delay() read Count = 0 for ever until `chips/c3503.py` named that
+  range too (`code_ranges`; the C++ core never needed it). And the front panel
+  of the S-HN4905 and the S-HN4907 is on pins no GPIO bank has: 8-bit ports at 0xB805C054 and
+  0xB805C05C with the input, the output and the direction in the bytes +0, +1, +2
+  (`ali/gpio_c3503.py`). The panel's decoder gets them as GPIO 192..207, numbers of the
+  simulator's own; the C++ core does not know them, so that decoder runs in Python. Three
+  older boxes turned out to have their panel there too: the Neosat SX8888 HD, the Amiko Mira
+  WiFi (its bootloader only) and the Ferguson Ariva 53 (`run_dump_a53_front_panel.py`), whose
+  digits then said "LnbP": GPIO 30, the fault line of the LNB's supply, had read low.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),

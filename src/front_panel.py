@@ -236,7 +236,7 @@ PANELS = [
     ("V9_Super", _v9_super()),
     # Ferguson Ariva 54 (the C3503D, chips/c3503.py): the same FD650K and layout on GPIO bank 0
     # (0xB8000054), SCL = GPIO 24, SDA = GPIO 23 (" On ", " on ", "nenu" on its external IR/LED
-    # eye; the Ariva 53's board_cfg leaves its panel I2C attach pointer NULL -- no display).  Unlike its
+    # eye; the Ariva 53's is on other pins, below).  Unlike its
     # sisters' (Ariva 104, 255), its keys count from their second read
     ("A54_", _fd650k(24, 23, hold_reads=3)),
     ("PICCO_S2", dict(chip="tm1650", scl=24, sda=23, labels={})),
@@ -484,6 +484,23 @@ PANELS = [
                            labels={5: "MENU", 4: "OK", 2: "▲", 3: "▼", 1: "▶", 0: "◀", 7: "PWR"})),
     # its three buttons, each code of the chip pressed; the standby loop wakes on the PWR one (0x805AA91C)
     ("STARGOLD SG-3050T2", dict(chip="tm1650", scl=41, sda=40, labels={(1, 4): "PWR", (2, 4): "▲", (7, 4): "▼"})),
+    ("STARGOLD 1050HD", _m3105(31, 9)),
+    ("STARGOLD SG-1700HD", _m3105(88, 114)),
+    ("TIGER 7110 PLUS", _m3105(88, 114)),
+    ("STARMAX 3000 SPARK", _m3105(88, 114)),
+    ("NEOSAT NS-8100", _m3105(88, 114)),
+    ("VIZIO 999HD", _m3105(135, 134)),
+    ("EL-999 Ultra Plus S-GN421", _m3105(8, 7)),
+    # C3503 boxes whose panel hangs on the chip's port pins (ali/gpio_c3503.py), not on a GPIO bank: the
+    # S-HN49xx boards, the Neosat SX8888 HD, the Ferguson Ariva 53 (the Fergusons' digits and keys) and the
+    # Amiko Mira WiFi, whose bootloader writes " ON " there and whose application leaves the chip alone
+    ("S-HN4905", _m3105(192, 202)),
+    ("S-HN4907", _m3105(192, 202)),
+    ("NEOSAT SX8888 HD", _m3105(192, 202)),
+    ("A53_", _fd650k(192, 202, hold_reads=3)),
+    ("AMIKO_Mira_", dict(chip="tm1650", scl=192, sda=202, labels={})),
+    ("SR 2013 HD", dict(chip="tm1628", clk=64, dio=63, stb=62, digit_addrs=(0, 2, 4, 6),
+                        labels={(1, 1): "MENU", (2, 1): "◀", (3, 1): "▲", (4, 1): "▼", (5, 1): "▶", (6, 1): "OK", (7, 1): "PWR"})),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

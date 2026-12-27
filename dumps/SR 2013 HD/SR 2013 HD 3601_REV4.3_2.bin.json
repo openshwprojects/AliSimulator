@@ -1,0 +1,61 @@
+{
+  "file": "SR 2013 HD 3601_REV4.3_2.bin",
+  "device": {
+    "brand": "SR (make not proven)",
+    "model": "2013 HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "3601_REV4.3_2, 2012.02.13 (by the file's name)",
+    "soc": "ALi M3601S (by the maincode chunk's version; one CPU used; chip ID 0x3603)",
+    "family": "M3602 (chips/m3602.py); chip ID 0x3603: with 0x3602 the application crashes after 45 to 54 s",
+    "demod": "ALi S3501 DVB-S2 at I2C 0x33 on SCB1",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tuner": "Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus",
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1628-class",
+      "clk": 64,
+      "dio": 63,
+      "stb": 62
+    },
+    "irCoding": "necfirst",
+    "chipId": "0x3603"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3601S (the maincode chunk's, 2012-3-16; application SDK4.0ba.5.3_GLS_S2_20110701)",
+    "date": "2012-03-16",
+    "size": 4194304,
+    "sha1": "26731593c50d87f7b95a8ec74bc1ec55d38a19ee",
+    "layout": "bootloader 0x000000 (DVBS2---0.1.0, 2011-9-20), maincode 0x010000 (M3601S, 2012-3-16), keydb 0x180000, Radioback 0x190080, BootLogo 0x198000 (2011-12-22), defaultdb 0x1A0000 (2011-7-8), userdb 0x1DFF80 (2012-3-16)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/baa3fleabnjrjjh/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'SR 2013 HD 3601_REV4.3_2 2012.02.13' there, without an extension"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "Strt",
+      "OO63"
+    ],
+    "note": "Boots as the M3602 family (2026-12-27): channel 63, 743 Phoenix Chine on AsiaSat 3S, after 46 to 51 s, in English.  The front panel's seven keys and the remote's lead to the same screens."
+  },
+  "desc": [
+    "SR 2013 HD with the board 3601_REV4.3_2 (2012.02.13): a 4 MB flash image of an ALi M3601S box.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

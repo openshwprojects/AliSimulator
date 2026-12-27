@@ -127,6 +127,15 @@ EXPECTED = [
     ("S-HN4801/S-HN4801-V2.0.abs", "M3503"),                    # board S-HN4801-V2.0: the same
     ("S-HN4907/S-HN4907-V1.0.abs", "C3503"),                    # board S-HN4907-V1.0: 4 MB SPI M3510C, bootloader "cboot"
     ("GSR-GN410/GSR-GN410-V1.4.bin", "M3602"),                  # board GSR-GN410-V1.4: 4 MB SPI, "DVBS2_0.1.0", chip ID 0x3603
+    ("ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs", "M3329"),  # Echolink EL-999 Ultra Plus: 2 MB SPI M3105, "DVBS2_0.1.0" too, but chunk ID 0xE3000010
+    ("SR 2013 HD/SR 2013 HD 3601_REV4.3_2.bin", "M3602"),       # SR 2013 HD: 4 MB SPI M3601S, chip ID 0x3603
+    ("ROSVANIA S-HN4905/ROSVANIA S-HN4905-V3.0.bin", "C3503"),  # Rosvania S-HN4905: 4 MB SPI, bootloader "cboot", as the S-HN4907
+    ("STARGOLD 1050HD/STARGOLD 1050HD S_GN426-V3.0.bin", "M3801"),  # Stargold 1050HD: 4 MB SPI M3618, as the Startrack 140 HD
+    ("STARGOLD SG-1700HD/STARGOLD SG-1700HD ALI3510A.bin", "M3503"),  # Stargold SG-1700HD: 4 MB SPI M3510A
+    ("TIGER 7110 PLUS/TIGER 7110 PLUS PM25LQ032.bin", "M3503"),  # Tiger 7110 Plus: the same application
+    ("STARMAX 3000 SPARK/STARMAX 3000 SPARK ALI3510A-S14064.bin", "M3503"),  # Starmax 3000 Spark: the same application
+    ("NEOSAT NS-8100/NEOSAT NS-8100 S-HN4805-V1.2.bin", "M3503"),  # Neosat NS-8100: 4 MB SPI M3510A
+    ("VIZIO 999HD/VIZIO 999HD ALI3510-S13136.bin", "M3503"),    # Vizio 999HD: 4 MB SPI M3510
     ("NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin", "MSD7818"),  # Newmax NM-771: 4 MB SPI MStar Kronus, "MSVC0000S3"
     ("STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin", "MSD7T01"),  # Stargold SG-3050T2: 4 MB SPI MStar Kriti, its U-Boot in LZMA
     ("NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs", "C3503"),  # Neosat SX8888 HD: 4 MB SPI M3510C
@@ -282,6 +291,7 @@ for m3329_dump, want_spi in (
     ("ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs", True),
     ("SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", True),
     ("STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin", True),
+    ("ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs", True),
 ):
     with open(resolve_dump(m3329_dump), "rb") as f:
         got_spi = M3329._uses_spi_flash(f.read())
@@ -291,9 +301,10 @@ for m3329_dump, want_spi in (
 
 # The chip word a bootloader insists on (M3329._required_chip_word): the Neosat NEO 2015's goes on as an
 # M3328G only, ID 0x3327 with 0x08 above the revision byte; no other image of the family has such a check.
-# And the M3105 (M3329._is_m3105), an M3101 with a start-up path and a DDR memory set-up of its own: four images
+# And the M3105 (M3329._is_m3105), an M3101 with a start-up path and a DDR memory set-up of its own: five images
 M3105 = ("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", "ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs",
-         "SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", "STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin")
+         "SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", "STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin",
+         "ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs")
 for m3329_dump, want_word in (
     *((dump, None) for dump in M3105),
     ("NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN", (0x3327, 0x0800)),

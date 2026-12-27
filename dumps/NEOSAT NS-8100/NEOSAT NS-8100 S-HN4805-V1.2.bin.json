@@ -1,0 +1,56 @@
+{
+  "file": "NEOSAT NS-8100 S-HN4805-V1.2.bin",
+  "device": {
+    "brand": "Neosat",
+    "model": "NS-8100",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "S-HN4805-V1.2, 2015-08-21 (by the file's name)",
+    "soc": "ALi M3503 class (one CPU; the maincode chunk says \"M3503 DVB-S\")",
+    "family": "M3503 (chips/m3503.py)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB8028000)",
+    "tuner": "ALi M3031 at I2C 0x20 on SCB0",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    },
+    "flash": "4 MB SPI (GD25Q32, by the file's name)",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 88,
+      "sda": 114
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 DVB-S (the maincode chunk's, 2015-12-22)",
+    "date": "2015-12-22",
+    "size": 4194304,
+    "sha1": "f2903a5843f7030c0c5ffdc13b8a5427169ef9c0",
+    "layout": "bootloader 0x000000 (2014-11-12), HDCPKey 0x06EE00 (ALI3510A), MemCfg 0x06F000, maincode 0x070000 (M3503 DVB-S, 2015-12-22), bootlogo 0x280000, biss_key 0x290000, replace_list 0x2A0000, defaultdb 0x2B0000 (2015-12-12), userdb 0x2EFF80 (2015-12-22)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/q91miv9m5o5ks25/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'NEO SAT NS-8100 (BORD NUBER (S-HN4805-V1.2 ) 2015-08-21  )GD25Q32_20171208_163225.BIN' there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "Strt",
+      "noCH"
+    ],
+    "note": "Boots as the M3503 family (2026-12-27).  Its database holds no channels: \"noCH\" on the panel and the main menu, \"Installation\", after 46 to 58 s, in English.  The front panel's seven keys and the remote's lead to the same screens; POWER leaves the clock on the panel."
+  },
+  "desc": [
+    "Neosat NS-8100 with the board S-HN4805-V1.2 (2015-08-21): a 4 MB flash image of an ALi M3510A / M3503-class box, read on 2017-12-08.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

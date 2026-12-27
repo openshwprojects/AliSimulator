@@ -1,0 +1,60 @@
+{
+  "file": "STARGOLD 1050HD S_GN426-V3.0.bin",
+  "device": {
+    "brand": "Stargold",
+    "model": "1050HD",
+    "type": "DVB-S2 HD satellite receiver with a USB media player",
+    "board": "S_GN426_V3.0, 2014-2-11 (on the board, on a photo of the same dump's other archive)",
+    "soc": "ALi M3618 (by the maincode chunk's version, \"M3618 DVB-S\"; the single-CPU M3801 / S3811 family, chip ID 0x3811)",
+    "family": "M3801 (chips/m3801.py)",
+    "demod": "ALi S3501 DVB-S2 on SCB0 at I2C 0x33",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tuner": "Airoha AV2012 class DVB-S2 at I2C 0x63 on the same bus",
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    },
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "TM1650-compatible",
+      "scl": 31,
+      "sda": 9
+    },
+    "irCoding": "necfirst"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3618 DVB-S (the maincode chunk's, 2014-9-18; application SDK4.0bd.8.21_20140212)",
+    "date": "2014-09-18",
+    "size": 4194304,
+    "sha1": "881183561e82403ea15e824974718a10a0ca5c58",
+    "layout": "bootloader 0x000000 (1.0.0, 2012-02-06), HDCPKey 0x04FE00 (Demo M3501), maincode 0x050000 (M3618 DVB-S, 2014-9-18), Boot logo 0x280000, Menuback 0x290000, biss_key 0x2A0000 (2013-11-27), ota_config 0x2B0000, defaultdb 0x2C0000 (2014-8-19), userdb 0x2FFF80 (2014-9-18)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/7327hphwfhu251h/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-01-20",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the archive 'Dump S_GN426_V3.0.rar' (https://www.mediafire.com/file/imrc2k7i5fvzv1a/file) holds the same image and the board's photo"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "Strt",
+      "OO9O"
+    ],
+    "note": "Boots as the M3801 family (2026-12-27): channel 90, Al Rasheed on Nilesat 101, after 50 to 55 s, in Arabic.  MENU takes ~7 s to open the first menu.  The front panel's seven keys and the remote's lead to the same screens; POWER shows \"oFF \" on the panel."
+  },
+  "desc": [
+    "Stargold 1050HD with the board S_GN426_V3.0 (2014-2-11): a 4 MB flash image of an ALi M3618 box.",
+    "Draws, takes the remote's keys and its front panel's; the menus are in Arabic."
+  ]
+}

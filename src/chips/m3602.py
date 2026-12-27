@@ -88,7 +88,8 @@ class M3602(ChipFamily):
     @classmethod
     def matches(cls, image):
         raw = bytes(memoryview(image)[:0x100])
-        if b"DVBS2---" in raw or b"DVBS2_" in raw:         # (the GSR-GN410's: "DVBS2_0.1.0")
+        # (the GSR-GN410's: "DVBS2_0.1.0" -- as on the S-GN421, an M3105, whose chunk ID is m3329.py's)
+        if b"DVBS2---" in raw or b"DVBS2_" in raw and raw[:4] != b"\xE3\x00\x00\x10":
             return True
         for _offset, name, version in chunk_chain(image):
             if name == "HDCPKey" and version.startswith(("Demo s3602", "S3606")):
