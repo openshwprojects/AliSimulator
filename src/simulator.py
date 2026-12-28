@@ -383,6 +383,7 @@ class AliMipsSimulator:
         self._idle_loops = {}                # idle loop address -> hook handle (idle_skip)
         self._poll_loops = {}                # mailbox poll address -> hook handle (poll_skip)
         self._irq_enable_sites = set()       # CP0 sites hooked by _hook_irq_enable
+        self._irq_restore_sites = {}         # ... and by _hook_irq_restore -> the register with the Status
         self.poll_skipped = 0.0              # emulation time mailbox polls skipped (seconds)
         self.idle_skipped = 0.0              # emulation time idle_skip moved on (seconds)
         self.busy_pending = 0.0              # emulation time still owed for work done in Python
@@ -832,6 +833,7 @@ class AliMipsSimulator:
                 self._hook_delay_loop,
                 self._hook_idle_loop,
                 self._hook_poll_loop,
+                self._hook_irq_restore,
             }
 
             def fast_hook_add(htype, callback, user_data=None, begin=1, end=0, *args, **kwargs):
@@ -2192,6 +2194,10 @@ class AliMipsSimulator:
                     uc, access, address, size, value, user_data)
             finally:
                 self._dev_cb_depth -= 1
+            return True
+        ignored = self.platform.ignored_store(self, address)
+        if ignored is not None:                 # (it lands here as well, and is put back like those)
+            self._rom_dirty.append((ignored, size))
             return True
         return self._hook_mem_invalid(uc, access, address, size, value, user_data)
 
@@ -4687,14 +4693,16 @@ class AliMipsSimulator:
     # set: a hook that asks whether an interrupt is deliverable may end a slice
     # in vain, the boundary then finding it masked.  Not with the forced ERL,
     # whose hooks emulate every MTC0 Status.
+    # uC/OS-II's OS_CPU_SR_Save (Montage's programs) is the same in another form:
+    #   mfc0 T, Status; ssnop x4; addiu X, zero, -2; and Y, T, X; nop; mtc0 Y, Status
     skip_irq_disable = True
 
     def _drop_disable_sites(self, data, base, sites):
-        """sites without the two MTC0 Status of each interrupt disable (see
+        """sites without the MTC0 Status of each interrupt disable (see
         skip_irq_disable) in data (code at `base`)."""
         if self.force_erl or not self.skip_irq_disable:
             return sites
-        drop = {a for a in sites if self._is_irq_disable(data, a - base)}
+        drop = {a for a in sites if self._is_irq_disable(data, a - base) or self._is_irq_save(data, a - base)}
         return sites - drop if drop else sites
 
     def _is_irq_disable(self, data, p):
@@ -4730,13 +4738,49 @@ class AliMipsSimulator:
             q -= 4
         return q >= 0 and q < p - 24 and unpack("<I", data, q)[0] == (0x40006000 | t << 16)
 
+    @staticmethod
+    def _is_irq_save(data, p):
+        """Whether the word at offset p of data is the MTC0 Status of uC/OS-II's
+        OS_CPU_SR_Save (skip_irq_disable)."""
+        if p < 16 or p > len(data) - 4:
+            return False
+        unpack, nops = struct.unpack_from, (0, 0x40, 0xC0)      # NOP, SSNOP, EHB
+
+        def before(q):
+            """The offset of the last word before q that is no NOP (at most 8 of them)."""
+            for _ in range(9):
+                q -= 4
+                if q < 0 or unpack("<I", data, q)[0] not in nops:
+                    break
+            return q
+
+        mtc0 = unpack("<I", data, p)[0]
+        q = before(p)
+        if (mtc0 & 0xFFE0FFFF) != 0x40806000 or q < 4:
+            return False
+        mask, both = unpack("<2I", data, q - 4)
+        t, x = (both >> 21) & 31, (both >> 16) & 31
+        if both != 0x24 | t << 21 | x << 16 | (mtc0 >> 16 & 31) << 11 or x == t or mask != 0x2400FFFE | x << 16:
+            return False
+        q = before(q - 4)
+        return q >= 0 and unpack("<I", data, q)[0] == (0x40006000 | t << 16)
+
     def _add_cp0_sites(self, sites):
         for addr in sites:
+            enable, restore = addr in self._irq_enable_sites, addr in self._irq_restore_sites
+            if (enable or restore) and addr in self._cp0_site_hooks and not (
+                    self._is_irq_enable_at(addr) if enable else self._is_irq_restore_at(addr)):
+                # another program lies there now: its instruction needs the full hook
+                self.mu.hook_del(self._cp0_site_hooks.pop(addr))
+                self._irq_enable_sites.discard(addr)
+                self._irq_restore_sites.pop(addr, None)
             if addr not in self._cp0_site_hooks:
                 hook = self._hook_cp0_site
                 if self._is_irq_enable_at(addr):
                     hook = self._hook_irq_enable
                     self._irq_enable_sites.add(addr)
+                elif self._is_irq_restore_at(addr):
+                    hook = self._hook_irq_restore
                 self._cp0_site_hooks[addr] = self.mu.hook_add(UC_HOOK_CODE, hook, begin=addr, end=addr)
                 self._tb_flush_needed = True
 
@@ -4773,6 +4817,38 @@ class AliMipsSimulator:
         """The interrupt enable's MTC0 Status (see _is_irq_enable_at)."""
         if (self.cp0_status & 0x7) == 0x1 and not self.breakpoints and self._stop_instr is None \
                 and not self._rom_dirty and (self._slice_deadline is None or time.perf_counter() < self._slice_deadline):
+            return
+        self._hook_cp0_site(uc, address, size, user_data)
+
+    # uC/OS-II's OS_CPU_SR_Restore: mtc0 A, Status; 1-8 NOPs / SSNOPs / EHBs;
+    # jr ra; nop.  It writes the Status that OS_CPU_SR_Save returned, so what
+    # _is_irq_enable_at says holds for it too -- unless that Status is older than
+    # a change of another bit (an interrupt line enabled meanwhile): the hook
+    # reads the register, and returns at once only if at most IE differs.  A
+    # Montage application on this engine spent most of its time in the pair: the
+    # OK Sony's list came 14-23 s after OK instead of 1.3 s (the C++ core).
+    def _is_irq_restore_at(self, addr):
+        """Whether the CP0 site at addr is that MTC0 Status (its register is noted)."""
+        if self.force_erl or not self.skip_irq_disable:
+            return False
+        data = self._guest_bytes(addr, 44)
+        if len(data) < 44:
+            return False
+        words = struct.unpack("<11I", data)
+        k = 1
+        while k < 9 and words[k] in (0, 0x40, 0xC0):
+            k += 1
+        if (words[0] & 0xFFE0FFFF) != 0x40806000 or k == 1 or words[k] != 0x03E00008 or words[k + 1] != 0:
+            return False
+        self._irq_restore_sites[addr] = self.gpr_map[words[0] >> 16 & 31]
+        return True
+
+    def _hook_irq_restore(self, uc, address, size, user_data):
+        """The interrupt restore's MTC0 Status (see _is_irq_restore_at)."""
+        status = self.cp0_status
+        if (status & 0x7) == 0x1 and not self.breakpoints and self._stop_instr is None and not self._rom_dirty \
+                and (self._slice_deadline is None or time.perf_counter() < self._slice_deadline) \
+                and not (self._reg_read(self._irq_restore_sites[address]) ^ status) & 0xFFFFFFFE:
             return
         self._hook_cp0_site(uc, address, size, user_data)
 

@@ -927,6 +927,8 @@ class CppAliMipsSimulator(AliMipsSimulator):
         """A store to the flash window (the Python SPI / parallel flash models): the
         model carries it out, and nothing lands -- the flash shows what the model
         says at once (on Unicorn the store landed and was put back later)."""
+        if self.platform.ignored_store(self, address) is not None:
+            return 2
         r = super()._hook_flash_write_prot(uc, access, address, size, value, user_data)
         if r is True and any(w <= address < w + 0x01000000 for w in self._flash_windows):
             self._rom_restore()

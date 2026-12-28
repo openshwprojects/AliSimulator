@@ -36,6 +36,11 @@ which 7-bit address, is its dump sidecar's device.demodModel
     driver loads the chip's own 30 KB program at 0x8000 and polls registers
     0x0990 and 0x13FE for a lock.  Memory only: the program is not run, and it
     never locks.
+  * Montage DS3103 (and the DS3000 before it), a DVB-S2 demodulator, 7-bit
+    address 0x68: 256 byte registers.  The Samtel 1024's driver takes register 1
+    (0xD0 a DS3103, 0xC0 a DS3000), 2 (0x00) and the upper two bits of 0xB2 (0
+    a DS3103, 3 a DS3103B) for the chip's identity and ends in an assertion on any
+    other.  It never locks.  The older Montage chips need one (chips/warriors.py).
 """
 from ali.i2c_scb import RegisterSlave
 
@@ -294,12 +299,27 @@ class MSB131x:
         return bytes(memory.get(at + i, 0) for i in range(n))
 
 
+class DS3103(RegisterSlave):
+    ADDRESS = 0x68
+    ID = {0x01: 0xD0, 0x02: 0x00}
+
+    def __init__(self, tuned=None):
+        super().__init__(self.ID)
+
+    def write(self, data):
+        super().write(data)
+        for reg, value in self.ID.items():
+            self.regs[reg] = value
+        return True
+
+
 MODELS = {
     "atbm7812": ATBM7812,
     "msb131x": MSB131x,
     "avl6762": AVL6762,
     "avl6862": AVL6862,
     "avl6862a": AVL6862A,
+    "ds3103": DS3103,
     "s3501": S3501,
 }
 

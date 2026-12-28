@@ -2,7 +2,8 @@
 The display (0xBFD20000; the firmware's display_sonata.c): the graphics planes
 as the picture they show, and the vertical sync interrupt (line 23).
 
-  +110 / +128  the main graphics plane's scaler: columns / lines in << 16 | out
+  +038 / +03C  the video mode: columns / lines << 16 | ...
+  +110 / +128  the main graphics plane's scaler: columns / lines in << 16 | out, 0 if there is nothing to scale
   +1020..1030  the layers' first region headers, address / 8
 
 A region header (24 bytes) lies 0x40 bytes before the region's pixels, or 0x440
@@ -19,9 +20,24 @@ from montage import pixels, read32, reg, write32
 
 BASE = reg(0xBFD20000)
 COLUMNS, LINES = BASE + 0x110, BASE + 0x128
+MODE_COLUMNS, MODE_LINES = BASE + 0x038, BASE + 0x03C
 LAYERS = (BASE + 0x1030, BASE + 0x1028, BASE + 0x1024)      # bottom to top: the driver's layers 5, 6, 7
 VSYNC_LINE = 23
 FIELD = 1 / 50
+
+
+def to_16_9(rgb):
+    """A picture with more lines than a 16:9 one of its width, whose pixels the
+    scaler makes wider (1280 x 1080 on a 1920 x 1080 output), as the TV shows it."""
+    import numpy as np
+    h, w = rgb.shape[:2]
+    wide = h * 16 // 9
+    if wide <= w:
+        return rgb
+    at = np.clip(((2 * np.arange(wide) + 1) * w * 128 // wide) - 128, 0, (w - 1) * 256)     # in 1/256 pixels
+    left, part = at >> 8, (at & 0xFF).astype(np.uint16)[:, None]
+    right = np.minimum(left + 1, w - 1)
+    return ((rgb[:, left] * (256 - part) + rgb[:, right] * part) >> 8).astype(np.uint8)
 
 
 class Display:
@@ -63,7 +79,9 @@ class Display:
         return out
 
     def size(self):
-        w, h = read32(self.sim, COLUMNS) >> 16 & 0x7FF, read32(self.sim, LINES) >> 16 & 0x7FF
+        """What the planes' positions are counted in."""
+        w, h = ((read32(self.sim, scaler) or read32(self.sim, mode)) >> 16 & 0x7FF
+                for scaler, mode in ((COLUMNS, MODE_COLUMNS), (LINES, MODE_LINES)))
         return (w, h) if w and h else (1280, 720)
 
     def _pixels(self, r):
@@ -112,4 +130,4 @@ class Display:
                 part = screen[r['y']:r['y'] + ch, r['x']:r['x'] + cw]
                 part[:] = (px[..., :3] * a + part * (255 - a) + 127) // 255
                 shown = True
-        return screen.astype(np.uint8) if shown else None
+        return to_16_9(screen.astype(np.uint8)) if shown else None

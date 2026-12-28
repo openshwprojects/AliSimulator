@@ -1,19 +1,21 @@
 """
-Waiting skipped in Montage's programs.  Two loops take most of the host's time
-once a box has started, and neither is an idle loop to the simulator
-(simulator.idle_skip), as both call functions and one reads a device:
+Waiting skipped in Montage's programs.  Three loops take most of the host's time
+once a box has started, and none is an idle loop to the simulator
+(simulator.idle_skip), as all call functions and one reads a device:
 
 - the drivers' delay: the tasks wait in it for milliseconds, reading the main
   CPU's timer 0 over and over --
       do { now = get_count(); } while (now - start <= ticks);
-- the operating system's idle task, which looks for a task to run --
+- a task of the lowest priority, which looks for another to run --
       for (;;) { schedule(); schedule(); }
+- the operating system's idle task (uC/OS-II's) --
+      for (;;) { s = irq_disable(); idle_count++; irq_restore(s); idle_hook(); }
 
 A hook on each loop's first instruction moves the emulation time on instead:
 to the end of the wait, or to the end of the running slice, where interrupts
-and the other CPU get their turn.  Both loops are found by their shape, once
-the program runs; every program seen has one of the first and two of the
-second (one per CPU).
+and the other CPU get their turn.  The loops are found by their shape, once
+the program runs; every application seen has one of the first, two of the
+second (one per CPU) and one of the third.
 """
 from uc_const import UC_HOOK_CODE, UC_MIPS_REG_PC, UC_MIPS_REG_ZERO
 
@@ -38,6 +40,15 @@ def find_loops(words, base=CODE.start):
     for i in np.flatnonzero(call & again & (words[4:-1] >> 26 == 2)).tolist():      # ... jalr rX; nop; j back; nop
         if (int(words[i + 4]) & 0x03FFFFFF) << 2 == (base + 4 * i) & 0x0FFFFFFF:
             idles.append(base + 4 * i)
+    if len(words) >= 12:                                                # jal irq_disable; nop; lw r; move; addiu r, r, 1;
+        word = [words[k:len(words) - 11 + k] for k in range(12)]        # sw r; jal irq_restore; nop; jal idle_hook; nop; j back; nop
+        counts = (word[4] >> 26 == 9) & (word[4] & 0xFFFF == 1)
+        counts &= (word[2] >> 26 == 35) & (word[5] >> 26 == 43) & ((word[2] ^ word[5]) & 0x03FFFFFF == 0)
+        for k in (0, 6, 8):
+            counts &= (word[k] >> 26 == 3) & (word[k + 1] == 0)
+        for i in np.flatnonzero(counts & (word[10] >> 26 == 2) & (word[11] == 0)).tolist():
+            if (int(words[i + 10]) & 0x03FFFFFF) << 2 == (base + 4 * i) & 0x0FFFFFFF:
+                idles.append(base + 4 * i)
     return delays, idles
 
 

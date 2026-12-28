@@ -2,7 +2,7 @@
 """
 The Montage platform (platforms.py, montage/, chips/sonata.py) without running a
 firmware, each device model driven through the physical register window, the way the
-guest's loads and stores reach it:
+guest's loads and stores reach it (the older chip's own: test_montage_warriors.py):
 
   * the detection, the boot block's copy and the switch from ALi's memory map and back;
   * the serial flash's controller: the ID, an erase and a program that show in the
@@ -13,8 +13,8 @@ guest's loads and stores reach it:
     operation left in its register; a display region that shows the result;
   * the interrupt controller: a line, its mask, the number of the line, the end;
   * the I2C masters: a slave that answers, and an address nobody has;
-  * the waiting that is skipped: the shapes of the drivers' delay and of the idle task's
-    loop, and a delay of 200 ms on the running CPU;
+  * the waiting that is skipped: the shapes of the drivers' delay and of the two idle
+    loops, and a delay of 200 ms on the running CPU;
   * the infrared receiver, decoding by itself and leaving that to the program; a key by
     name from the application's table and user codes in RAM;
   * the front panel's controller: the digits and a key it scans itself, and an FD650 on
@@ -199,8 +199,10 @@ LOOP = 0x80700000
 delay = [0x0260F809, 0, 0x00521023, 0x0202102B, 0x1040FFFB, 0, 0x1000FFFF, 0,       # do now = s3() while now - s2 <= s0; stop: b .
          0x3C02BFE5, 0x8C420030, 0x03E00008, 0]                                     # s3: the count of timer 0
 idle = [0x0200F809, 0, 0x0200F809, 0, 0x08000000 | (LOOP + 0x40 & 0x0FFFFFFF) >> 2, 0]
-program = np.array(delay + [0] * 4 + idle + [0] * 8, "<u4")
-check(waits.find_loops(program, LOOP) == ({LOOP: (16, 18)}, [LOOP + 0x40]), "waiting: the two loops are found by their shape")
+os_idle = [0x0C1C0000, 0, 0x8E037080, 0x00402021, 0x24630001, 0xAE037080, 0x0C1C0010, 0, 0x0C1C0020, 0,     # s = off(); count++; on(s); hook()
+           0x08000000 | (LOOP + 0x60 & 0x0FFFFFFF) >> 2, 0]
+program = np.array(delay + [0] * 4 + idle + [0] * 2 + os_idle + [0] * 8, "<u4")
+check(waits.find_loops(program, LOOP) == ({LOOP: (16, 18)}, [LOOP + 0x40, LOOP + 0x60]), "waiting: the three loops are found by their shape")
 sim.mu.mem_write(LOOP, program.tobytes())
 w8(intc.BASE + intc.CONTROL, intc.RUN)
 for r, value in ((UC_MIPS_REG_S0, sim.montage_timers.HZ // 5), (UC_MIPS_REG_S2, sim.montage_timers.count(0)),

@@ -710,6 +710,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `SAB TITAN I HD 3602/globo_x4_xwindow_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, XWindow GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_xwindow_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv XWindow GUI mod) |
 | `SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs` | Samtel 7000 Galaxy | ALi M3105D (by the file's name; "OST M3105", "OST3105D" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/hvnl8d8lp6pfi01/SAMTEL_7000_Galaxy_MPEG4_M3105D_AV2012.rar), Kazmi Elecom |
 | `SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin` | Samtel 7100 HD sensation | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/76w3vto6ans5ync/file), Kazmi Elecom |
+| `SAMTEL HS1024-3001/SAMTEL HS1024-3001.bin` | Samtel HS1024-3001 | Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) | at I2C 0x60 (nothing answers there), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/edu79x7c7ds60id/file), Kazmi Elecom |
 | `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin` | Samtel ST-2900 | ALi M3329 (chip ID 0x3329) | RDA5815S (by the file's name) | TM1650-compatible (SCL 2, SDA 3) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/134oxqflacb26s0/file), Kazmi Elecom |
 | `SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN` | Samtel ST999 | MStar MSD7816 "Kronus" (MIPS, 552 MHz, 16-bit DDR3) | Airoha AV2012 DVB-S2 at I2C 0x62 | 4-digit LED (FD650K by U-Boot's "MDrv_FD650K_Init"), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file), Kazmi Elecom |
 | `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs` | Skybox A3 / A4 / M5 | ALi M3606 / M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | PT6315 / uPD16315 (PAN_PT_0 24-byte 3-wire VFD, mode 0x04) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20A3-A4-M5) |
@@ -15228,6 +15229,27 @@ The channel list holds Arabsat 5A's C-band channels (DTV1, DTV2, SABZBAAT, DHOOM
 Samtel 7100 HD sensation: a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
 
 Draws its "Error 001" dialog and stays there: the program is bound to the original chip by its maker.
+
+
+## `SAMTEL HS1024-3001/SAMTEL HS1024-3001.bin`
+
+* **Box:** Samtel HS1024-3001
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HS1024-3001 (by the archive's name)
+* **SoC:** Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) (Warriors (chips/warriors.py))
+* **Demodulator:** Montage DS3103 or DS3000 at I2C 0x68 (the program takes both; a DS3103 that never locks is modelled)
+* **Tuner:** at I2C 0x60 (nothing answers there), not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, V4.74 (the program's "Software version"), 2014-02-18, 4194304 bytes, SHA-1 850ef0cee2b026d4f82de722e17bf066b98774c4
+* **Layout:** boot block and U-Boot 0x000000, the update program 0x0B0400 (LZMA, 734048 bytes), application 0x0E63E0 (LZMA, 4646864 bytes), the logo's program 0x25DAC8 (LZMA, 554032 bytes), pictures and fonts 0x289ACC (LZMA, 1612568 bytes), preset channels 0x308946 (LZMA, 21261 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/edu79x7c7ds60id/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Samtel_HS1024_3001.rar'
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> '----'. Its main menu comes up after about 23 s of the firmware's time; the remote's keys and the front panel's move through the menus, and POWER on either switches it off and on (tests/run_dump_montage_boxes.py).  Without a tuner model nothing is received.
+
+Samtel HS1024-3001: a 4 MB flash image of a satellite receiver with a Montage "Warriors" chip, not an ALi one.
+
+Draws its menus and takes the remote's keys and its front panel's.  The channel list is empty, so the menu comes up by itself.
 
 
 ## `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin`

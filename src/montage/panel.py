@@ -20,6 +20,7 @@ BASE = reg(0xBFED8000)
 MODE, STATUS, SHIFT, BYTE_OUT, BYTE_IN = BASE, BASE + 8, BASE + 0x10, BASE + 0x18, BASE + 0x1C
 KEY, DIGITS = BASE + 0x2C, BASE + 0x30
 SCAN, THROUGH, KEY_DOWN, OUT, LAST = 2, 0x01, 0x80, 0x02, 0x01
+READ_KEY, PRESSED = 0x4F, 0x40      # the FD650's
 LINE = 13
 
 
@@ -84,6 +85,15 @@ class PanelController:
 
     def press(self, code, hold_s=None):
         self.keys.append((code & 0xFF, self.HOLD_S if hold_s is None else hold_s))
+
+    def chip_key(self):
+        """The KI number (1 to 8) of the key that is pressed on the panel chip, 0 for none.  The whole press
+        is used up: the program that starts next does not see it."""
+        chip = self._attached(TM1650Decoder)
+        first = key = chip.master_transaction(READ_KEY) if chip is not None else 0
+        for _ in range(chip.hold_reads if key & PRESSED else 0):
+            key = chip.master_transaction(READ_KEY)
+        return (first >> 3 & 7) + 1 if first & PRESSED else 0
 
     def service(self):
         v = self.sim._mmio_view

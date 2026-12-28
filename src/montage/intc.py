@@ -11,6 +11,7 @@ ucos_int_sonata.c and timer_sonata.c).
              bit 3 the driver's "in use", bit 4 (timer 3) counts timer 2's overflows
   +30 + 4 n  timer n's count
 The controller drives the CPU's IP2; the RTOS tick is the CPU's own timer (IP7).
+The timers' clock and lines are the Sonata's; another chip's family gives its own.
 """
 from chips.base import word_after_store
 from montage import read32, reg, write32
@@ -79,8 +80,9 @@ class Intc:
 class Timers:
     HZ = 349_000_000            # the firmware's clock constant: a millisecond is 349,000 counts
 
-    def __init__(self, sim, intc, base=BASE):
+    def __init__(self, sim, intc, base=BASE, like=None):
         self.sim, self.intc, self.base = sim, intc, base
+        self.hz, self.lines = (like.hz, like.lines) if like else (self.HZ, TIMER_LINES)
         self.t0 = [None] * 4            # when a running timer last held its start value
         self.start = [0] * 4
         self.held = [0] * 4
@@ -106,8 +108,8 @@ class Timers:
 
     def _hz(self, n):
         if n == 3 and self._control(3) & CHAINED:
-            return self.HZ / (0x100000000 - self._load(2))
-        return self.HZ
+            return self.hz / (0x100000000 - self._load(2))
+        return self.hz
 
     def count(self, n, now=None):
         if self.t0[n] is None:
@@ -146,4 +148,4 @@ class Timers:
                 self.t0[n] += (now - self.t0[n]) // period * period
             else:
                 self.start[n] = 0
-            self.intc.pulse(TIMER_LINES[n])
+            self.intc.pulse(self.lines[n])

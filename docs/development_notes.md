@@ -429,7 +429,7 @@ M3503).
   * loadFile() has to clear the registers. A second start with the first one's left in place
     ended at a jump to 0 once the AV CPU was told to run.
   * Two loops took most of the host's time (`montage/waits.py`): the drivers' delay, which reads
-    timer 0 over and over, and the idle task, which calls the scheduler for ever. Hooks on both
+    timer 0 over and over, and a task that calls the scheduler for ever. Hooks on both
     move the time on to the end of the wait or of the slice. The I2C masters (`montage/iic.py`)
     took the rest: without them each byte sent to the tuner cost the driver its 20 ms of polls.
     The first 16 s of the OK Sony take 7 s of the host's time since then instead of 32 (C++ core).
@@ -437,6 +437,35 @@ M3503).
     (0xBFF60000) with their maker's value. That is the maker's protection, and it is left alone.
   Missing: the tuner (0x60 on the first I2C master, a TS2020 or TS2022) and a lock of the
   demodulator, so nothing is received; the clock the standby CPU shows; the video planes.
+  The "Warriors" before it (`chips/warriors.py`; the Samtel HS1024-3001, added the same day;
+  `test_montage_warriors.py`) has most of those devices. What is different, and what it took:
+  * It starts in the flash, at offset 0x400. The memory's training tries patterns with a copy
+    engine (0xBFD00054) at 0x0AAAAAA0, far above the 64 MB there are: the memory repeats up to
+    the flash. U-Boot, run in the flash, clears a variable that lies there; the chip ignores the
+    store, which the simulator otherwise takes for a flash command (`Platform.ignored_store`).
+  * CP0 Count runs at 162 MHz, the timers at 270 MHz, on the interrupt lines 3 to 6.
+  * The 2D engine has other registers (`montage/gpe_warriors.py`). A surface's base is a multiple
+    of 8 and the format word says at which byte the first pixel starts; taken from the wrong
+    surface that gave black columns. Blending and other raster operations are noted, not drawn.
+  * The picture is 1280 x 1080 on a 1920 x 1080 output: the lines are not scaled, so their number is
+    the video mode's, and the capture is stretched to 16:9 (`display.to_16_9`).
+  * On Unicorn the second program stood still for 27 s: U-Boot unpacks each program over the one
+    before, and the new one set its tick before the next look for CP0 instructions, with a
+    `mtc0 Compare` that nothing had hooked. A hook on the programs' first instruction looks
+    through each before it runs (`Sonata._program_starts`).
+  * The idle task of the operating system (uC/OS-II's, which counts) is a third loop that
+    `montage/waits.py` skips; all six applications have one.
+  * uC/OS-II disables interrupts with another pair than the TDS RTOS: OS_CPU_SR_Save / Restore.
+    Around every operation of the 2D engine a program reads the tick twice and uses semaphores, so
+    on Unicorn the pair's two hooks took most of the time: the OK Sony's list (12,000 operations)
+    came 14 s after OK, and its test failed now and then. The save has no hook now, the restore a
+    lean one (`_is_irq_save`, `_hook_irq_restore`; `test_native_status.py`): 6 s, the C++ core 1.3 s.
+  * The start-up writes 0 to 0xBFD70018, the Sonata's switch. Here the switch is 0xBFEDC038, and
+    the standby CPU is told the two remotes' POWER but no user code, so any remote's will do.
+  * The front panel's FD650 is asked by the standby CPU while the box is off. A press is used up
+    there: the first version left the rest of it to the next start, which switched off again.
+  Missing as well: the DS3103 demodulator (0x68) only answers with its ID, and the tuner at 0x60
+  and something at 0x39 on the second I2C master do not answer at all.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),

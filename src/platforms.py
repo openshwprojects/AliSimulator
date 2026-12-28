@@ -54,6 +54,12 @@ class Platform:
         (stores there are flash commands), [] without it."""
         return []
 
+    def ignored_store(self, sim, address):
+        """The flash offset of a store that the chip ignores, at a physical address: a
+        flash window that is only read through.  None anywhere else (ALi's take
+        flash commands, simulator._hook_flash_write_prot)."""
+        return None
+
     def flash_from_file(self, data, size):
         """loadFile, before the family is detected: the `size`-byte flash a file
         of this platform's update format leaves, or None for any other file
@@ -352,6 +358,9 @@ class MontagePlatform(Platform):
     def flash_maps(self, sim):
         return [(seg + 0x10000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)]
 
+    def ignored_store(self, sim, address):          # (the Warriors' U-Boot, while it runs in the flash, clears a variable)
+        return address - 0x10000000 if 0 <= address - 0x10000000 < sim.rom_size else None
+
     def install(self, sim):
         from montage import audio, avcpu, demod, display, dmx, gpe, ids, iic, intc, ir, mailbox, panel, spi, standby, uart, waits
         sim.count_eq_match = False
@@ -364,7 +373,7 @@ class MontagePlatform(Platform):
             main = sim._shared                              # and the main one's devices that it uses as well
             sim.montage_intc = intc.Intc(sim, avcpu.reg(avcpu.INTC))
             sim.montage_intc.reset()
-            sim.montage_timers = intc.Timers(sim, sim.montage_intc, avcpu.reg(avcpu.INTC))
+            sim.montage_timers = intc.Timers(sim, sim.montage_intc, avcpu.reg(avcpu.INTC), like=main.montage_timers)
             for device in (main.montage_timers, main.montage_to_av, main.montage_to_main, main.montage_dmx):
                 device.wire(sim)
             sim.montage_waits = waits.Waits(sim, main.montage_timers)
@@ -417,7 +426,8 @@ class MontagePlatform(Platform):
 
     def ir_state(self, sim):
         if sim.standby.off:
-            return "off, wakes for the remotes' " + " ".join(f"{user:04X}/{command:02X}" for user, command in sim.standby.remotes())
+            return "off, wakes for the remotes' " + " ".join(("any" if user is None else f"{user:04X}") + f"/{command:02X}"
+                                                             for user, command in sim.standby.remotes())
         return f"IR frames delivered {sim.ir_keys_sent}, queued {len(sim.montage_ir.frames)}, ignored {sim.montage_ir.ignored}"
 
     def ir_queued(self, sim):

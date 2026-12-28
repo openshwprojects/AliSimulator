@@ -51,6 +51,7 @@ class Surface:
         self.kind, self.layout = self.config >> 28, self.config >> 20 & 7
         self.bits = 1 << (self.config >> 24 & 7)
         self.palette = palette
+        self.swapped, self.opaque = bool(self.config & SWAPPED_BYTES), bool(self.config & OPAQUE)
 
     @property
     def enabled(self):
@@ -71,7 +72,7 @@ class Surface:
         size = self.bits // 8
         v = rows[:, self.x * size:(self.x + w) * size]
         v = np.ascontiguousarray(v).view(f"<u{size}")
-        return v.byteswap() if self.config & SWAPPED_BYTES else v
+        return v.byteswap() if self.swapped else v
 
     def store(self, values):
         np = _np()
@@ -80,7 +81,7 @@ class Surface:
         if not size:
             return self.gpe.note(f"a {self.bits}-bit destination")
         values = np.ascontiguousarray(values, dtype=f"<u{size}")
-        if self.config & SWAPPED_BYTES:
+        if self.swapped:
             values = values.byteswap()
         rows = self.gpe.rows(self.base + self.y * self.pitch, self.pitch, h)
         rows[:, self.x * size:(self.x + w) * size] = values.view(np.uint8).reshape(h, w * size)
@@ -106,7 +107,7 @@ class Surface:
         else:
             self.gpe.note(f"source class {self.kind}")
             px = np.zeros(v.shape + (4,), np.uint8)
-        if self.config & OPAQUE:
+        if self.opaque:
             px[..., 3] = 255
         return px
 
@@ -125,8 +126,16 @@ class Gpe:
         self.unknown = set()
         self.trace = None                       # a list: every operation's registers go there
         self._ram = None
-        sim._mmio_on('w', self._w_control, CONTROL, CONTROL + 3)
-        sim._mmio_on('w', lambda uc, access, address, size, value, user_data: read32(sim, STATUS), STATUS, STATUS + 3)
+        self.wire()
+
+    def wire(self):
+        self.sim._mmio_on('w', self._w_control, CONTROL, CONTROL + 3)
+        self.sim._mmio_on('w', self._w_status, STATUS, STATUS + 3)
+
+    def unwire(self):
+        """The registers are another model's (chips/warriors.py)."""
+        self.sim._mmio_off('w', self._w_control, CONTROL, CONTROL + 3)
+        self.sim._mmio_off('w', self._w_status, STATUS, STATUS + 3)
 
     def reset(self):
         self.ops.clear()
@@ -161,21 +170,28 @@ class Gpe:
     def colour(self):
         return pixels.decode(_np().array(self.r(0x080), _np().uint32), pixels.ARGB8888)
 
+    def _w_status(self, uc, access, address, size, value, user_data):
+        return read32(self.sim, STATUS)
+
     def _w_control(self, uc, access, address, size, value, user_data):
         if not value & START:                   # the mode bits go with it: the driver only ever sets them
             write32(self.sim, STATUS, IDLE)
             return 0
         if not self.r(0) & START:
             write32(self.sim, STATUS, DONE)
-            if self.trace is not None:
-                self.trace.append((self.sim._vtime(), value, {o: self.r(o) for o in range(4, 0x140, 4)}))
-            try:
-                self.run(value)
-            except Exception as e:              # (a gap in the model must not stop the firmware)
-                import traceback
-                if type(e).__name__ not in self.unknown:
-                    self.sim.log(traceback.format_exc(limit=-3))
-                self.note(f"operation {value:X} rop {self.r(4):X}: {type(e).__name__}")
+            self.carry_out(value)
+
+    def carry_out(self, control):
+        """An operation, at once.  A gap in the model must not stop the firmware."""
+        if self.trace is not None:
+            self.trace.append((self.sim._vtime(), control, {o: self.r(o) for o in range(4, 0x1A4, 4)}))
+        try:
+            self.run(control)
+        except Exception as e:
+            import traceback
+            if type(e).__name__ not in self.unknown:
+                self.sim.log(traceback.format_exc(limit=-3))
+            self.note(f"operation {control:X}, +004 {self.r(4):X}: {type(e).__name__}")
 
     def run(self, control):
         np = _np()

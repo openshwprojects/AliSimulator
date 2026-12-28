@@ -19,7 +19,11 @@ MTC0 Status running natively while its hook follows it.
                (skip_irq_disable; the forced ERL and skip_irq_disable = False
                hook them), its enable has -- the lean one (_hook_irq_enable)
                under the native Status --; a tick that comes due between the
-               two is still taken right after the enable's MTC0, in all three
+               two is still taken right after the enable's MTC0, in all three;
+               uC/OS-II's save / restore pair likewise (_hook_irq_restore)
+  restore    - a restore that enables an interrupt line as well takes the tick
+               that waited for it at once; a lean hook goes when another
+               program's instruction lies at its address
   eret       - an ERET whose hook is skipped runs natively (to the native EPC,
                0, or under the forced ERL to ErrorEPC, 0) and is redone, in both
                fast modes; the ticks go on
@@ -33,7 +37,7 @@ import struct
 
 from unicorn.mips_const import UC_MIPS_REG_CP0_STATUS, UC_MIPS_REG_PC, UC_MIPS_REG_S1, UC_MIPS_REG_S4
 from simulator import AliMipsSimulator
-from mips_asm import (ERET, IDLE, MAIN, NOP, S4, STATUS, T0, T1, T2, T3, T4, T5, T6, addiu, address_of, b, bne,
+from mips_asm import (A0, AT, COMPARE, ERET, IDLE, MAIN, NOP, S4, STATUS, T0, T1, T2, T3, T4, T5, T6, V1, addiu, address_of, b, bne,
                       lbu, li, load, lw, mfc0, mtc0, sw, tick_handler, timer_prologue)
 
 EPC_LOG = 0x80200000
@@ -170,20 +174,31 @@ ENABLE_5 = [mfc0(T0, STATUS)] + [NOP] * 5 + [addiu(T1, 0, 6), 0x01284824, bne(T1
                                              mtc0(T0, STATUS)] + [NOP] * 5 + [0x03E00008, NOP]
 
 
+# uC/OS-II's pair in Montage's programs, the saved Status left in a0 (theirs returns it in v0)
+SSNOP = 0x00000040
+SAVE = [mfc0(A0, STATUS)] + [SSNOP] * 4 + [addiu(AT, 0, -2), 0x00811824, NOP, mtc0(V1, STATUS)] + \
+    [SSNOP] * 4 + [0x03E00008, NOP]                                                       # and v1, a0, at
+RESTORE = [mtc0(A0, STATUS)] + [SSNOP] * 4 + [0x03E00008, NOP]
+
+
+def is_mtc0_status(word): return word & 0xFFE0FFFF == 0x40806000
+
+
 def disable_program(first, spin, disable=DISABLE, enable=ENABLE):
     """Interrupts on, the RTOS's disable, a spin past Compare, its enable:
-    (program, the disable's two MTC0 Status, the enable's)."""
+    (program, the disable's MTC0 Status, the enable's)."""
     head = li(S4, EPC_LOG) + timer_prologue(0x7FFFFFFF, first, 0x10008001)
     n = len(head) + 2 + 5 + 2 + len(IDLE)
     dis, ena = address_of(None, n), address_of(None, n + len(disable))
     main = head + [jal(dis), NOP] + li(T3, spin) + [addiu(T3, T3, -1), bne(T3, 0, -2), NOP] + \
         [jal(ena), NOP] + IDLE + disable + enable
-    mtc0s = [dis + 4 * i for i, w in enumerate(disable) if w == mtc0(T0, STATUS)]
-    return main, tuple(mtc0s), ena + 4 * enable.index(mtc0(T0, STATUS))
+    mtc0s = [dis + 4 * i for i, w in enumerate(disable) if is_mtc0_status(w)]
+    return main, tuple(mtc0s), ena + 4 * [is_mtc0_status(w) for w in enable].index(True)
 
 
 for (name, cls, exact), (form, disable, enable) in [(m, f) for m in MODES for f in (
-        ("", DISABLE, ENABLE), (" (with EHBs)", DISABLE_EHB, ENABLE_EHB), (" (five NOPs)", DISABLE_5, ENABLE_5))]:
+        ("", DISABLE, ENABLE), (" (with EHBs)", DISABLE_EHB, ENABLE_EHB), (" (five NOPs)", DISABLE_5, ENABLE_5),
+        (" (uC/OS-II)", SAVE, RESTORE))]:
     program, disables, enable_at = disable_program(2_000 if exact else 50_000, 2_000 if exact else 500_000,
                                                    disable, enable)
     sim = cls(log_handler=lambda m: None)
@@ -201,10 +216,10 @@ for (name, cls, exact), (form, disable, enable) in [(m, f) for m in MODES for f 
                                   f"after the enable's MTC0 (EPC {[hex(e) for e in log]}, 0x{enable_at + 4:08X} wanted)")
     if not exact and not CPP:       # (which CP0 instructions are hooked: the Unicorn engine's)
         hooked = [a in sim._cp0_site_hooks for a in disables + (enable_at,)]
-        want = [False, False, True] if cls is AliMipsSimulator else [True, True, True]
-        lean = enable_at in sim._irq_enable_sites
+        want = [cls is not AliMipsSimulator] * len(disables) + [True]
+        lean = enable_at in sim._irq_enable_sites or enable_at in sim._irq_restore_sites
         check(hooked == want and lean == (cls is AliMipsSimulator),
-              f"{name}{form}: the disable's MTC0 Status hooked {hooked[:2]}, the enable's {hooked[2]} "
+              f"{name}{form}: the disable's MTC0 Status hooked {hooked[:-1]}, the enable's {hooked[-1]} "
               f"({'the lean' if lean else 'the full'} hook)")
 sim = AliMipsSimulator(log_handler=lambda m: None)
 sim.skip_irq_disable = False
@@ -212,6 +227,35 @@ program, disables, enable_at = disable_program(100_000, 500_000)
 load(sim, program, handler)
 if not CPP:
     check(all(a in sim._cp0_site_hooks for a in disables + (enable_at,)), "skip_irq_disable = False: all three hooked")
+
+print("--- restore")
+for name, cls, exact in MODES:
+    spin = 2_000 if exact else 200_000
+    program = li(S4, EPC_LOG) + timer_prologue(0x7FFFFFFF, 2000, 0x10000001) + li(T3, spin) + \
+        [addiu(T3, T3, -1), bne(T3, 0, -2), NOP] + li(A0, 0x10008001)       # interrupts on, but not the timer's line
+    restore_at = address_of(None, len(program) + 2 + len(IDLE))
+    program += [jal(restore_at), NOP] + IDLE + RESTORE
+    sim = cls(log_handler=lambda m: None)
+    sim.hook_every_instruction = exact
+    sim.exact_count_threshold = 0
+    sim.calibration_slices = 0
+    load(sim, program, handler)
+    for _ in range(20):
+        sim.run(max_instructions=sim.instruction_count + 200_000)
+        if epc_log(sim):
+            break
+    log = epc_log(sim)[:1]
+    check(log == [restore_at + 4], f"{name}: the tick is taken after the restore that enables its line "
+                                   f"(EPC {[hex(e) for e in log]}, 0x{restore_at + 4:08X} wanted)")
+if not CPP:
+    sim = AliMipsSimulator(log_handler=lambda m: None)
+    load(sim, RESTORE + IDLE)
+    sim._rescan_cp0_sites([(MAIN, 64)])
+    lean = MAIN in sim._irq_restore_sites
+    sim.mu.mem_write(MAIN, struct.pack("<I", mtc0(A0, COMPARE)))
+    sim._rescan_cp0_sites([(MAIN, 64)])
+    check(lean and MAIN not in sim._irq_restore_sites and MAIN in sim._cp0_site_hooks,
+          "the lean hook is replaced once the program there has another CP0 instruction")
 
 print("--- eret")
 if CPP:

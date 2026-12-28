@@ -40,7 +40,8 @@ hc164_decoder.py, shift_panel.py) follow the firmware's GPIO writes and answer i
     an MStar box -- its GPIO numbers are the chip's pad numbers (mstar/gpio.py).
   * The panel controller of the Montage chips (montage/panel.py): it scans the
     display and eight keys itself (Icone i1515HD, OK Sony) or has an FD650 on its
-    serial side (Tiger O5 HD, Galaxy HS1071, Samtel 7100 HD), 100 key reads a second.
+    serial side (Tiger O5 HD, Galaxy HS1071, Samtel 7100 HD), 100 key reads a second
+    (50 on the Samtel HS1024-3001).
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -123,6 +124,13 @@ def _sonata_fd650():
     table; only OK could be pressed for something to happen: these boxes stop at a dialog (chips/sonata.py)."""
     return dict(chip="tm1650", bus="the chip's panel controller", hold_reads=15, rows=8,
                 labels={(2, 4): "▲", (3, 4): "▶", (4, 4): "PWR", (5, 4): "▼", (6, 4): "◀", (7, 4): "OK", (8, 4): "MENU"})
+
+
+def _warriors_fd650():
+    """The same on the older chip (chips/warriors.py).  Its driver looks at the key's KI row alone, wants
+    it in three reads, and repeats it from the sixteenth on; the names are the key table's."""
+    return dict(chip="tm1650", bus="the chip's panel controller", hold_reads=8, rows=8,
+                labels={(1, 4): "▲", (2, 4): "▶", (3, 4): "PWR", (4, 4): "▼", (5, 4): "◀", (6, 4): "OK", (7, 4): "MENU"})
 
 
 def _v9_super():
@@ -523,6 +531,7 @@ PANELS = [
     ("TIGER O5 HD", _sonata_fd650()),
     ("HS1071-H66", _sonata_fd650()),
     ("SAMTEL 7100 HD", _sonata_fd650()),
+    ("SAMTEL HS1024", _warriors_fd650()),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

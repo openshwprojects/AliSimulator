@@ -1,0 +1,49 @@
+{
+  "file": "SAMTEL HS1024-3001.bin",
+  "device": {
+    "brand": "Samtel",
+    "model": "HS1024-3001",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "HS1024-3001 (by the archive's name)",
+    "soc": "Montage \"Warriors\" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores)",
+    "family": "Warriors (chips/warriors.py)",
+    "demod": "Montage DS3103 or DS3000 at I2C 0x68 (the program takes both; a DS3103 that never locks is modelled)",
+    "tuner": "at I2C 0x60 (nothing answers there), not modelled",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible)",
+      "bus": "the SoC's panel controller (0xBFED8000), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "V4.74 (the program's \"Software version\")",
+    "date": "2014-02-18",
+    "size": 4194304,
+    "sha1": "850ef0cee2b026d4f82de722e17bf066b98774c4",
+    "layout": "boot block and U-Boot 0x000000, the update program 0x0B0400 (LZMA, 734048 bytes), application 0x0E63E0 (LZMA, 4646864 bytes), the logo's program 0x25DAC8 (LZMA, 554032 bytes), pictures and fonts 0x289ACC (LZMA, 1612568 bytes), preset channels 0x308946 (LZMA, 21261 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/edu79x7c7ds60id/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Samtel_HS1024_3001.rar'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "----"
+    ],
+    "note": "Its main menu comes up after about 23 s of the firmware's time; the remote's keys and the front panel's move through the menus, and POWER on either switches it off and on (tests/run_dump_montage_boxes.py).  Without a tuner model nothing is received."
+  },
+  "desc": [
+    "Samtel HS1024-3001: a 4 MB flash image of a satellite receiver with a Montage \"Warriors\" chip, not an ALi one.",
+    "Draws its menus and takes the remote's keys and its front panel's.  The channel list is empty, so the menu comes up by itself."
+  ]
+}

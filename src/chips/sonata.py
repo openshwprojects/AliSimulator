@@ -11,10 +11,11 @@ logo and then the application, both LZMA streams.
 import struct
 
 import platforms
-from uc_const import UC_MIPS_REG_PC
+from uc_const import UC_HOOK_CODE, UC_MIPS_REG_PC
 from .base import ChipFamily
 
 BL_RAM = 0x80008000
+PROGRAM = 0x80008000                # where U-Boot unpacks each program to, over the one before, and starts it
 
 # The numbers the applications give the keys, the same in all of them.  Their tables have a {u16 command,
 # u16 key} for each, KEYS_START first: one table per remote they know, then the front panel's.  Every
@@ -44,6 +45,7 @@ class Sonata(ChipFamily):
     MAIN_CPU = 1                    # EBase's CPU number: the AV CPU is 0 (montage/avcpu.py)
     COUNT_HZ = 174_500_000          # half the firmware's clock constant, 349 MHz
 
+    USER_CODES = 16                 # the places the infrared driver has for them
     key_table = None                # {key number: command} of the application's first remote
     user_code = 0
 
@@ -54,11 +56,28 @@ class Sonata(ChipFamily):
     def install(self):
         self._count_hz = self.sim.count_hz
         self.sim.count_hz = self.COUNT_HZ
+        self._scanned, self._entry = False, None
+        if self.sim.engine != "cpp":
+            self._entry = self.sim.mu.hook_add(UC_HOOK_CODE, self._program_starts, begin=PROGRAM, end=PROGRAM)
 
     def uninstall(self):
         super().uninstall()
+        if self._entry is not None:
+            self.sim.mu.hook_del(self._entry)
         self.sim.count_hz = self._count_hz
         self.sim.cp0_ebase = 0x80000000
+
+    def _program_starts(self, uc, address, size, user_data):
+        """On Unicorn: a program's CP0 instructions are looked for before it runs.  At the next
+        rescan the OS would have set its tick with instructions that nothing had hooked yet
+        (the Samtel 1024's first tick then came after 27 s)."""
+        sim = self.sim
+        self._scanned = not self._scanned
+        if self._scanned:                       # the slice ends here, and the next one starts with this hook
+            sim._rescan_due = True
+            if sim._stop_reason is None:
+                sim._stop_reason = 'rescan'
+            sim._orig_emu_stop()
 
     def code_ranges(self):
         return [(0x83F00000, 0x100000)]         # U-Boot runs from the top of the memory, and so does the AV CPU's start-up
@@ -92,7 +111,7 @@ class Sonata(ChipFamily):
         if not self.key_table:
             import numpy as np
             words = np.frombuffer(self.sim.ram_buffer, "<u4", self.sim.ram_size // 4)
-            table, code = self.find_key_table(words), self.find_user_code(words)
+            table, code = self.find_key_table(words), self.find_user_code(words, self.USER_CODES)
             if not table or not code:
                 raise RuntimeError("no remote key table in RAM (has the application started?)")
             self.key_table, self.user_code = table, code
@@ -124,16 +143,17 @@ class Sonata(ChipFamily):
         return {key: command for key, command in table.items() if command != NO_KEY}
 
     @staticmethod
-    def find_user_code(words):
+    def find_user_code(words, places=16):
         """The first remote's user code, from what the application gave its infrared driver: {on = 1, 0, up
-        to sixteen codes of 16 bits, no callback, a time in ms, 0}; 0 if that is not there."""
+        to `places` codes of 16 bits, no callback, a time in ms, 0}; 0 if that is not there."""
         import numpy as np
-        n = len(words) - 13
-        ms = words[11:11 + n]
+        end = 2 + places // 2
+        n = len(words) - end - 3
+        ms = words[end + 1:end + 1 + n]
         at = np.flatnonzero((words[:n] == 1) & (words[1:1 + n] == 0) & (words[2:2 + n] >= 0x01000000) &
-                            (words[10:10 + n] == 0) & (words[12:12 + n] == 0) & (ms >= 50) & (ms <= 2000))
+                            (words[end:end + n] == 0) & (words[end + 2:end + 2 + n] == 0) & (ms >= 50) & (ms <= 2000))
         for i in at.tolist():
-            codes = words[i + 2:i + 10].astype("<u4").view("<u2").tolist()
+            codes = words[i + 2:i + end].astype("<u4").view("<u2").tolist()
             used = codes.index(0) if 0 in codes else len(codes)
             if used >= 2 and min(codes[:used]) >= 0xFF and not any(codes[used:]):
                 return codes[0]
