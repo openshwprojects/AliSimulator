@@ -18,10 +18,15 @@ def run_until(sim, seconds, condition=lambda: False):
     return False
 
 
+def drawn_when(colours):
+    """The condition "the first full screen is there": so many colours, or a function of the simulator."""
+    return colours if callable(colours) else lambda sim: count_colours(sim.capture_screen()) >= colours
+
+
 def check_boxes(boxes):
-    """boxes: (image, family, colours of its first full screen, limit in s of the firmware's
-    time, keys -- "MENU, DOWN": one after the other, "panel ...": a front-panel button; None: the
-    screen only has to stay on).
+    """boxes: (image, family, colours of its first full screen or a function that says it is there,
+    limit in s of the firmware's time, keys -- "MENU, DOWN": one after the other, "panel ...": a
+    front-panel button; None: the screen only has to stay on).
     Prints every check and returns the failed ones."""
     failures = []
 
@@ -40,7 +45,8 @@ def check_boxes(boxes):
         sim.setGpioHandler(panel.on_gpio_write)
         sim.loadFile(dump)
         sim.attach_tuner()
-        drawn = run_until(sim, limit, lambda: count_colours(sim.capture_screen()) >= colours)
+        full = drawn_when(colours)
+        drawn = run_until(sim, limit, lambda: full(sim))
         check(type(sim.chip).__name__ == family and drawn,
               f"{name}: {type(sim.chip).__name__}, drawn after {sim._vtime():.0f} s of the firmware's time")
         if not drawn:
@@ -48,7 +54,7 @@ def check_boxes(boxes):
         run_until(sim, 14)
         before = sim.capture_screen().copy()
         if keys is None:
-            check(count_colours(before) >= colours, f"{name}: the screen stays on")
+            check(full(sim), f"{name}: the screen stays on")
             continue
         for key in keys.split(", "):
             if key.startswith("panel "):

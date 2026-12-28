@@ -484,6 +484,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs` | Echolink EL-9119 HDMI | ALi M3105 ("OST M3105", "OST3105D" in the firmware; the M3501D of the file's name is the demodulator's number: an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/d36g967d09959h3/Dump_EL_9119_HDMI_M3501D_AV2012_2Mb.rar), Kazmi Elecom |
 | `ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin` | Echolink EL-9119 | ALi M3105D (the chip's print on the same photo, date code 1238; an M3101 of revision 6 or later to its firmware, so the chip word reads ID 0x3101 here; the M3327 platform's OSD_M3327C, VPO_M3327, SND_M3327, DECA_M3327 and DECV_M3327 drivers, and the later chips' DECV_S3601, DECV_AVC and DMX_S3601; DDR memory) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/cta8yo43frp6b2a/Dump_Echolink_EL-9119_MPEG4_M3105D_REV2.0B.rar/file), Kazmi Elecom |
 | `ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs` | Echolink EL-999 Ultra Plus | ALi M3105 (by the maincode chunk's version, "Demo M3105"; the M3327 platform, chip ID 0x3101 here, as the M3105D of the EL-9119) | Airoha AV2012 class DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/52m4nei3tg7jii5/file), Kazmi Elecom |
+| `ECHOLINK ZIPPER 2000/Echolink Zipper 2000 HSP06C0S4-B.bin` | Echolink Zipper 2000 | Sunplus SPHE1506 (1506C or 1506G, going by the board's two names; MIPS32R2, 256 MB DDR) | Airoha AV2011, RDA5815M or RDA5817 (the drivers the progr... | none: the SoC's I/O processor scans four digits and one button, POWER | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/jtb728n63l8tm8t/file), Kazmi Elecom |
 | `ECHOSTAR ES-9090/Echostar ES-9090 and SR-888 mpeg4.abs` | Echostar ES-9090 (also SR-888) | ALi M3105D by the archive's name (an M3101 of revision 6 or later to its firmware, chip ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/ad3dh5vzk9rheow/file), Kazmi Elecom |
 | `EDISION ARGUS VIP3/Edision.vip3.0A050800_emu_1.6.60.abs` | Edision Argus VIP3 (System ID 0A050800, 1.6.60 EMU build) | ALi M3606C / C3603 (bootloader "M3606c 1.1.3", seecode "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | Airoha AV2011 DVB-S2 on SCB0 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 103, SDA 102) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Edision.vip3.0A050800_emu_1.6.60.rar&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision / Fulansoft |
 | `EDISION MINIPLUS HIGHSPEED/Edision.miniplus.highspeed.0A010800_emu_1.6.60.abs` | Edision Argus Miniplus Highspeed (System ID 0A010800, 1.6.60 EMU build) | ALi M3606A / C3603 (bootloader "M3606A 1.1.3", seecode "M3606 SEE"; Libcore 7.24.0@SDK4.0ba.7.24_SAB_20130620) | Airoha AV2011 DVB-S2 on SCB0 at I2C 0x60 | Lemontree EuP MCU + front-panel display (I2C 0x28) (SCL 103, SDA 102) | yes / yes / yes | [satedu.cba.pl (a mirror of the Edision firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=Edision.miniplus.highspeed.0A010800_emu_1.6.60.rar&directory=Firmware%20for%20to%20all%20receivers/Edison), Edision / Fulansoft |
@@ -721,6 +722,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `SAMTEL HS1024-3001/SAMTEL HS1024-3001.bin` | Samtel HS1024-3001 | Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) | at I2C 0x60 (nothing answers there), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/edu79x7c7ds60id/file), Kazmi Elecom |
 | `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin` | Samtel ST-2900 | ALi M3329 (chip ID 0x3329) | RDA5815S (by the file's name) | TM1650-compatible (SCL 2, SDA 3) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/134oxqflacb26s0/file), Kazmi Elecom |
 | `SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN` | Samtel ST999 | MStar MSD7816 "Kronus" (MIPS, 552 MHz, 16-bit DDR3) | Airoha AV2012 DVB-S2 at I2C 0x62 | 4-digit LED (FD650K by U-Boot's "MDrv_FD650K_Init"), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file), Kazmi Elecom |
+| `SENATOR 9900/Senator 9900 Super Gold.bin` | Senator 9900 Super Gold | Sunplus SPHE1506 family ("Senator9900-1507A" in the program, so probably an SPHE1507A; MIPS32R2, 256 MB DDR) | RDA5815M (the driver the program has), not modelled | FD650 (TM1650-compatible), the display only: its table of keys is empty | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/nrtz17rz1l1kgsm/file), Kazmi Elecom |
 | `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs` | Skybox A3 / A4 / M5 | ALi M3606 / M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | PT6315 / uPD16315 (PAN_PT_0 24-byte 3-wire VFD, mode 0x04) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20A3-A4-M5) |
 | `SKYBOX F4/SKYBOX F4_GPRS_3601HD_1210310486.abs` | Skybox F4 | ALi M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX%20F4_GPRS_3601HD_1210310486.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20F3-F4-F5-M3) |
 | `SKYBOX S12/skybox s12.abs` | Skybox S12 HD PVR | ALi M3602 / M3601E (the bootloader chunk's version "SMT---1.0.0"; the main code is "Application version 1.0.0@M3606_DVBS2_SABBAT_20110323" built on Libcore 5.2.0@SDK4.0aa.5.2_20110615) | Sharp BS2S7HZ6306A (I2C 0x60) | PT6964 / TM1628-compatible (PAN_PT_0) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=skybox%20s12.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S9-S10-S11-S12) |
@@ -739,6 +741,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `STARTRACK 2300 HD/Startrack 2300 HD 3601S AV012-S 1239.bin` | Startrack 2300 HD | ALi M3601S class by the program (one CPU used; chip ID 0x3603) | Airoha AV2012 DVB-S2 at I2C 0x63 | FD650K (TM1650-compatible) (SCL 62, SDA 63) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/6h9gbtvs69t3z6j/file), Kazmi Elecom |
 | `STARTRACK 5500 HD/Startrack 5500 HD ALI3510.abs` | Startrack 5500 HD | ALi M3510 by the archive's name; to its program a C3503C (chip word 0x3503C000) | ALi M3031 at I2C 0x20 | CH455 (TM1650-compatible, PAN_CH455_0) (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/7zufh937fwkhk1l/file), Kazmi Elecom |
 | `STARTRACK 5900HD/Startrack 5900HD ALI3510A-S14064.abs` | Startrack 5900HD | ALi M3510A by the file's name (one CPU; the M3503 family, chip word 0x35030001) | RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the... | FD650K (TM1650-compatible, PAN_FD650K) (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/8uv13pu4c1c7jp2/Dump_Startrack_5900HD_ALI_3510A-_S14064.rar), Kazmi Elecom |
+| `STARTRACK 6200/Startrack 6200 KDP1100HD A15056.bin` | Startrack 6200 | Sunplus SPHE1506 (MIPS32R2, 128 MB DDR) | Airoha AV2011 (the driver the program has), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/hohw7pp4bnsohat/file), Kazmi Elecom |
 | `STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin` | Startrack 7700 HD | Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) | at I2C 0x60 (nothing answers there), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/ob1468kp1mham2p/file), Kazmi Elecom |
 | `STARTRACK M3328F/startrackm3328f A1-5812.bin` | Startrack M3328F A1-5812 | ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "5812" by the dump's name, which would be an RDA5812 (the... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 4) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/j4qvyrwkjmathyo/Dump_Startrack_M3328F_A1-5812.rar), Kazmi Elecom |
 | `STARTRACK SR-140 PLUS/SR-140 plus 3328B1 AV2020.BIN` | Startrack SR-140 plus | ALi M3328 (by the board's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | AV2020 by the dump's name (the firmware loads its "tuner... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 15) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/s7181m098r56q9i/Dump_STARTRACK_SR-140_plus_3328B1_AV2020.rar), Kazmi Elecom |
@@ -746,6 +749,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `STARTRACK ST-6100/Startrack ST-6100 ALI3510C HW102.02.013.abs` | Startrack ST-6100 | ALi M3510C by the archive's name (C3503C, chip word 0x3503C000) | ALi M3031 at I2C 0x20 | CH455 (TM1650-compatible, PAN_CH455_0) (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/c1qv2ss8zicgh9p/file), Kazmi Elecom |
 | `STRONG PRIMA VIII/GD25Q32B_20190128_141501.BIN` | Strong Prima VIII | ALi M3801 | MaxLinear MxL603 family at I2C 0x60 on the first hardware... | two buttons straight on GPIO inputs, no display (its CH455 driver has no pins) (keys on GPIO 31 / 9) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3549956.html#17756835), bakardjiev |
 | `SYNAPS STC-3220/RsP_MoD_14000A00_STC3220_2.4.41_EMU.abs` | Synaps / Amiko STC-3220 / HD8260+ (System ID 14000A00, RsP MoD v2.4.41 build) | ALi M3516A / M3503 with 256 MB DDR3 (bootloader "M3516A 1.2.1", seecode "M3606 SEE" at 0xAE000200) | Airoha AV2012 at I2C 0x61 (DVB-S2) + MaxLinear MxL608 at... | CH455 (TM1650-compatible) (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the Amiko firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=RsP_MoD_14000A00_STC3220_2.4.41_EMU.rar&directory=Firmware%20for%20to%20all%20receivers/Amiko/Amiko%20HD), RsP / Synaps / Amiko |
+| `TELEZONE TZ662/Telezone TZ662 AO-S06F ML501 V1.1.bin` | Telezone TZ662 | Sunplus SPHE1506F (the program's name for it; MIPS32R2, 128 MB DDR) | RDA5816 (the driver the program has), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/6gd8erptgz53q24/file), Kazmi Elecom |
 | `THOMSON THT501/THT501-V1.0.9.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v109.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501-V1.1.1_20120428.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v111.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501_V1.1.5a_20120925.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v115a.rar), Thomson (Strong), mirrored by Gutek |
@@ -10568,6 +10572,27 @@ Echolink EL-999 Ultra Plus with the board S-GN421: the 2 MB flash image of an AL
 Draws, takes the remote's keys and its front panel's.
 
 
+## `ECHOLINK ZIPPER 2000/Echolink Zipper 2000 HSP06C0S4-B.bin`
+
+* **Box:** Echolink Zipper 2000
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HSP06C0S4-B (by the archive's name; the program says HSP06G0S1)
+* **SoC:** Sunplus SPHE1506 (1506C or 1506G, going by the board's two names; MIPS32R2, 256 MB DDR) (SPHE1506 (chips/sphe1506.py))
+* **Demodulator:** in the SoC (the driver's name: NIM-DVB-S2-SPHE1506); it never locks
+* **Tuner:** Airoha AV2011, RDA5815M or RDA5817 (the drivers the program has), not modelled
+* **Flash:** 4 MB SPI (BergMicro BG25Q32 by the file's name, 25L3205D by the archive's)
+* **Front panel:** none: the SoC's I/O processor scans four digits and one button, POWER
+* **IR coding:** nec
+* **Image:** dump, program built 2016-11-09, 2017-08-28, 4194304 bytes, SHA-1 9c731386264490ffbef7d591602e68479985c831
+* **Layout:** three loaders 0x000000, 0x003000 and 0x008000, the I/O processor's programs and the last loader 0x01C000 (LZMA), application 0x080000 (LZMA), pictures and fonts 0x321000 and 0x339000 (LZMA), channel list and settings behind them
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/jtb728n63l8tm8t/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Echloink Zipper 2000 HSP06C0S4-B 25L3205D.rar', its file 'BG25Q32_20170828_231652.BIN'
+* **Simulator:** boots yes, application yes, display yes, panel '----' -> 'OO63'. Shows Echolink's picture after about 8 s of the firmware's time and channel 0063 (Zee Anmol) with its banner after 29 s; the remote opens and moves through the menus, POWER on the remote and on the box switch it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks.
+
+Echolink Zipper 2000: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506, read on 2017-08-28 from a box in use, so the owner's channels are in it.
+
+Boots through the chip's three loaders and an unpacked fourth to the application, shows the maker's picture, the channel's banner and the menus, and takes the keys of its remote and the one button.  Its console says "read sn crc check error" and it goes on all the same.
+
+
 ## `ECHOSTAR ES-9090/Echostar ES-9090 and SR-888 mpeg4.abs`
 
 * **Box:** Echostar ES-9090 (also SR-888)
@@ -15472,6 +15497,27 @@ Samtel ST999: the 4 MB flash of an MStar MSD7816 box, read by Kazmi Elecom, with
 The first MSD7816 and the first MStar satellite receiver here; the other MStar boxes are DVB-T ones with the MSD7818.
 
 
+## `SENATOR 9900/Senator 9900 Super Gold.bin`
+
+* **Box:** Senator 9900 Super Gold
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** unknown
+* **SoC:** Sunplus SPHE1506 family ("Senator9900-1507A" in the program, so probably an SPHE1507A; MIPS32R2, 256 MB DDR) (SPHE1506 (chips/sphe1506.py))
+* **Demodulator:** in the SoC; it never locks
+* **Tuner:** RDA5815M (the driver the program has), not modelled
+* **Flash:** 8 MB SPI
+* **Front panel:** FD650 (TM1650-compatible), the display only: its table of keys is empty
+* **IR coding:** nec
+* **Image:** dump, program built 2018-06-26, 2018-07-08, 7397376 bytes, SHA-1 9c9a22d7a4c4db3ae9a169aed26ed540f5a1c9b6
+* **Layout:** three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x025C00 and 0x05C000 (LZMA, with the I/O processor's programs), application 0x0D2000 (LZMA, 27.7 MB unpacked).  The file ends at 0x70E000: the last 0.95 MB of the flash are missing from it
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/nrtz17rz1l1kgsm/file), Kazmi Elecom (2018-10-30). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump SUPER GOLD-Senator_9900(2).rar', its file 'SUPER GOLD TO Senator_9900 BY SrOrR4EvER'
+* **Simulator:** boots yes, application yes, display yes, panel 'LOAd' -> 'OOOO'. Shows Senator's picture after about 49 s of the firmware's time and "Your Device is invalid!" over it after 68 s: the maker's check of the box's identity, which is left alone.  MENU opens the main menu all the same (tests/run_dump_sunplus_boxes.py); POWER does nothing at that point.
+
+Senator 9900 Super Gold: a flash image of a satellite and IPTV receiver, by its file name made of a Super Gold's program for the Senator.  It is 7397376 bytes of the 8 MB there were.
+
+Boots, shows the maker's picture and stops at its maker's "Your Device is invalid!" (in an Arabic interface).  That is the maker's protection and is not worked around.  For the same reason a scrambled routine that would allow Ethernet is not run, and the box goes on without a network.
+
+
 ## `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs`
 
 * **Box:** Skybox A3 / A4 / M5
@@ -15844,6 +15890,27 @@ Startrack 5900HD: the 4 MB flash of an ALi M3510A box, read by Kazmi Elecom.
 It opens on channel 17, Zee ANMOL; the main menu has the pages Installation, TV, Media, Tools and Games.
 
 
+## `STARTRACK 6200/Startrack 6200 KDP1100HD A15056.bin`
+
+* **Box:** Startrack 6200
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** KDP1100HD (by the archive's name; the program says dvbs_evb_KD1100HD_V1.1)
+* **SoC:** Sunplus SPHE1506 (MIPS32R2, 128 MB DDR) (SPHE1506 (chips/sphe1506.py))
+* **Demodulator:** in the SoC; it never locks
+* **Tuner:** Airoha AV2011 (the driver the program has), not modelled
+* **Flash:** 4 MB SPI (Winbond W25Q32 by its ID 0xEF4016)
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, StarTrack_A15056_V2.0, built 2015-07-31, 2015-09-21, 4194304 bytes, SHA-1 3c95fe0909510829ba62a95e27f2288312f1bd91
+* **Layout:** three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x024800 and 0x040000 (LZMA, with the I/O processor's programs), application 0x0AB000 (LZMA), pictures, fonts and preset data 0x2DC000, 0x2E5000, 0x313000 and 0x355000 (LZMA)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/hohw7pp4bnsohat/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump_KDP1100HD_StarTrack_6200_A15056.rar', its file 'KDP1100HD_StarTrack_6200_A15056---.bin'
+* **Simulator:** boots yes, application yes, display yes, panel 'LoAd'. Shows Star Track's picture after about 33 s of the firmware's time and its first installation ("Init Install": language, time zone, satellite search) over it after 44 s; the remote's keys and the front panel's move through it, POWER on either switches it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks.
+
+Startrack 6200: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506, with no channels in it yet, so it starts with its first installation every time.
+
+Its serial console tells every step of the start: loaders, flash (Winbond, 4 MB), USB, the parts of the image with their checksums.
+
+
 ## `STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin`
 
 * **Box:** Startrack 7700 HD
@@ -15997,6 +16064,27 @@ Its front panel is two buttons straight on GPIO 31 and 9 (traced 2026-10-11).  A
 Synaps STC-3220 / Amiko HD8260+ (System ID 14000A00) RsP MoD firmware v2.4.41 EMU (2017-06-19) for the Full HD DVB-S2 + DVB-T2/C combo receiver on the ALi M3516A / M3503 SoC with 256 MB DDR3 and a 16 MB SPI flash.
 
 Pairs the M3516A's internal DVB-S2 front-end + Airoha AV2012 tuner (0x61 on SCB0) with an external Availink AVL6762 DVB-T2/C demodulator at 0x14 on bit-banged GPIO 7 / 8 + MaxLinear MxL608 tuner (0x60), and drives a CH455 4-digit LED panel on GPIO 135 / 134.
+
+
+## `TELEZONE TZ662/Telezone TZ662 AO-S06F ML501 V1.1.bin`
+
+* **Box:** Telezone TZ662
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** AO-S06F ML501 V1.1 (printed on it)
+* **SoC:** Sunplus SPHE1506F (the program's name for it; MIPS32R2, 128 MB DDR) (SPHE1506 (chips/sphe1506.py))
+* **Demodulator:** Availink core in the SoC (the driver: "NIM-DVB-S2-AVL6212", "AVL1506F booting"); its interface is modelled, it never locks
+* **Tuner:** RDA5816 (the driver the program has), not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, program built 2018-06-22, 2019-02-27, 4194304 bytes, SHA-1 186929508783369921f66fcbdac4ef8539aeb768
+* **Layout:** three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x01002C and 0x0171D0 (LZMA, with the I/O processor's programs), application 0x08674C (LZMA), pictures and fonts 0x31C198 and 0x338184 (LZMA), channel list and settings behind them
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/6gd8erptgz53q24/file), Kazmi Elecom (2019-02-27). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Telezone TZ662 AO-S06F ML501 V 1.1.rar' and has two photographs of the board with it; its file is 'Telezone TZ662.bin'
+* **Simulator:** boots yes, application yes, display yes, panel '----' -> 'O438'. Shows Telezone's picture after about 11 s of the firmware's time and channel 0438 (EXP NEWS) with "No Signal" after 52 s; the remote's keys and the front panel's open and move through the menus, POWER on either switches it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks.
+
+Telezone TZ662: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506F, whose demodulator is an Availink core with a processor of its own.
+
+Boots, shows the maker's picture, the channel's banner and the menus, and takes the keys of its remote and of the eight buttons on its front panel's FD650.  The flash holds a full channel list.
 
 
 ## `THOMSON THT501/THT501-V1.0.9.abs`

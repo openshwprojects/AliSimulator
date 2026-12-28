@@ -1,0 +1,48 @@
+{
+  "file": "Startrack 6200 KDP1100HD A15056.bin",
+  "device": {
+    "brand": "Startrack",
+    "model": "6200",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "KDP1100HD (by the archive's name; the program says dvbs_evb_KD1100HD_V1.1)",
+    "soc": "Sunplus SPHE1506 (MIPS32R2, 128 MB DDR)",
+    "family": "SPHE1506 (chips/sphe1506.py)",
+    "demod": "in the SoC; it never locks",
+    "tuner": "Airoha AV2011 (the driver the program has), not modelled",
+    "flash": "4 MB SPI (Winbond W25Q32 by its ID 0xEF4016)",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible)",
+      "bus": "the SoC's I/O processor (sunplus/iop.py), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "StarTrack_A15056_V2.0, built 2015-07-31",
+    "date": "2015-09-21",
+    "size": 4194304,
+    "sha1": "3c95fe0909510829ba62a95e27f2288312f1bd91",
+    "layout": "three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x024800 and 0x040000 (LZMA, with the I/O processor's programs), application 0x0AB000 (LZMA), pictures, fonts and preset data 0x2DC000, 0x2E5000, 0x313000 and 0x355000 (LZMA)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/hohw7pp4bnsohat/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump_KDP1100HD_StarTrack_6200_A15056.rar', its file 'KDP1100HD_StarTrack_6200_A15056---.bin'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "LoAd"
+    ],
+    "note": "Shows Star Track's picture after about 33 s of the firmware's time and its first installation (\"Init Install\": language, time zone, satellite search) over it after 44 s; the remote's keys and the front panel's move through it, POWER on either switches it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks."
+  },
+  "desc": [
+    "Startrack 6200: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506, with no channels in it yet, so it starts with its first installation every time.",
+    "Its serial console tells every step of the start: loaders, flash (Winbond, 4 MB), USB, the parts of the image with their checksums."
+  ]
+}

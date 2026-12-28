@@ -1,0 +1,49 @@
+{
+  "file": "Senator 9900 Super Gold.bin",
+  "device": {
+    "brand": "Senator",
+    "model": "9900 Super Gold",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "unknown",
+    "soc": "Sunplus SPHE1506 family (\"Senator9900-1507A\" in the program, so probably an SPHE1507A; MIPS32R2, 256 MB DDR)",
+    "family": "SPHE1506 (chips/sphe1506.py)",
+    "demod": "in the SoC; it never locks",
+    "tuner": "RDA5815M (the driver the program has), not modelled",
+    "flash": "8 MB SPI",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible), the display only: its table of keys is empty",
+      "bus": "the SoC's I/O processor (sunplus/iop.py), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "program built 2018-06-26",
+    "date": "2018-07-08",
+    "size": 7397376,
+    "sha1": "9c9a22d7a4c4db3ae9a169aed26ed540f5a1c9b6",
+    "layout": "three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x025C00 and 0x05C000 (LZMA, with the I/O processor's programs), application 0x0D2000 (LZMA, 27.7 MB unpacked).  The file ends at 0x70E000: the last 0.95 MB of the flash are missing from it"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/nrtz17rz1l1kgsm/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-30",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump SUPER GOLD-Senator_9900(2).rar', its file 'SUPER GOLD TO Senator_9900 BY SrOrR4EvER'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "LOAd",
+      "OOOO"
+    ],
+    "note": "Shows Senator's picture after about 49 s of the firmware's time and \"Your Device is invalid!\" over it after 68 s: the maker's check of the box's identity, which is left alone.  MENU opens the main menu all the same (tests/run_dump_sunplus_boxes.py); POWER does nothing at that point."
+  },
+  "desc": [
+    "Senator 9900 Super Gold: a flash image of a satellite and IPTV receiver, by its file name made of a Super Gold's program for the Senator.  It is 7397376 bytes of the 8 MB there were.",
+    "Boots, shows the maker's picture and stops at its maker's \"Your Device is invalid!\" (in an Arabic interface).  That is the maker's protection and is not worked around.  For the same reason a scrambled routine that would allow Ethernet is not run, and the box goes on without a network."
+  ]
+}

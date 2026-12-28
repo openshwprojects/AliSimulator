@@ -42,6 +42,10 @@ hc164_decoder.py, shift_panel.py) follow the firmware's GPIO writes and answer i
     display and eight keys itself (Icone i1515HD, OK Sony) or has an FD650 on its
     serial side (Tiger O5 HD, Galaxy HS1071, Samtel 7100 HD), 100 key reads a second
     (50 on the Samtel HS1024-3001 and the Startrack 7700 HD).
+  * The I/O processor of the Sunplus SPHE1506 (sunplus/iop.py): an FD650 on its pins, whose key must
+    be the same in 16 looks at it, about an eighth of a second (Startrack 6200, Telezone TZ662; the
+    Senator 9900's key table is empty), or a display and one button that its program scans itself
+    (Echolink Zipper 2000).
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -57,6 +61,7 @@ from lemontree_decoder import LemontreeDecoder
 from montage.panel import SonataPanel
 from panel_serial import SerialPanel
 from shift_panel import ShiftPanel
+from sunplus.iop import ScannedPanel
 from tm1628_decoder import TM1628Decoder
 from tm1650_decoder import TM1650Decoder
 
@@ -131,6 +136,13 @@ def _warriors_fd650():
     it in three reads, and repeats it from the sixteenth on; the names are the key table's."""
     return dict(chip="tm1650", bus="the chip's panel controller", hold_reads=8, rows=8,
                 labels={(1, 4): "▲", (2, 4): "▶", (3, 4): "PWR", (4, 4): "▼", (5, 4): "◀", (6, 4): "OK", (7, 4): "MENU"})
+
+
+def _sunplus_fd650(*column4, corner=None):
+    """An FD650 behind the SPHE1506's I/O processor (no GPIO pins): KI1 to KI7 on DIG4 and one key on KI7 / DIG3, as
+    the firmware's key table has them."""
+    labels = {(ki, 4): name for ki, name in enumerate(column4, 1)} | ({(7, 3): corner} if corner else {})
+    return dict(chip="tm1650", bus="the chip's I/O processor", hold_reads=20, labels=labels)
 
 
 def _v9_super():
@@ -546,6 +558,11 @@ PANELS = [
     ("EL-9111 Gold", _m3105(10, 9)),
     ("Echostar ES-9090", _m3105(8, 7)),
     ("Galaxy 1000HD", _m3105(8, 7)),
+    # Sunplus SPHE1506.  All but the two corner keys were pressed and seen to do what the table says
+    ("Startrack 6200", _sunplus_fd650("PWR", "MENU", "OK", "▼", "▲", "◀", "▶", corner="RECALL")),
+    ("Telezone TZ662", _sunplus_fd650("▼", "▲", "OK", "MENU", "◀", "▶", "PWR", corner="EXIT")),
+    ("Senator 9900", _sunplus_fd650()),
+    ("Echolink Zipper 2000", dict(chip="sunplus", labels={1: "PWR"})),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 
@@ -621,6 +638,10 @@ def make_panel(dump, log_handler=None):
         dec = SonataPanel(log_handler=log_handler)
         keys = [(labels.get(1 << bit, f"key {bit}"), 1 << bit) for bit in range(8)]
         desc = "display and keys on the Montage chip's own panel controller"
+    elif spec["chip"] == "sunplus":
+        dec = ScannedPanel((0, 1, 2, 3), log_handler=log_handler)
+        keys = [(label, code) for code, label in labels.items()]
+        desc = "display and button that the Sunplus chip's I/O processor scans"
     elif spec["chip"] == "smtm51":
         dec = SerialPanel(log_handler=log_handler)
         keys = [(label, i) for i, label in enumerate(SerialPanel.BUTTONS)]

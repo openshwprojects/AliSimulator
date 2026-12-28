@@ -213,6 +213,7 @@ class AliMipsSimulator:
         self.cp0_compare = 0
         self.cp0_status = 0x10400000  # Must match Unicorn's initial CP0 Status
         self.cp0_cause = 0            # stored Cause bits; MFC0 reads _cause_value() (adds TI/IP7, IP3)
+        self.cp0_vector_spacing = 0   # IntCtl.VS in bytes: vectored interrupts (Unicorn keeps the register)
         self.cp0_epc = 0
         self.cp0_ebase = 0x80000000 | (cpu_num & 0x3FF)   # EBase (reg 15 sel 1): the exception vectors
                                                             # while Status.BEV = 0, and the CPU number
@@ -374,6 +375,7 @@ class AliMipsSimulator:
         self._rom_sites_dirty = True
         self._rom_sites_hooked = False       # the flash's sites are in _cp0_site_hooks
         self._vector_page = None             # (page, its bytes) when the tick's vector page was last scanned
+        self._vector_stubs = {}              # vector -> its first 32 bytes when an interrupt last went there
         self._scanned_ram_chunks = {}        # (phys, length) -> bytes when last scanned for CP0 sites
         self._delay_slot_words = {None: False}  # word before a CP0 site -> it has a delay slot
         self._code_hook_h = None
@@ -400,6 +402,7 @@ class AliMipsSimulator:
         self.delay_skipped = 0.0             # the emulation time both moved on (seconds)
         self._slice_jumped = 0.0             # emulation time those moved on since the slice's deadline was armed
         self._slice_delayed = 0.0            # ... and in the last slice
+        self._waits_at = None                # behind the WAIT that ended the last slice (_after_wait)
         self._run_max_vtime = None           # run()'s max_vtime, for _hook_idle_loop
         self._rescan_due = False
         self._last_rescan_icount = -1
@@ -1674,16 +1677,17 @@ class AliMipsSimulator:
         self._upper_ram_mapped = on
         self._mapped_ram_size = self.ram_size if on else min(self.ram_size, 0x0F000000)
         self._ram_words_len = (self._mapped_ram_size >> 2) if self._ram_words is not None else 0
-        self._flash_windows = [0x1F000000] if on else [0x0F000000, 0x1F000000]
+        self._flash_windows = self.platform.flash_windows(self)
         self._sync_flash_windows()
         upper_sz = min(self.ram_size, 0x10000000) - 0x0F000000
         ram_ptr = ctypes.addressof(self.ram_buffer)
         slot = min(self.rom_size, 0x400000)
         for seg in (0x00000000, 0x80000000, 0xA0000000):
-            self.mu.mem_unmap(seg + 0x0F000000, upper_sz)
+            if self.platform.ali_spi or not on:     # (another vendor's flash is not there)
+                self.mu.mem_unmap(seg + 0x0F000000, upper_sz)
             if on:
                 self.mu.mem_map_ptr(seg + 0x0F000000, upper_sz, UC_PROT_ALL, ram_ptr + 0x0F000000)
-            else:
+            elif self.platform.ali_spi:
                 for offset in range(0, upper_sz, slot):
                     self._map_flash_mirror(seg + 0x0F000000 + offset, slot)
         fn = getattr(self.chip, 'on_upper_ram_mapped', None)
@@ -1711,6 +1715,7 @@ class AliMipsSimulator:
         self._delay_code_views.clear()
         self._sflash_read_views.clear()
         self._vector_page = None
+        self._vector_stubs = {}
         self._scanned_ram_chunks.clear()
         for h in self._virgin_hooks.values():
             self.mu.hook_del(h)
@@ -4017,7 +4022,7 @@ class AliMipsSimulator:
         if self.instruction_count >= self._timer_next_icount:
             self._timer_update()
         if (self.cp0_status & 0x7) == 0x1 and not in_delay_slot \
-                and (self._ti or self._ic_lines or self.doorbell_in is not None or (self.cp0_cause & 0x300)) \
+                and (self._ti or self._ic_lines or self.doorbell_in is not None or (self.cp0_cause & 0x300) or self._ext_ip) \
                 and not self.is_stepping and self._irq_deliverable():
             if compact_jump or pc_rel:
                 irq_stop = True
@@ -4067,7 +4072,7 @@ class AliMipsSimulator:
         if rs == 0x04:                      # MTC0 rt, rd
             rd = (w >> 11) & 0x1F
             rt = (w >> 16) & 0x1F
-            if rd == 12 and not self.force_erl and not in_delay_slot and self._code_hook_h is None:
+            if rd == 12 and not w & 7 and not self.force_erl and not in_delay_slot and self._code_hook_h is None:
                 return self._follow_status_write(uc, address, rt)
             u32 = self._env_u32
             rt_val = u32[rt] if u32 is not None else (self._reg_read(self.gpr_map[rt]) & 0xFFFFFFFF)
@@ -4143,6 +4148,8 @@ class AliMipsSimulator:
     def _cp0_read(self, rd, sel):
         """What MFC0 of CP0 register rd, sel reads (Count, Compare, Status,
         Cause, EPC, EBase), or None for a register Unicorn keeps."""
+        if sel and rd != 15:
+            return None
         if rd == 12:
             return self.cp0_status
         if rd == 9:
@@ -4165,6 +4172,10 @@ class AliMipsSimulator:
         """MTC0 of val to CP0 register rd, sel: None for a register Unicorn
         keeps, else whether the write can change when the next interrupt comes
         (then the slice is re-planned: _reschedule_slice)."""
+        if sel and rd != 15:
+            if rd == 12 and sel == 1:       # IntCtl: Unicorn's as well
+                self.cp0_vector_spacing = val & 0x3E0
+            return None
         if rd == 12:
             if self.force_erl:
                 val &= ~0x4             # never adopt the ERL that only the native Status carries
@@ -4411,7 +4422,10 @@ class AliMipsSimulator:
             if self.ic_irq_count <= 8 or self.ic_irq_count % 1000 == 0:
                 rung = " and a doorbell" if self._doorbell_ip3() else ""
                 self.log(f"[IC IRQ] #{self.ic_irq_count} lines 0x{self._ic_lines:X}{rung} from 0x{epc & ~1:08X}")
-        return (0xBFC00200 if bev else self.cp0_ebase & 0xFFFFF000) + (0x200 if iv else 0x180)
+        offset = 0x200 if iv else 0x180
+        if iv and not bev and self.cp0_vector_spacing:  # an entry for each line, the highest first
+            offset += self.cp0_vector_spacing * max((self._cause_value() & self.cp0_status & 0xFF00).bit_length() - 9, 0)
+        return (0xBFC00200 if bev else self.cp0_ebase & 0xFFFFF000) + offset
 
     def _guest_break(self):
         """The engine stopped at an instruction that is an error to it.  A `break` of a
@@ -4585,11 +4599,11 @@ class AliMipsSimulator:
     # Fast mode: hook management
     # ------------------------------------------------------------------
     # MIPS32 encodings of MFC0/MTC0 rt, {Count, Compare, Status, Cause, EPC}
-    # (sel 0), EBase (reg 15 sel 1), ERET, TLBWI and TLBWR, little-endian, matched at any
+    # (sel 0), EBase (reg 15 sel 1), IntCtl (12 sel 1), ERET, TLBWI and TLBWR, little-endian, matched at any
     # byte offset and then filtered to 4-byte alignment.  Data or MIPS16 code
     # matching by accident is harmless: the site hook re-checks the ISA mode
     # and the encoding.
-    _CP0_SITE_RE = re.compile(rb'(?:\x00[\x48\x58\x60\x68\x70]|\x01\x78)[\x00-\x1f\x80-\x9f]\x40|[\x18\x02\x06]\x00\x00\x42')
+    _CP0_SITE_RE = re.compile(rb'(?:\x00[\x48\x58\x60\x68\x70]|\x01[\x60\x78])[\x00-\x1f\x80-\x9f]\x40|[\x18\x02\x06]\x00\x00\x42')
     _RAM_CODE_LIMIT = 0x02000000        # scan/track the first 32MB of RAM for code
     _VIRGIN_CHUNK = 0x00100000          # 1MB first-execution chunks
 
@@ -4659,9 +4673,9 @@ class AliMipsSimulator:
         if self._tb_flush_needed:
             self._flush_tb()
 
-    # (word & 0xFFE0FFFF) of MFC0/MTC0 rt, {Count, Compare, Status, Cause, EPC} sel 0 and EBase (15 sel 1)
+    # (word & 0xFFE0FFFF) of MFC0/MTC0 rt, {Count, Compare, Status, Cause, EPC} sel 0, EBase (15 sel 1) and IntCtl (12 sel 1)
     _CP0_WORDS = frozenset([op | (rd << 11) | sel for op in (0x40000000, 0x40800000)
-                            for rd, sel in ((9, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 1))])
+                            for rd, sel in ((9, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 1), (12, 1))])
     _CP0_WORD_ARRAY = None
     _ERET_WORD = 0x42000018
     # TLBWI, TLBWR: stepped over.  Kuseg stays mapped 1:1 whatever the guest writes there, as on the C++ core
@@ -5242,7 +5256,10 @@ class AliMipsSimulator:
             # its first tick before the periodic rescan sees the new code, and an
             # EBase read that runs natively reports Unicorn's CPU number 0x3FF
             # (the URZ0086's handler then takes its second-CPU path).  The page
-            # is scanned again only when its bytes changed.
+            # is scanned again only when its bytes changed.  Code that a program
+            # stores over a handler that ran already goes on running as it was
+            # translated (seen with the Senator 9900's: its loader's last tick,
+            # then its own vectors, and a jump to 0): dropped here.
             vector = self._enter_interrupt(self.mu, epc)
             page = vector & 0x1FFFF000
             if self._code_hook_h is None and page < min(self.ram_size, self._RAM_CODE_LIMIT):
@@ -5251,8 +5268,13 @@ class AliMipsSimulator:
                 if seen is None or seen[0] != page or page_bytes != seen[1]:
                     self._rescan_cp0_sites([(0x80000000 | page, 0x1000)])
                     self._vector_page = (page, page_bytes)
-                    if self._tb_flush_needed:
-                        self._flush_tb()
+                at = vector & 0xFFF
+                stub = page_bytes[at:at + 0x20]
+                if self._vector_stubs.setdefault(vector, stub) != stub:
+                    self._vector_stubs[vector] = stub
+                    self._tb_flush_needed = True
+                if self._tb_flush_needed:
+                    self._flush_tb()
         self.mu.reg_write(UC_MIPS_REG_PC, vector)
         return vector
 
@@ -5334,7 +5356,20 @@ class AliMipsSimulator:
             self._slice_cap_end = None
             self._slice_deadline = None
             self._slice_delayed = self.delay_skipped - delayed
+        if self._stop_reason is None and self.idle_skip:
+            self._after_wait()
         return self._vtime() - v0
+
+    def _after_wait(self):
+        """Fast mode: a WAIT ends the slice (Unicorn halts there, with PC behind it).  Until an interrupt comes
+        the core sleeps, whatever loop the instruction is in: _idle_start."""
+        pc = self._reg_read(UC_MIPS_REG_PC)
+        i = (pc & 0x1FFFFFFF) >> 2
+        if (pc >> 29) in (0, 4, 5) and self._ram_words is not None and 1 <= i < self._ram_words_len \
+                and self._ram_words[i - 1] == 0x42000020:
+            self._stop_reason, self._waits_at = 'wait', pc
+        else:
+            self._waits_at = None
 
     # A core whose program waits for an interrupt in a branch-to-self (the RTOS's
     # idle task; the SEE's) spins away as much host time as it emulates: with
@@ -5391,9 +5426,11 @@ class AliMipsSimulator:
     def _idle_start(self, pc):
         """Whether pc is an idle loop (`b .` with a nop in its delay slot, or
         `wait` / `wait; b .-4; nop`) with interrupts enabled; its code hook is
-        installed then."""
+        installed then.  Or right behind the WAIT that ended the last slice."""
         if not self.idle_skip or (self.cp0_status & 0x7) != 0x1 or (self._start_pc(pc) & 1):
             return False
+        if pc == self._waits_at:
+            return True
         hook_pcs = (pc,)
         if (pc & 3) == 0 and self._ram_words is not None and (pc >> 29) in (0, 4, 5):
             i = (pc & 0x1FFFFFFF) >> 2
@@ -5754,6 +5791,12 @@ class AliMipsSimulator:
         "88ffbd277400bfaf7000beaf6c00b7af6800b6af6400b5af6000b4af5c00b3af"
         "5800b2af5400b1af5000b0af2800bcaf21b8a0007800a4af2180c0000500a014"
         "21f0e000")
+    # LZMA SDK 4.2x LzmaDecode(state, in, inSize, &inSizeProcessed, out, outSize, &outSizeProcessed) at
+    # -O2 in the Sunplus SPHE1506's eCos loaders and applications; state: lc, lp, pb, the probabilities.
+    _LZMA_DECODE_42_SIG = bytes.fromhex(
+        "b8ffbd276000a38f0400898c0000828c4400beaf08009e8c0000e0ac000060ac"
+        "0400838c0100082400030a242118430004186a000448280104f0c803ffff2925"
+        "36076324")
     # MIPS16e build of the same LZMA SDK 4.0x LzmaDecode() in M3329 bootloaders
     # (54 halfwords / 108 bytes up to its first JAL: identical C ABI a0..a3 + sp+16..36).
     _LZMA_DECODE_M16_SIG = bytes.fromhex(
@@ -5788,6 +5831,7 @@ class AliMipsSimulator:
         for sig, align, head_len in ((self._LZMA_DECODE_SIG, 4, 4), (self._LZMA_DECODE_O2_SIG, 4, 4),
                                      (self._LZMA_DECODE_9_SIG, 4, 4), (self._LZMA_DECODE_9B_SIG, 4, 4),
                                      (self._LZMA_DECODE_9C_SIG, 4, 4), (self._LZMA_FILE_SIG, 4, 8),
+                                     (self._LZMA_DECODE_42_SIG, 4, 12),
                                      (self._LZMA_DECODE_M16_SIG, 2, 12), (self._LZMA_DECODE_9_M16_SIG, 2, 12),
                                      (self._LZMA_DECODE_9B_M16_SIG, 2, 12), (self._LZO1X_DECODE_M16_SIG, 2, 12),
                                      (self._LZMA_DEC_TOBUF_M16_SIG, 2, 12)):
@@ -5937,6 +5981,7 @@ class AliMipsSimulator:
         lzo1x = False
         tobuf = False
         lzma_file = False
+        sdk42 = False
         if size in (2, 4):
             head12 = self._guest_bytes(address, 12)
             if head12[:4] == self._LZMA_DECODE_O2_SIG[:4]:
@@ -5958,6 +6003,10 @@ class AliMipsSimulator:
                 sig = self._LZMA_FILE_SIG
                 rate_scale = 0.0
                 lzma_file = True
+            elif head12 == self._LZMA_DECODE_42_SIG[:12]:
+                sig = self._LZMA_DECODE_42_SIG
+                rate_scale = 0.0
+                sdk42 = True
             elif head12 == self._LZMA_DECODE_9_M16_SIG[:12]:
                 sig = self._LZMA_DECODE_9_M16_SIG
                 rate_scale = 0.3
@@ -6155,6 +6204,16 @@ class AliMipsSimulator:
                 lp, pb = d % 5, d // 5
                 dict_size = max(1 << 12, min(raw_dict, out_size))
                 in_addr, in_size = in_addr + 13, in_size - 13
+            elif sdk42:
+                state, in_addr, in_size, src_len_ptr = (self._reg_read(self.gpr_map[n]) for n in (4, 5, 6, 7))
+                out_addr, out_size, done_ptr = struct.unpack("<3I", uc.mem_read(sp + 16, 12))
+                lc, lp, pb = struct.unpack("<3I", uc.mem_read(state, 12))
+                uc.mem_read(done_ptr, 4)            # (mapped)
+                out_phys = out_addr & 0x1FFFFFFF
+                if lc > 8 or lp > 4 or pb > 4 \
+                        or (out_addr >> 29) not in (0, 4, 5) or out_phys + out_size > self._mapped_ram_size:
+                    return
+                dict_size = max(1 << 12, out_size)
             else:
                 buf_size, lc, lp = (self._reg_read(self.gpr_map[n]) for n in (5, 6, 7))
                 pb, in_addr, in_size, out_addr, out_size, done_ptr = struct.unpack("<6I", uc.mem_read(sp + 16, 24))
@@ -6198,6 +6257,8 @@ class AliMipsSimulator:
         if sdk9:
             uc.mem_write(src_len_ptr, struct.pack("<I", consumed_len))
             uc.mem_write(status_ptr, struct.pack("<I", 1 if is_eof else 4))
+        elif sdk42:
+            uc.mem_write(src_len_ptr, struct.pack("<I", consumed_len))
         self._reg_write(self.gpr_map[2], 0)
         self._reg_write(UC_MIPS_REG_PC, ra)
         in_code_range = out_phys < self._RAM_CODE_LIMIT or any(
@@ -6971,7 +7032,7 @@ class AliMipsSimulator:
         if (self.cp0_ebase & 0x3FF) == 0:
             note = "" if self._want_full_hook() else " [fast mode: instruction counts are estimates, no per-instruction history]"
             self.log(f"Starting emulation at {hex(cur_pc)} ({'MIPS16' if self.is_mips16_mode() else 'MIPS32'})...{note}")
-        end_addr = self.base_addr + self.rom_size
+        end_addr = self._end_address()
 
         self._in_run = True
         self._run_tid = threading.get_ident()
@@ -7173,13 +7234,18 @@ class AliMipsSimulator:
             self._in_run = False
             self._run_max_vtime = None
 
+    def _end_address(self):
+        """Where emu_start() would stop: behind the flash, where nothing runs.  Not beyond kseg1: Unicorn looks the
+        address up, and one that needs the TLB (0xBFC00000 + 8 MB) made it fail with an unmapped read."""
+        return min(self.base_addr + self.rom_size, 0xC0000000)
+
     def _exec_one(self, pc):
         """Execute exactly one instruction at pc in the current ISA mode.
 
         Single steps always use the exact per-instruction hook (it counts the
         instruction, emulates CP0 and stops before the next one); fast-mode
         hooks are re-installed by the next run()."""
-        end_addr = self.base_addr + self.rom_size
+        end_addr = self._end_address()
         self._step_full_hook = True
         try:
             self._sync_hooks()

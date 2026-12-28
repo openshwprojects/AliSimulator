@@ -487,6 +487,46 @@ M3503).
     has channels, so it starts on one, and keeps the one watched last over POWER.
   Missing as well: the DS3103 demodulator (0x68) only answers with its ID, and the tuner at 0x60
   and something at 0x39 on the second I2C master do not answer at all.
+  Sunplus' SPHE1506 (`chips/sphe1506.py`, `src/sunplus/`, platform `SUNPLUS`) came on 2026-12-28 too,
+  with four receivers: the Echolink Zipper 2000, Telezone TZ662, Startrack 6200 and Senator 9900
+  (`run_dump_sunplus_boxes.py`, `test_sunplus_platform.py`, `test_sunplus_iop.py`). DDR is at physical
+  0, the flash at 0x18000000 and at the reset vector, on-chip RAM at 0x1FFC0000, the registers from
+  0x1FFE0000 in groups of 32 that the programs' messages call GRP(group, register). Three loaders
+  run in the flash's first 64 KB, the last one unpacks a fourth to 32 MB, that one the application
+  (eCos, DirectFB). There is no documentation; every register is read out of the programs' drivers,
+  and each module's docstring has its own. What had to be found:
+  * Some modules are not LZMA but an "SP" container, DEFLATE that goes through an engine of the
+    chip. Its symbols are scrambled by a rule without a key, the same in every maker's boxes
+    (`sunplus/inflate.py`).
+  * The interrupts are vectored (IntCtl.VS): each line has an entry of its own, the highest first.
+    Both engines work it out now (`enter_interrupt`, `_exception_vector`). In exact mode
+    `_ext_ip` has to be looked at as well.
+  * The remote, the panel, HDMI CEC and standby belong to a 65C02 ("IOP") that takes its program out
+    of the main memory. `sunplus/iop.py` does what all those programs do with the mailbox;
+    `test_sunplus_iop.py` runs the four boxes' real ones on a small 65C02 (`tests/cpu65c02.py`) and
+    compares. A panel key has to be the same in 16 looks, 0.12 s.
+  * The programs' FreeType leaves half of its rasteriser to the chip (`sunplus/glyphs.py`): the cells of
+    an outline go in, grey pixels come out.
+  * The makers' pictures are JPEG files that the chip decodes to the video plane, under the OSD. The
+    file comes in pieces of 64 KB: the decoder stops at a limit (109, 15 / 16) plus bits 7..5 of the address
+    it began at, and the driver goes on from there. Taking the piece 2 KB too short or too long
+    leaves a grey stripe. The Senator switches the plane on in an interrupt at a line of its choice
+    (USER1), which is worked out of the beam's line: without the line number, no picture.
+  * On Unicorn no box started at first. The loaders ask EBase for the CPU's number, and natively it
+    says 0x3FF, "not the first core": their addresses are in `code_ranges()` now. The eCos idle loop
+    has its `wait` between other work; a `wait` ends a slice there, so slices were 13 us long. Now
+    the core sleeps at every `wait` until an interrupt comes, as it does on the C++ core
+    (`_after_wait`; 50 s of the Zipper's time took more than 240 s, now 42 s). And with 8 MB of
+    flash the end address given to `emu_start` was in kseg2, where Unicorn wants a TLB entry
+    (`_end_address`). The Senator still jumped to 0 at its first tick: its program stores its vectors
+    over the loader's, which had just run, and Unicorn went on with the old ones' translation. Why it
+    misses these stores is not known (a small program that does the same is fine); a vector whose code
+    is not what ran there last time now has the translations dropped (`_vector_stubs`).
+  * Two things are the makers' protection, and left alone: the Senator's "Your Device is invalid!",
+    and a scrambled routine (group 27) it asks whether its chip may have Ethernet. The routine is
+    not run, the answer is no, and the program goes on without a network.
+  Missing: the tuners and a lock of the demodulators (the 1506F's is an Availink core with a processor of
+  its own, `sunplus/demod.py`), so nothing is received; sound and moving pictures; USB devices.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),

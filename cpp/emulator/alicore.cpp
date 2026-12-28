@@ -2521,7 +2521,12 @@ uint32_t Core::enter_interrupt(uint32_t epc_value) {
   if (ti && (status & 0x8000)) timer_irqs++;
   if ((status & 0x800) && !uart_ip3 && ic_ip3()) ic_irqs++;
   else if (ext_ip_ & status & 0xFC00u) ic_irqs++;
-  return (bev ? 0xBFC00200u : (ebase & 0xFFFFF000u)) + (iv ? 0x200u : 0x180u);
+  uint32_t offset = iv ? 0x200u : 0x180u, spacing = cp0[12][1] & 0x3E0u;
+  if (iv && !bev && spacing) {    // vectored interrupts: an entry for each line, the highest first
+    uint32_t lines = (cause_value() & status) >> 8 & 0xFF;
+    while (lines > 1) { offset += spacing; lines >>= 1; }
+  }
+  return (bev ? 0xBFC00200u : (ebase & 0xFFFFF000u)) + offset;
 }
 
 uint32_t Core::cp0_read(int rd, int sel) {

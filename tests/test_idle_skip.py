@@ -10,6 +10,8 @@ moves on to each next tick instead of spinning there:
                estimated instruction count moves with it at the measured rate
   hook       - the loop gets the code hook that ends the slices reaching it
   off        - idle_skip = False: nothing is skipped, the ticks still come
+  wait       - an idle loop with a `wait` among other work (eCos's): the core sleeps at it,
+               the loop goes round about once a tick
   budget     - run(max_instructions=N) ends at N exactly, in the middle of a skip
   max_vtime  - run(max_vtime=T) ends at T (within a slice's margin)
   masked     - a `b .` with interrupts disabled is a hang, not idleness: nothing
@@ -26,9 +28,9 @@ import re
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
-from unicorn.mips_const import UC_MIPS_REG_S1
+from unicorn.mips_const import UC_MIPS_REG_S1, UC_MIPS_REG_T8
 from simulator import AliMipsSimulator
-from mips_asm import (IDLE, K0, address_of, lbu, li, load, tick_handler, timer_prologue)
+from mips_asm import (IDLE, K0, NOP, T8, addiu, address_of, b, lbu, li, load, tick_handler, timer_prologue)
 from engine_check import CPP
 
 PERIOD = 1_000_000                  # Count ticks: 10 ms at count_hz = 100 MHz
@@ -41,14 +43,14 @@ def check(cond, msg):
         fails.append(msg)
 
 
-def make(status=0x10008001, idle_skip=True):
+def make(status=0x10008001, idle_skip=True, idle=IDLE):
     """Timed slices from the start (as in a firmware run after its first ones)."""
     logs = []
     sim = AliMipsSimulator(log_handler=logs.append)
     sim.exact_count_threshold = 0
     sim.calibration_slices = 0
     sim.idle_skip = idle_skip
-    main = timer_prologue(PERIOD, PERIOD, status) + IDLE
+    main = timer_prologue(PERIOD, PERIOD, status) + idle
     # the handler also reads the UART's receive register (the 'uart' case's byte)
     handler = li(K0, 0xB8018300) + [lbu(K0, 0, K0)] + tick_handler()
     load(sim, main, handler)
@@ -85,6 +87,17 @@ sim, logs, loop = make(idle_skip=False)
 run_for(sim, 0.3)
 check(sim.idle_skipped == 0 and not sim._idle_loops and 20 <= ticks(sim) <= 40,
       f"idle_skip = False: {sim.idle_skipped:.2f} s skipped, {ticks(sim)} ticks in 0.3 s (~30 wanted)")
+
+print("--- wait")
+WAIT = 0x42000020
+WORK = [addiu(T8, T8, 1)] + 30 * [NOP] + [WAIT] + 30 * [NOP]
+sim, logs, loop = make(idle=WORK + [b(-(len(WORK) + 1)), NOP])
+run_for(sim, 0.2)
+v0, n0, s0, w0 = sim._vtime(), ticks(sim), sim.idle_skipped, sim.mu.reg_read(UC_MIPS_REG_T8)
+run_for(sim, 1.0)
+dv, dn, rounds = sim._vtime() - v0, ticks(sim) - n0, sim.mu.reg_read(UC_MIPS_REG_T8) - w0
+check(85 <= dn <= 115 and (sim.idle_skipped - s0) / dv > 0.7 and 0 < rounds <= 4 * dn,
+      f"{dn} ticks in {dv:.2f} s, {sim.idle_skipped - s0:.2f} s of it skipped, the loop went round {rounds} times")
 
 print("--- budget / max_vtime")
 sim, logs, loop = make()

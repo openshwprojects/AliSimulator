@@ -8,7 +8,8 @@ the hooks use.
                aligned ones -- not misaligned copies, not other CP0 registers --,
                with MFC0 Status a site only under the forced ERL
   vector     - the timer interrupt's vector page is scanned again only when its
-               bytes changed, not at every tick
+               bytes changed, not at every tick; a handler that came to stand
+               there without Unicorn seeing it runs, not the old one's translation
   periodic   - code written later into a chunk that already ran is hooked by the
                periodic rescan (which counts the instructions the CPU ran: no
                code runs in skipped idle time)
@@ -24,10 +25,10 @@ import struct
 import sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"))   # the simulator's modules
 
-from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_S1, UC_MIPS_REG_T0, UC_MIPS_REG_T1
+from unicorn.mips_const import UC_MIPS_REG_PC, UC_MIPS_REG_S1, UC_MIPS_REG_S2, UC_MIPS_REG_T0, UC_MIPS_REG_T1
 import simulator
 from simulator import AliMipsSimulator
-from mips_asm import (COUNT, EPC, ERET, IDLE, MAIN, NOP, STATUS, T0, T1, T2, T3, T4, T6, addiu, b, bne, li, load,
+from mips_asm import (COUNT, EPC, ERET, IDLE, MAIN, NOP, S2, STATUS, T0, T1, T2, T3, T4, T6, addiu, b, bne, li, load,
                       mfc0, mtc0, tick_handler, timer_prologue)
 from engine_check import CPP, unicorn_only
 
@@ -115,6 +116,14 @@ def vector_periodic():
     run_ticks(3)
     check(first == 1 and page_scans[0] == 2,
           f"the vector page is scanned once over 10 ticks ({first}), again after it changed ({page_scans[0]})")
+    old = sim.mu.reg_read(UC_MIPS_REG_S1)
+    handler = tick_handler(counter=S2)
+    sim._ram_view[0x180:0x180 + 4 * len(handler)] = struct.pack(f"<{len(handler)}I", *handler)
+    for _ in range(3):
+        sim.run(max_instructions=sim.instruction_count + 500_000)
+    new = sim.mu.reg_read(UC_MIPS_REG_S2)
+    check(new > 0 and sim.mu.reg_read(UC_MIPS_REG_S1) <= old + 1, f"a handler written over the old one takes the ticks ({new})")
+    sim._ram_view[0x180:0x180 + 4 * len(handler)] = struct.pack(f"<{len(handler)}I", *tick_handler())
     late = MAIN + 0x800
     sim.mu.mem_write(late, struct.pack("<I", mfc0(T6, COUNT)))
     sim.idle_skip = False                    # (the rescan interval counts the instructions run, not skipped time)

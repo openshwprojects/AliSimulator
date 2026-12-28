@@ -146,6 +146,10 @@ EXPECTED = [
     ("HMS050S0-B/HMS050S0-B (2014-12-03).bin", "Sonata"),         # board HMS050S0-B: 4 MB SPI Montage Sonata
     ("HMS051S/HMS051S 25.4.18.bin", "Sonata"),                  # board HMS051S: the same
     ("HMS050S2-C/HMS050S2-C demo_M2.89.bin", "Sonata"),         # board HMS050S2-C, software M2.89: the same
+    ("ECHOLINK ZIPPER 2000/Echolink Zipper 2000 HSP06C0S4-B.bin", "SPHE1506"),  # Echolink Zipper 2000: 4 MB SPI Sunplus SPHE1506, "SUNPLUS ForrDivx"
+    ("TELEZONE TZ662/Telezone TZ662 AO-S06F ML501 V1.1.bin", "SPHE1506"),  # Telezone TZ662: 4 MB SPI SPHE1506F
+    ("STARTRACK 6200/Startrack 6200 KDP1100HD A15056.bin", "SPHE1506"),  # Startrack 6200: 4 MB SPI SPHE1506
+    ("SENATOR 9900/Senator 9900 Super Gold.bin", "SPHE1506"),  # Senator 9900: 8 MB SPI (0x70E000 bytes of it), "Senator9900-1507A"
     ("ECHOLINK EL-7110 HD/Echolink EL-7110 HD M3510 V1.0.abs", "M3602"),  # Echolink EL-7110 HD: 4 MB SPI M3601S class, "DVBS2---0.1.0", chip ID 0x3603
     ("NEOSAT 555HD/Neosat 555HD ALI3601S-AV012.abs", "M3602"),  # Neosat 555HD: the same program
     ("STARTRACK 2300 HD/Startrack 2300 HD 3601S AV012-S 1239.bin", "M3602"),  # Startrack 2300 HD: half a year younger

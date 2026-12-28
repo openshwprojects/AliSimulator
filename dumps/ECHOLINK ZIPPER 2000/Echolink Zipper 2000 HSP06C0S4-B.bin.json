@@ -1,0 +1,49 @@
+{
+  "file": "Echolink Zipper 2000 HSP06C0S4-B.bin",
+  "device": {
+    "brand": "Echolink",
+    "model": "Zipper 2000",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "HSP06C0S4-B (by the archive's name; the program says HSP06G0S1)",
+    "soc": "Sunplus SPHE1506 (1506C or 1506G, going by the board's two names; MIPS32R2, 256 MB DDR)",
+    "family": "SPHE1506 (chips/sphe1506.py)",
+    "demod": "in the SoC (the driver's name: NIM-DVB-S2-SPHE1506); it never locks",
+    "tuner": "Airoha AV2011, RDA5815M or RDA5817 (the drivers the program has), not modelled",
+    "flash": "4 MB SPI (BergMicro BG25Q32 by the file's name, 25L3205D by the archive's)",
+    "panel": {
+      "chip": "none: the SoC's I/O processor scans four digits and one button, POWER",
+      "bus": "the SoC's I/O processor (sunplus/iop.py), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "program built 2016-11-09",
+    "date": "2017-08-28",
+    "size": 4194304,
+    "sha1": "9c731386264490ffbef7d591602e68479985c831",
+    "layout": "three loaders 0x000000, 0x003000 and 0x008000, the I/O processor's programs and the last loader 0x01C000 (LZMA), application 0x080000 (LZMA), pictures and fonts 0x321000 and 0x339000 (LZMA), channel list and settings behind them"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/jtb728n63l8tm8t/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Echloink Zipper 2000 HSP06C0S4-B 25L3205D.rar', its file 'BG25Q32_20170828_231652.BIN'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "----",
+      "OO63"
+    ],
+    "note": "Shows Echolink's picture after about 8 s of the firmware's time and channel 0063 (Zee Anmol) with its banner after 29 s; the remote opens and moves through the menus, POWER on the remote and on the box switch it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks."
+  },
+  "desc": [
+    "Echolink Zipper 2000: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506, read on 2017-08-28 from a box in use, so the owner's channels are in it.",
+    "Boots through the chip's three loaders and an unpacked fourth to the application, shows the maker's picture, the channel's banner and the menus, and takes the keys of its remote and the one button.  Its console says \"read sn crc check error\" and it goes on all the same."
+  ]
+}

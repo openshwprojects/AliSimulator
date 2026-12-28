@@ -18,6 +18,7 @@ from .c3503 import C3503
 from .c3505 import C3505
 from .s3922 import S3922
 from .sonata import Sonata
+from .sphe1506 import SPHE1506
 from .warriors import Warriors
 from .m3329 import M3329
 from .m3503 import M3503
@@ -29,7 +30,7 @@ from .msd7t01 import MSD7T01
 
 # the other vendors' chips first, told apart by their boot blocks: Montage's (platforms.MONTAGE) and MStar's
 # (platforms.MSTAR), the MSD7T01 by its U-Boot's board name; M3801 last: it is the default
-FAMILIES = (Sonata, Warriors, MSD7T01, MSD7818, S3922, M3821, C3505, C3503, M3503, M3602, M3329, M3801)
+FAMILIES = (Sonata, Warriors, SPHE1506, MSD7T01, MSD7818, S3922, M3821, C3505, C3503, M3503, M3602, M3329, M3801)
 FAMILY_CHOICES = ("Auto",) + tuple(cls.__name__ for cls in FAMILIES)
 
 

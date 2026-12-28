@@ -1,0 +1,49 @@
+{
+  "file": "Telezone TZ662 AO-S06F ML501 V1.1.bin",
+  "device": {
+    "brand": "Telezone",
+    "model": "TZ662",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "AO-S06F ML501 V1.1 (printed on it)",
+    "soc": "Sunplus SPHE1506F (the program's name for it; MIPS32R2, 128 MB DDR)",
+    "family": "SPHE1506 (chips/sphe1506.py)",
+    "demod": "Availink core in the SoC (the driver: \"NIM-DVB-S2-AVL6212\", \"AVL1506F booting\"); its interface is modelled, it never locks",
+    "tuner": "RDA5816 (the driver the program has), not modelled",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible)",
+      "bus": "the SoC's I/O processor (sunplus/iop.py), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "program built 2018-06-22",
+    "date": "2019-02-27",
+    "size": 4194304,
+    "sha1": "186929508783369921f66fcbdac4ef8539aeb768",
+    "layout": "three loaders 0x000000, 0x003000 and 0x008000, two unpacked ones 0x01002C and 0x0171D0 (LZMA, with the I/O processor's programs), application 0x08674C (LZMA), pictures and fonts 0x31C198 and 0x338184 (LZMA), channel list and settings behind them"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/6gd8erptgz53q24/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-02-27",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump Telezone TZ662 AO-S06F ML501 V 1.1.rar' and has two photographs of the board with it; its file is 'Telezone TZ662.bin'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "----",
+      "O438"
+    ],
+    "note": "Shows Telezone's picture after about 11 s of the firmware's time and channel 0438 (EXP NEWS) with \"No Signal\" after 52 s; the remote's keys and the front panel's open and move through the menus, POWER on either switches it off and on (tests/run_dump_sunplus_boxes.py).  Nothing is received: the demodulator never locks."
+  },
+  "desc": [
+    "Telezone TZ662: a 4 MB flash image of a satellite receiver with a Sunplus SPHE1506F, whose demodulator is an Availink core with a processor of its own.",
+    "Boots, shows the maker's picture, the channel's banner and the menus, and takes the keys of its remote and of the eight buttons on its front panel's FD650.  The flash holds a full channel list."
+  ]
+}

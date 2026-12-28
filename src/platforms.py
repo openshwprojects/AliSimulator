@@ -18,6 +18,9 @@ for all of them.
       the PM ISP controller instead.
   Montage (montage/, chips/sonata.py): 32-bit registers from 0x1FD00000 up, the
       serial flash read through at 0x10000000, two MIPS cores.
+  Sunplus (sunplus/, chips/sphe1506.py): groups of 32 registers of 32 bits from
+      0x1FFE0000 up, the serial flash read through at 0x18000000 and, its first
+      part, at the MIPS reset vector.
 
 A simulator starts on the ALi platform; loadFile() switches to the platform
 of the image's family (simulator._switch_platform) before that family is
@@ -439,10 +442,89 @@ class MontagePlatform(Platform):
         return sim.standby.off
 
 
+class SunplusPlatform(Platform):
+    name = "Sunplus"
+    dev_phys = 0x1FFE0000           # (sunplus/__init__.py)
+    dev_size = 0x00020000
+    reset_pc = 0xBFC00000
+    native_gpio = False             # (the C++ core's own panel decoders know ALi's GPIO registers)
+
+    def flash_from_file(self, data, size):
+        """A dump that was cut short: the rest of the part is empty."""
+        from chips.sphe1506 import SPHE1506
+        whole = 1 << (len(data) - 1).bit_length() if data else 0
+        return data + b"\xFF" * (whole - len(data)) if len(data) != whole and SPHE1506.matches(data) else None
+
+    def flash_maps(self, sim):
+        boot = min(sim.rom_size, 0x300000)          # the reset vector's window, up to the devices
+        return ([(seg + 0x1FC00000, boot, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)] +
+                [(seg + 0x18000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)])
+
+    def ignored_store(self, sim, address):
+        return address - 0x18000000 if 0 <= address - 0x18000000 < sim.rom_size else None
+
+    def install(self, sim):
+        from sunplus import audio, ddr, demod, display, dma, glyphs, gpio, gpu, hdmi, inflate, intc, iop, jpeg, otp, ready, scrambled, spi, standby, stc, uart, usb
+        sim.count_eq_match = False
+        sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
+        sim.i2c_masters, sim.smc, sim.standby = [], None, None
+        sim._demod_address = sim._demod_device = None
+        sim._board_chips = {}
+        sim.sunplus_uart = uart.Uart(sim)
+        sim.sunplus_stc = stc.Stc(sim)
+        sim.sunplus_otp = otp.Otp(sim)
+        sim.sunplus_intc = intc.Intc(sim)
+        sim.sunplus_iop = iop.Iop(sim, sim.sunplus_intc)
+        sim.standby = standby.Standby(sim, sim.sunplus_iop)
+        sim.sunplus_display = display.Display(sim, sim.sunplus_intc)
+        sim.sunplus_devices = (sim.sunplus_intc, sim.sunplus_uart, sim.sunplus_stc, sim.sunplus_otp, sim.sunplus_iop, sim.standby,
+                               ddr.DdrController(sim), inflate.Inflate(sim), ready.ReadyBits(sim),
+                               spi.SpiController(sim), hdmi.Hdmi(sim), usb.UsbHosts(sim),
+                               scrambled.Unscrambler(sim), jpeg.JpegDecoder(sim),
+                               dma.Dma(sim, sim.sunplus_intc), sim.sunplus_display,
+                               gpu.Gpu(sim), gpio.Gpio(sim), audio.AudioProcessor(sim),
+                               glyphs.GlyphEngine(sim), demod.AvailinkCore(sim))
+
+    def reset_devices(self, sim):
+        sim._mmio_view[:] = bytes(len(sim._mmio_view))
+        for device in sim.sunplus_devices:
+            device.reset()
+
+    def capture_screen(self, sim, screen=None, include_video=False):
+        import numpy as np
+        rgb = None if sim.standby.off else sim.sunplus_display.capture()
+        if rgb is None:                     # no plane is on
+            w, h = screen or (1280, 720)
+            rgb = np.zeros((h, w, 3), np.uint8)
+        return rgb
+
+    def describe_output(self, sim):
+        from sunplus import display
+        picture = sim.sunplus_display.video()
+        shown = [f"a picture of {picture[2]}x{picture[3]}"] if picture else []
+        shown += [f"{r['w']}x{r['h']} at {r['x']},{r['y']}" for plane in display.PLANES for r in sim.sunplus_display.regions(plane)]
+        return f"display: {'; '.join(shown) or 'no region'}"
+
+    def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
+        sim.sunplus_iop.send(address, command, address_hi, label)
+
+    def ir_state(self, sim):
+        if sim.standby.off:
+            return "off, wakes for the remotes' " + " ".join(f"{user:02X}/{command:02X}" for user, command in sim.standby.remotes())
+        return f"IR frames delivered {sim.ir_keys_sent}, queued {len(sim.sunplus_iop.frames)}"
+
+    def ir_queued(self, sim):
+        return len(sim.sunplus_iop.frames)
+
+    def in_standby(self, sim):
+        return sim.standby.off
+
+
 ALI = AliPlatform()
 MSTAR = MStarPlatform()
 MONTAGE = MontagePlatform()
-PLATFORMS = (ALI, MSTAR, MONTAGE)
+SUNPLUS = SunplusPlatform()
+PLATFORMS = (ALI, MSTAR, MONTAGE, SUNPLUS)
 
 
 def flash_from_file(data, size):
