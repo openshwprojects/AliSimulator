@@ -1,0 +1,50 @@
+{
+  "file": "HMS050S0-B (2014-12-03).bin",
+  "device": {
+    "brand": "unknown",
+    "model": "HMS050S0-B (the board)",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "Montage \"Sonata\" (M88CS6001 to 6006; two MIPS cores)",
+    "family": "Sonata (chips/sonata.py)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "the SoC's own controller (0xBFED8000), four digits and up to eight keys"
+    },
+    "irCoding": "nec",
+    "board": "HMS050S0-B, 2014.12.09 (the board's print, on the photograph in the archive)",
+    "demod": "internal DVB-S2 (0xBFEB0000; it never locks here)",
+    "tuner": "Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.0 (the program's \"Software version\"; built on 2016-11-08, the logo's program on 2015-06-25)",
+    "date": "2016-11-08",
+    "size": 4194304,
+    "sha1": "60df717b79c0211c23ee9287dc3dbb933ad5ec09",
+    "layout": "boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7032912 bytes), the logo's program 0x25CE04 (LZMA, 674352 bytes), the AV CPU's program 0x28F9A0 (LZMA, 796024 bytes), data 0x30BEA5 (LZMA, 65813 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/5xs45el0a4657x4/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2020-11-07",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump HMS050S0-B 2014-12-03.rar').  Added to this repository on 2026-12-28; the archive's file is named 'HMS050S0-B(2014-12-03.bin'; the archive also has a photograph of the board"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "O1O2",
+      "O1O1",
+      "----"
+    ],
+    "note": "Boots as the Sonata family (2026-12-28): channel 102, ArirangTV, after about 10 s of the firmware's time; the main menu and the channel list open.  It also asks for a chip at I2C 0x2D, which is not modelled and does no harm.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "A receiver of unknown make with the board HMS050S0-B: a 4 MB flash image of a satellite receiver with a Montage \"Sonata\" chip, not an ALi one.",
+    "Draws its channel banner, lists and menus and takes the remote's keys and its front panel's."
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "file": "HMS051S 25.4.18.bin",
+  "device": {
+    "brand": "unknown",
+    "model": "HMS051S (the board)",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "Montage \"Sonata\" (M88CS6001 to 6006; two MIPS cores)",
+    "family": "Sonata (chips/sonata.py)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "the SoC's own controller (0xBFED8000), four digits and up to eight keys"
+    },
+    "irCoding": "nec",
+    "board": "HMS051S (by the archive's name)",
+    "demod": "internal DVB-S2 (0xBFEB0000; it never locks here)",
+    "tuner": "Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.0 (the program's \"Software version\"; built on 2018-04-26, the logo's program on 2016-10-25)",
+    "date": "2018-04-26",
+    "size": 4194304,
+    "sha1": "5bcb8741cbc555d555545e5c944d0219c69c5e3b",
+    "layout": "boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7974640 bytes), the logo's program 0x2AC110 (LZMA, 665344 bytes), the AV CPU's program 0x2DDF5C (LZMA, 770280 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/owqe6zmxi5hjemh/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2020-11-07",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump HMS051S 25.4.18 4Mb.rar').  Added to this repository on 2026-12-28"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "----"
+    ],
+    "note": "Boots as the Sonata family (2026-12-28) and draws its main menu after about 10 s of the firmware's time, for its channel list is empty (\"No program!\").  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "A receiver of unknown make with the board HMS051S: a 4 MB flash image of a satellite receiver with a Montage \"Sonata\" chip, not an ALi one.",
+    "Draws its main menu and takes the remote's keys and its front panel's; no channels are stored."
+  ]
+}

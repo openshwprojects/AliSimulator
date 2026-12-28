@@ -1,0 +1,66 @@
+{
+  "file": "Startrack 2300 HD 3601S AV012-S 1239.bin",
+  "device": {
+    "brand": "Startrack",
+    "model": "2300 HD",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "ALi M3601S class by the program (one CPU used; chip ID 0x3603)",
+    "family": "M3602 (chips/m3602.py), matched by the bootloader chunk's version \"DVBS2---0.1.0\"; chip ID 0x3603",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible)",
+      "scl": 62,
+      "sda": 63
+    },
+    "irCoding": "necfirst",
+    "board": "3601S AV012-S 1239 (by the archive's name)",
+    "chipId": "0x3603",
+    "demod": "ALi S3501 DVB-S2 at I2C 0x33 on SCB0",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63",
+    "i2cChips": [
+      {
+        "chip": "max9670",
+        "address": 74
+      }
+    ],
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3602 Demo (maincode, 2013-11-21; application 1.0.0@SDK4.0ba.7.13_GLS_S2_20120905, Libcore 7.13.0)",
+    "date": "2013-11-21",
+    "size": 4194304,
+    "sha1": "4d1a374ce5f7cfd07385fdebb0c630de1aa3c680",
+    "layout": "bootloader 0x000000 (DVBS2---0.1.0, 2009-09-03), HDCPKey 0x01FE00 (Demo s3602, 2009-04-30), maincode 0x020000 (M3602 Demo, 2013-11-21), Radioback 0x170000 (1.0.0, 2007-11-13), MenuBack 0x180000 (1.0.0, 2007-11-13), cy data 0x190000 (1.0.0, 2013-5-25), defaultdb 0x1A0000 (1.1.0, 2007-12-19), userdb 0x1AFF80 (1.0.0, 2013-11-21)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/6h9gbtvs69t3z6j/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump STAR TRACK 2300 HD 3601S AV012-S 1239.rar').  Added to this repository on 2026-12-28; the archive's file is named 'STAR TRACK 2300 HD 3601S AV012-S 1239.bin'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " on ",
+      "OO12",
+      "----"
+    ],
+    "note": "Boots as the M3602 family with the chip ID 0x3603 (2026-12-28): channel 12, APLUS on AsiaSat 3S, after 40 s of the firmware's time, then \"No Signal!\".  Its start-up sets the I2C controller's address only for the chip ID 0x3603; with 0x3602 it stops at an assertion after 38 s.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "Startrack 2300 HD: a 4 MB flash image of an ALi M3601S-class box.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

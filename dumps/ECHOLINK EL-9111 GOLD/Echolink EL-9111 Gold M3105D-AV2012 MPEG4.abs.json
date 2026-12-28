@@ -1,0 +1,59 @@
+{
+  "file": "Echolink EL-9111 Gold M3105D-AV2012 MPEG4.abs",
+  "device": {
+    "brand": "Echolink",
+    "model": "EL-9111 Gold (also Track Star 7000 Super)",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4",
+    "soc": "ALi M3105D by the archive's name (an M3101 of revision 6 or later to its firmware, chip ID 0x3101 here)",
+    "family": "M3329 (chips/m3329.py)",
+    "flash": "2 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible, PAN_FD650K)",
+      "scl": 10,
+      "sda": 9
+    },
+    "irCoding": "necfirst",
+    "board": "M3105D-AV2012 (by the archive's name)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "TDX-1.0.0 (maincode, 2013-9-18; application 1.0.0@SDK4.0ab.6.10_GLS_T_20120723, Libcore 6.10.0)",
+    "date": "2013-09-18",
+    "size": 2097152,
+    "sha1": "819c75775854b94cd81409cce7754cfabae06f13",
+    "layout": "bootloader 0x000000 (TDX-1.0.0, 2012-03-18), maincode 0x018000 (TDX-1.0.0, 2013-9-18), bootlogo 0x148000 (TDX-1.0.1, 2012-03-20), radioback 0x158000 (TDX-1.0.1, 2012-03-20), keydata 0x160000 (TDX-1.0.0, 2012-03-20), defaultdb 0x168000 (1.1.0, 2007-12-19), userdb 0x16FF80 (1.0.0, 2013-9-18)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/tqk0kmvk8n93x5t/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump Echolink EL-9111 Gold M3105D-AV2012 MPEG4.rar').  Added to this repository on 2026-12-28; the archive's file is named 'M3105D-AV2012 MPEG4.abs'.  The same image, byte for byte, is there as 'Dump Track Star 7000 Super M3105D-AV2012 MPEG4.rar': https://www.mediafire.com/file/4eczwmtz1mz2msj/file"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      "Strt",
+      "OOO2",
+      "----"
+    ],
+    "note": "Boots as the M3329 family (2026-12-28): channel 2, DTV2 on Paksat 1R, after 12 s of the firmware's time, then \"No Signal!\".  Unlike its sisters' the panel is on SCL = GPIO 10, SDA = GPIO 9.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "Echolink EL-9111 Gold: the 2 MB flash of an ALi M3105D box; the Track Star 7000 Super has the same image, byte for byte.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

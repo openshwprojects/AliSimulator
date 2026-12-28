@@ -1,0 +1,48 @@
+{
+  "file": "HMS050S2-C demo_M2.89.bin",
+  "device": {
+    "brand": "unknown",
+    "model": "HMS050S2-C (the board), software M2.89",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "Montage \"Sonata\" (M88CS6001 to 6006; two MIPS cores)",
+    "family": "Sonata (chips/sonata.py)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible)",
+      "bus": "the SoC's panel controller (0xBFED8000), no GPIO pins"
+    },
+    "irCoding": "nec",
+    "board": "HMS050S2-C (by the archive's name and the photograph in it)",
+    "demod": "internal DVB-S2 (0xBFEB0000; it never locks here)",
+    "tuner": "Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M2.89 (the program's \"Software version\"; built on 2017-01-13, the logo's program on 2015-03-09)",
+    "date": "2017-01-13",
+    "size": 4194304,
+    "sha1": "e33472c7e4236a483f2b0db5afb4473aa4e21d5f",
+    "layout": "boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7276456 bytes), the logo's program 0x2645D0 (LZMA, 674240 bytes), the AV CPU's program 0x29714C (LZMA, 778200 bytes), data 0x31EA34 (LZMA, 25467 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/v29c8bgua86hoeo/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2020-11-07",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump HMS050S2-C 4Mb.rar').  Added to this repository on 2026-12-28; the archive's file is named 'demo_M2.89.bin'; the archive also has a photograph of an information page on the screen (software 101, built on 2016-09-26, so not of this version)"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON "
+    ],
+    "note": "Boots as the Sonata family (2026-12-28) and draws the dialog \"Error 001\" after about 8 s of the firmware's time, like the Galaxy HS1071.  The program compares a word of the chip's one-time-programmable memory with its maker's value and, on any other, shows \"Error 001\"; that is the maker's protection, bound to the original chip, and nothing here gets round it.  OK ends the dialog in the program's own assertion, a breakpoint its exception handler reports on the console."
+  },
+  "desc": [
+    "A receiver of unknown make with the board HMS050S2-C and the software M2.89: a 4 MB flash image of a satellite receiver with a Montage \"Sonata\" chip, not an ALi one.",
+    "Draws its \"Error 001\" dialog and stays there: the program is bound to the original chip by its maker."
+  ]
+}

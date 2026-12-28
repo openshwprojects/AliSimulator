@@ -410,11 +410,22 @@ M3503).
   older boxes turned out to have their panel there too: the Neosat SX8888 HD, the Amiko Mira
   WiFi (its bootloader only) and the Ferguson Ariva 53 (`run_dump_a53_front_panel.py`), whose
   digits then said "LnbP": GPIO 30, the fault line of the LNB's supply, had read low.
+  Eight ALi boxes more came on 2026-12-28 (`run_dump_new_boxes_2026_12_28.py`). The Echolink
+  EL-7110 HD, the Neosat 555HD (one program, byte for byte) and the Startrack 2300 HD are
+  M3601S-class boxes: with the chip ID 0x3602 they stop at an assertion (0x803023A0) after 38 s,
+  because only 0x3603 gives their I2C controller an address, and they ask for the GSR-GN410's
+  MAX9670. The EL-7110's board is printed "M3510 V1.0" all the same. The Echolink EL-9111 Gold
+  (its image is the Track Star 7000 Super's too), the Echostar ES-9090 and the Galaxy 1000HD (one
+  program again) are M3105D boxes. The Startrack 5500 HD and ST-6100 (C3503C) draw and take no
+  key: a function (0x8010CC68 and its like) encrypts the chip's ID, OTP 0x000, and compares it with
+  the 16 bytes at OTP 0x1C0; on another chip the panel says "boot" and the key function drops
+  every key. The Echolink EL-5013's panel says so too. It is the makers' protection, left alone.
   Montage's "Sonata" (M88CS6001 to 6006; `chips/sonata.py`, `src/montage/`, platform
   `MONTAGE`) came on 2026-12-28 with five receivers: the Icone i1515HD, OK Sony
   make.believe, Tiger O5 HD, Galaxy HS1071 and Samtel 7100 HD (`run_dump_montage_boxes.py`,
-  `test_montage_platform.py`). DDR is at physical 0, the flash at 0x10000000, 64 KB of RAM at
-  0x1FC00000, the registers from 0x1FD00000. The boot block at 0x80008000 unpacks U-Boot, which
+  `run_dump_montage_boxes_error001.py`, `test_montage_platform.py`). DDR is at physical 0, the
+  flash at 0x10000000, 64 KB of RAM at 0x1FC00000, the registers from 0x1FD00000. The boot block at
+  0x80008000 unpacks U-Boot, which
   starts a program for the logo and then the application; that starts the second MIPS core
   (`montage/avcpu.py`, EBase's CPU number 0) for sound and picture. Each module's docstring has
   its registers, all of them read out of the programs' drivers. What had to be found:
@@ -435,6 +446,13 @@ M3503).
     The first 16 s of the OK Sony take 7 s of the host's time since then instead of 32 (C++ core).
   * Three of the five draw "Error 001": they compare a word of the chip's OTP memory
     (0xBFF60000) with their maker's value. That is the maker's protection, and it is left alone.
+  * OK on that dialog ends in the program's own assertion, a `break`. The simulator used to stop
+    there with an error, as it does for the ALi firmwares, whose `break` nothing handles. On
+    platforms with `guest_breaks` it goes to the firmware's exception handler now
+    (`simulator._guest_break`), which prints its report. Unicorn does not say where a `break` was
+    (PC = 0), but an assertion's is behind a call, so $ra has it.
+  * Three more boxes the same day, the boards HMS050S0-B, HMS051S and HMS050S2-C (software M2.89, an
+    "Error 001" box with an FD650), needed a sidecar and a panel entry only.
   Missing: the tuner (0x60 on the first I2C master, a TS2020 or TS2022) and a lock of the
   demodulator, so nothing is received; the clock the standby CPU shows; the video planes.
   The "Warriors" before it (`chips/warriors.py`; the Samtel HS1024-3001, added the same day;

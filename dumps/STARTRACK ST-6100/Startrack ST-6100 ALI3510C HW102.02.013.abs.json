@@ -1,0 +1,55 @@
+{
+  "file": "Startrack ST-6100 ALI3510C HW102.02.013.abs",
+  "device": {
+    "brand": "Startrack",
+    "model": "ST-6100",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "ALi M3510C by the archive's name (C3503C, chip word 0x3503C000)",
+    "family": "C3503 (chips/c3503.py)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "CH455 (TM1650-compatible, PAN_CH455_0)",
+      "scl": 192,
+      "sda": 202
+    },
+    "irCoding": "necfirst",
+    "board": "HW102.02.013 (by the archive's name)",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB804C000)",
+    "tuner": "ALi M3031 at I2C 0x20",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "0301010D.5691 (maincode, 2018-3-5)",
+    "date": "2018-03-06",
+    "size": 4194304,
+    "sha1": "b1c14ae633c3f08a22ec4369d4b78ec24db6a2ce",
+    "layout": "bootloader 0x000000 (1.0.0, 2016-07-22), HDCPKey 0x01FE00 (00000001, 2015-09-24), blcommondata 0x020000 (1.0.0, 2012-02-15), commondata 0x021000 (0301010D.5691, 2018-3-5), maincode 0x022000 (0301010D.5691, 2018-3-5), osd_string 0x2C5000 (0301010D.5691, 2018-2-26), defaultdb 0x2E0000 (1.0.0, 2018-3-6), Sys Data 0x30FF80 (0301010D.5691, 2018-3-6), DefTurnRoundKey 0x320000 (1.0.0, 2016-07-22), MenuBackground 0x323000 (1.0.0, 2016-07-22), TurnRoundKey 0x32FF80 (1.0.0, 2016-07-22), Radioback 0x340000 (1.0.0, 2018-3-6), userdb 0x34FF80 (1.0.0, 2018-3-5)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/c1qv2ss8zicgh9p/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-11-11",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump StarTrack ST-6100_ALI3510C HW102.02.013.rar').  Added to this repository on 2026-12-28; the archive's file is named 'dump200501010402.abs'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " on ",
+      "Strt",
+      "boot"
+    ],
+    "note": "Boots as the C3503 family (2026-12-28) and draws its main menu after 93 s of the firmware's time, but the menu goes away about 3 s later and the screen stays black; what closes it is not known.  The front panel hangs on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2; 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  Not working, by its maker's protection, which is left as it is: the application encrypts the chip's ID (OTP 0x000) and compares the result with the 16 bytes at OTP 0x1C0 (0x80304674 to 0x80304750); on any chip but the original one they differ, the front panel then says \"boot\" and the key function (0x8023188C) drops every key, the remote's and the panel's."
+  },
+  "desc": [
+    "Startrack ST-6100: a 4 MB flash image of an ALi M3510C / C3503-class box.",
+    "Draws its main menu for a moment and answers no key, for the firmware blocks them outside its own box."
+  ]
+}

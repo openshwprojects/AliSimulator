@@ -143,6 +143,17 @@ EXPECTED = [
     ("SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin", "Sonata"),  # Samtel 7100 HD: the same, an older boot block
     ("SAMTEL HS1024-3001/SAMTEL HS1024-3001.bin", "Warriors"),  # Samtel HS1024-3001: 4 MB SPI, the Montage chip before the Sonata
     ("STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin", "Warriors"),  # Startrack 7700 HD: the same board
+    ("HMS050S0-B/HMS050S0-B (2014-12-03).bin", "Sonata"),         # board HMS050S0-B: 4 MB SPI Montage Sonata
+    ("HMS051S/HMS051S 25.4.18.bin", "Sonata"),                  # board HMS051S: the same
+    ("HMS050S2-C/HMS050S2-C demo_M2.89.bin", "Sonata"),         # board HMS050S2-C, software M2.89: the same
+    ("ECHOLINK EL-7110 HD/Echolink EL-7110 HD M3510 V1.0.abs", "M3602"),  # Echolink EL-7110 HD: 4 MB SPI M3601S class, "DVBS2---0.1.0", chip ID 0x3603
+    ("NEOSAT 555HD/Neosat 555HD ALI3601S-AV012.abs", "M3602"),  # Neosat 555HD: the same program
+    ("STARTRACK 2300 HD/Startrack 2300 HD 3601S AV012-S 1239.bin", "M3602"),  # Startrack 2300 HD: half a year younger
+    ("STARTRACK 5500 HD/Startrack 5500 HD ALI3510.abs", "C3503"),  # Startrack 5500 HD: 4 MB SPI, bootloader "M3503c--0.1.0"
+    ("STARTRACK ST-6100/Startrack ST-6100 ALI3510C HW102.02.013.abs", "C3503"),  # Startrack ST-6100: 4 MB SPI M3510C
+    ("ECHOLINK EL-9111 GOLD/Echolink EL-9111 Gold M3105D-AV2012 MPEG4.abs", "M3329"),  # Echolink EL-9111 Gold: 2 MB SPI M3105D, "TDX-1.0.0"
+    ("ECHOSTAR ES-9090/Echostar ES-9090 and SR-888 mpeg4.abs", "M3329"),  # Echostar ES-9090: 2 MB SPI M3105D, "DVBS2_0.1.0"
+    ("GALAXY 1000HD/Galaxy 1000HD GSR-GN427-v2.0.bin", "M3329"),       # Galaxy 1000HD: the same program
     ("NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin", "MSD7818"),  # Newmax NM-771: 4 MB SPI MStar Kronus, "MSVC0000S3"
     ("STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin", "MSD7T01"),  # Stargold SG-3050T2: 4 MB SPI MStar Kriti, its U-Boot in LZMA
     ("NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs", "C3503"),  # Neosat SX8888 HD: 4 MB SPI M3510C
@@ -299,6 +310,9 @@ for m3329_dump, want_spi in (
     ("SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", True),
     ("STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin", True),
     ("ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs", True),
+    ("ECHOLINK EL-9111 GOLD/Echolink EL-9111 Gold M3105D-AV2012 MPEG4.abs", True),
+    ("ECHOSTAR ES-9090/Echostar ES-9090 and SR-888 mpeg4.abs", True),
+    ("GALAXY 1000HD/Galaxy 1000HD GSR-GN427-v2.0.bin", True),
 ):
     with open(resolve_dump(m3329_dump), "rb") as f:
         got_spi = M3329._uses_spi_flash(f.read())
@@ -308,10 +322,11 @@ for m3329_dump, want_spi in (
 
 # The chip word a bootloader insists on (M3329._required_chip_word): the Neosat NEO 2015's goes on as an
 # M3328G only, ID 0x3327 with 0x08 above the revision byte; no other image of the family has such a check.
-# And the M3105 (M3329._is_m3105), an M3101 with a start-up path and a DDR memory set-up of its own: five images
+# And the M3105 (M3329._is_m3105), an M3101 with a start-up path and a DDR memory set-up of its own: eight images
 M3105 = ("ECHOLINK EL-9119/M3105D_REV2.0B (2013-03-30).bin", "ECHOLINK EL-9119 HDMI/EL 9119 HDMI M3501D AV2012.abs",
          "SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs", "STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin",
-         "ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs")
+         "ECHOLINK EL-999 ULTRA PLUS/EL-999 Ultra Plus S-GN421.abs", "ECHOLINK EL-9111 GOLD/Echolink EL-9111 Gold M3105D-AV2012 MPEG4.abs",
+         "ECHOSTAR ES-9090/Echostar ES-9090 and SR-888 mpeg4.abs", "GALAXY 1000HD/Galaxy 1000HD GSR-GN427-v2.0.bin")
 for m3329_dump, want_word in (
     *((dump, None) for dump in M3105),
     ("NEOSAT NEO 2015 FTA/Neosat Neo 2015 FTA.BIN", (0x3327, 0x0800)),

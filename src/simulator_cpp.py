@@ -1905,7 +1905,7 @@ class CppAliMipsSimulator(AliMipsSimulator):
                 core._raise_pending()
                 if self._rom_dirty:
                     self._rom_restore()
-                if r == STOP_ERROR:
+                if r == STOP_ERROR and not self._guest_break():
                     self._raise_core_error()
                 cur_pc = self.mu.reg_read(UC_MIPS_REG_PC)
                 if (cur_pc & ~1) == 0 or self._stop_reason == 'null':

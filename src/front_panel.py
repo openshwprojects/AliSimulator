@@ -533,6 +533,19 @@ PANELS = [
     ("SAMTEL 7100 HD", _sonata_fd650()),
     ("SAMTEL HS1024", _warriors_fd650()),
     ("STARTRACK 7700 HD", _warriors_fd650()),
+    # Eleven boxes of 2026-12-28.  Each key was compared with the remote's from the same menu; the
+    # two Startracks on the port pins (192 / 202) drop every key (their maker's check), so none has a name there
+    ("HMS050S0-B", _sonata()),
+    ("HMS050S2-C demo", _sonata_fd650()),
+    ("HMS051S", _sonata()),
+    ("Startrack 5500 HD", dict(chip="tm1650", scl=192, sda=202, labels={})),
+    ("Startrack ST-6100", dict(chip="tm1650", scl=192, sda=202, labels={})),
+    ("EL-7110 HD", _m3105(62, 63)),
+    ("Neosat 555HD", _m3105(62, 63)),
+    ("Startrack 2300 HD", _m3105(62, 63)),
+    ("EL-9111 Gold", _m3105(10, 9)),
+    ("Echostar ES-9090", _m3105(8, 7)),
+    ("Galaxy 1000HD", _m3105(8, 7)),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

@@ -21,6 +21,8 @@ guest's loads and stores reach it (the older chip's own: test_montage_warriors.p
     its serial side;
   * standby: the remotes and the panel's key that wake the box, and no others;
   * TLBWI, which Montage's start-up clears the TLB with: kuseg stays mapped 1:1;
+  * a `break`, an assertion's end: the exception goes to the firmware's handler (on the ALi
+    platform it ends run() with an error, as before);
   * a second loadFile: the registers start from zero;
   * a program that runs through 0x80408080, the boot block's start and the flash's size on.
 """
@@ -35,6 +37,7 @@ import platforms
 from chips.sonata import KEYS_START, Sonata, boot_header
 from montage import display, gpe, iic, intc, ir, panel as panel_mod, reg, spi, standby, waits
 from simulator import AliMipsSimulator, resolve_dump
+from unicorn import UcError
 from uc_const import UC_MIPS_REG_PC, UC_MIPS_REG_S0, UC_MIPS_REG_S2, UC_MIPS_REG_S3, UC_MIPS_REG_T1
 
 OKSONY = "OK SONY HMS050S2-C/OK SONY make.believe HMS050S2-C.bin"
@@ -326,6 +329,32 @@ sim.mu.reg_write(UC_MIPS_REG_PC, END - 8)
 sim.run(max_instructions=sim.instruction_count + 2000)
 check(sim.mu.reg_read(UC_MIPS_REG_T1) == 2, "a program runs through 0x80408080")
 
+# Status = 0; t1 = 1; a call (jr ra); break; t1 += 2; b .  -- the handler: s0 = Cause, t1 += 0x10, EPC += 4, eret
+BREAK = struct.pack("<12I", 0x40806000, 0, 0x24090001, 0x0C000000 | (CODE + 0x28 & 0x0FFFFFFF) >> 2, 0, 0x0000000D, 0x25290002, 0,
+                    0x1000FFFF, 0, 0x03E00008, 0)
+HANDLER = struct.pack("<12I", 0x401A7000, 0, 0x40106800, 0, 0x25290010, 0x275A0004, 0x409A7000, 0, 0, 0x42000018, 0, 0)
+sim.mu.mem_write(0x80000180, HANDLER)
+for exact in (False, True):
+    sim.hook_every_instruction = exact
+    sim.mu.mem_write(CODE, BREAK)
+    if sim.engine == "unicorn":
+        sim._rescan_cp0_sites([(0x80000180, len(HANDLER)), (CODE, len(BREAK))])     # (as run() does now and then)
+    sim.mu.reg_write(UC_MIPS_REG_PC, CODE)
+    sim.run(max_instructions=sim.instruction_count + 2000)
+    code = sim.mu.reg_read(UC_MIPS_REG_S0) >> 2 & 0x1F
+    check(sim.mu.reg_read(UC_MIPS_REG_T1) == 0x13 and code == 9 and not sim.cp0_status & 2,
+          f"a break runs the firmware's exception handler and goes on behind it ({'exact' if exact else 'fast'} mode, ExcCode {code})")
+sim.hook_every_instruction = False
+
+sim.loadFile(ALI)
+sim.mu.mem_write(CODE, BREAK)
+sim.mu.reg_write(UC_MIPS_REG_PC, CODE)
+try:
+    sim.run(max_instructions=sim.instruction_count + 2000)
+    stopped = False
+except UcError:
+    stopped = True
+check(stopped, "on the ALi platform a break still ends the run with an error")
 sim.loadFile(ALI)
 check(sim.platform is platforms.ALI and sim.chip.name == "M3801", "loadFile moved back to the ALi platform")
 

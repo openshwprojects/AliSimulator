@@ -1,0 +1,60 @@
+{
+  "file": "Echostar ES-9090 and SR-888 mpeg4.abs",
+  "device": {
+    "brand": "Echostar",
+    "model": "ES-9090 (also SR-888)",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4",
+    "soc": "ALi M3105D by the archive's name (an M3101 of revision 6 or later to its firmware, chip ID 0x3101 here)",
+    "family": "M3329 (chips/m3329.py)",
+    "flash": "2 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible, PAN_FD650K)",
+      "scl": 8,
+      "sda": 7
+    },
+    "irCoding": "necfirst",
+    "board": "GSR-GN427 V2.0, 2018 (by the archive's name)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "Demo M3105 (maincode; its chunk is dated 2008-03-17, the logo 2012-7-10, the user data 2014-5-21)",
+    "date": "2014-05-21",
+    "size": 2097152,
+    "sha1": "66f78d17f27fbfafdc24b535caea2f7cbc5cd5f1",
+    "layout": "bootloader 0x000000 (DVBS2_0.1.0, 2008-01-12), maincode 0x020000 (Demo M3105, 2008-03-17), Logo Boot 0x138000 (1.0.0, 2012-7-10), logo menu 0x140000 (1.00.00, 2011-05-31), logo Radio 0x148000 (1.00.00, 2011-05-31), biss_key 0x150000 (1.0.0, 2011-10-09), defaultdb 0x160000 (1.1.0, 2007-12-19), userdb 0x17FF80 (1.0.0, 2014-5-21)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/ad3dh5vzk9rheow/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump Echostar ES- 9090_MPEG4 M3105D 2018-GSR-GN427_V2.0.rar').  Added to this repository on 2026-12-28; the archive's file is named 'SR-888 and Echostar ES-9090 mpeg4dump.abs'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "----",
+      "OOO3"
+    ],
+    "note": "Boots as the M3329 family (2026-12-28): channel 3, Kashish on Intelsat 17, after 12 s of the firmware's time, then \"No Signal!\".  Its program is the Galaxy 1000HD's, byte for byte; the settings and channels differ.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "Echostar ES-9090 (the image's name also says SR-888): the 2 MB flash of an ALi M3105D box.  The name on the box is the uploader's; whether it has to do with the known maker is not recorded.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "file": "Neosat 555HD ALI3601S-AV012.abs",
+  "device": {
+    "brand": "Neosat",
+    "model": "555HD",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "ALi M3601S class by the program (one CPU used; chip ID 0x3603)",
+    "family": "M3602 (chips/m3602.py), matched by the bootloader chunk's version \"DVBS2---0.1.0\"; chip ID 0x3603",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible)",
+      "scl": 62,
+      "sda": 63
+    },
+    "irCoding": "necfirst",
+    "board": "ALI3601S-AV012 (by the archive's name)",
+    "chipId": "0x3603",
+    "demod": "ALi S3501 DVB-S2 at I2C 0x33 on SCB0",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63",
+    "i2cChips": [
+      {
+        "chip": "max9670",
+        "address": 74
+      }
+    ],
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3602 Demo (maincode, 2013-5-15; application 1.0.0@SDK4.0ba.7.13_GLS_S2_20120905, Libcore 7.13.0)",
+    "date": "2013-05-15",
+    "size": 4194304,
+    "sha1": "e2d6ad392e286841aa1db4ade3bdad3d87cb8e45",
+    "layout": "bootloader 0x000000 (DVBS2---0.1.0, 2009-09-03), HDCPKey 0x01FE00 (Demo s3602, 2009-04-30), maincode 0x020000 (M3602 Demo, 2013-5-15), Radioback 0x170000 (1.0.0, 2007-11-13), MenuBack 0x180000 (1.0.0, 2007-11-13), cy data 0x190000 (1.0.0, 2011-10-13), defaultdb 0x1A0000 (1.1.0, 2007-12-19), userdb 0x1AFF80 (1.0.0, 2013-5-15)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/8us7z0789ecf6s9/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump Neosat 555HD ALI3601S-AV012.rar').  Added to this repository on 2026-12-28; the archive's file is named 'neosat 555 hd ali 3601s-av012.abs'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " on ",
+      "noCH",
+      "oFF "
+    ],
+    "note": "Boots as the M3602 family with the chip ID 0x3603 (2026-12-28) and opens its menu \"Edit Channel\" after 38 s of the firmware's time, for its channel list is empty (\"noCH\" on the panel).  Its start-up sets the I2C controller's address only for the chip ID 0x3603; with 0x3602 it stops at an assertion after 38 s.  Its program is the Echolink EL-7110 HD's, byte for byte.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "Neosat 555HD: a 4 MB flash image of an ALi M3601S-class box.",
+    "Draws, takes the remote's keys and its front panel's; no channels are stored."
+  ]
+}

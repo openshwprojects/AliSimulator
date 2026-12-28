@@ -4413,6 +4413,30 @@ class AliMipsSimulator:
                 self.log(f"[IC IRQ] #{self.ic_irq_count} lines 0x{self._ic_lines:X}{rung} from 0x{epc & ~1:08X}")
         return (0xBFC00200 if bev else self.cp0_ebase & 0xFFFFF000) + (0x200 if iv else 0x180)
 
+    def _guest_break(self):
+        """The engine stopped at an instruction that is an error to it.  A `break` of a
+        platform's firmware that handles it itself (Platform.guest_breaks) becomes the
+        exception it is on the chip: True, and run() goes on in the handler.  Unicorn
+        does not say where it was (PC = 0): behind a call, then, as an assertion's is."""
+        if not self.platform.guest_breaks or self.cp0_status & 0x6 or self.is_mips16_mode():
+            return False
+        pc = (self._reg_read(UC_MIPS_REG_PC) or self._reg_read(UC_MIPS_REG_RA)) & self._M32
+        try:
+            word = int.from_bytes(self.peek(pc, 4), "little")
+        except UcError:
+            return False
+        if word & 0xFC00003F != 0x0D:
+            return False
+        self.cp0_epc = pc
+        self.cp0_cause = self.cp0_cause & ~0x8000007C | 9 << 2
+        self.cp0_status |= 0x02
+        self._write_native_status(self.mu, self.cp0_status)
+        bev = self.cp0_status & 0x00400000
+        self._reg_write(UC_MIPS_REG_PC, (0xBFC00200 if bev else self.cp0_ebase & 0xFFFFF000) + 0x180)
+        self._stop_reason = None
+        self.log(f"[CPU] break at 0x{pc:08X}: on to the firmware's exception handler")
+        return True
+
     def _reschedule_slice(self):
         """Fast mode, inside a run() slice: an MTC0 Count / Compare / Status /
         Cause or an ERET changed when the next interrupt can be taken.
@@ -5296,7 +5320,7 @@ class AliMipsSimulator:
             if self.force_erl and (self.mu.reg_read(UC_MIPS_REG_PC) & ~1) == 0 \
                     and not self.mu.reg_read(UC_MIPS_REG_CP0_STATUS) & 0x4:
                 self._stop_reason = None
-            else:
+            elif not self._guest_break():
                 raise
         except OSError as e:
             # Native faults can have several causes. cur_pc is the slice-entry
@@ -7019,7 +7043,12 @@ class AliMipsSimulator:
                     # Exact mode: _hook_code counts instructions, delivers IRQs,
                     # emulates CP0 and stops on breakpoints / max_instructions.
                     self._stop_reason = None
-                    self.mu.emu_start(self._start_pc(cur_pc), end_addr)
+                    try:
+                        self.mu.emu_start(self._start_pc(cur_pc), end_addr)
+                    except UcError:
+                        if not self._guest_break():
+                            raise
+                        self._stop_reason = 'rescan'    # (not the end address: on in the handler)
                     executed = None
                     if self._stop_reason == 'flashhooks':
                         # the SF_INS store was counted and runs again on resume

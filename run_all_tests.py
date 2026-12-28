@@ -233,6 +233,17 @@ DUMPS = [("dump_maciej.bin", "dump_maciej.bin"), ("dump.bin", "dump.bin"),
          ("S-HN4801", "Board S-HN4801-V2.0"),
          ("S-HN4907", "Board S-HN4907-V1.0"),
          ("GSR-GN410", "Board GSR-GN410-V1.4"),
+         ("HMS050S0-B", "Board HMS050S0-B"),
+         ("HMS050S2-C/HMS050S2-C demo", "Board HMS050S2-C, software M2.89"),
+         ("HMS051S", "Board HMS051S"),
+         ("ECHOLINK EL-7110", "Echolink EL-7110 HD"),
+         ("ECHOLINK EL-9111", "Echolink EL-9111 Gold / Track Star 7000 Super"),
+         ("ECHOSTAR ES-9090", "Echostar ES-9090 / SR-888"),
+         ("GALAXY 1000HD", "Galaxy 1000HD"),
+         ("NEOSAT 555HD", "Neosat 555HD"),
+         ("STARTRACK 2300 HD", "Startrack 2300 HD"),
+         ("STARTRACK 5500 HD", "Startrack 5500 HD"),
+         ("STARTRACK ST-6100", "Startrack ST-6100"),
          ("STARGOLD 1050HD", "Stargold 1050HD"),
          ("STARGOLD SG-1700HD", "Stargold SG-1700HD"),
          ("TIGER 7110", "Tiger 7110 Plus"),
@@ -561,7 +572,8 @@ def discover_test_files(include_slow=False):
     if include_slow:
         regressions += list(SLOW_TESTS)       # minutes each
         # (run_dump_*boxes*.py: several boxes each, box_regression.check_boxes)
-        for p in sorted([*TESTS_DIR.glob("run_dump_*_capture_screen.py"), *TESTS_DIR.glob("run_dump_*boxes*.py")]):
+        for p in sorted([*TESTS_DIR.glob("run_dump_*_capture_screen.py"), *TESTS_DIR.glob("run_dump_*boxes*.py"),
+                         *TESTS_DIR.glob("run_dump_*_front_panel.py"), *TESTS_DIR.glob("run_dump_*_standby.py")]):
             if p.name not in regressions:
                 regressions.append(p.name)
     for name in regressions:

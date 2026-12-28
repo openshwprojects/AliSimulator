@@ -1,0 +1,60 @@
+{
+  "file": "Galaxy 1000HD GSR-GN427-v2.0.bin",
+  "device": {
+    "brand": "Galaxy",
+    "model": "1000HD",
+    "type": "DVB-S2 FTA satellite receiver, MPEG-4",
+    "soc": "ALi M3105 class (an M3101 of revision 6 or later to its firmware, chip ID 0x3101 here; a heat sink hides the chip on the photograph)",
+    "family": "M3329 (chips/m3329.py)",
+    "flash": "2 MB SPI",
+    "panel": {
+      "chip": "FD650K (TM1650-compatible, PAN_FD650K)",
+      "scl": 8,
+      "sda": 7
+    },
+    "irCoding": "necfirst",
+    "board": "GSR-GN428 VER1.2, 2014-5-08 (the board's print, on a photograph in the archive; the image is named after the GSR-GN427)",
+    "demod": "ALi S3501 DVB-S2 (NIM_S3501) at I2C 0x33",
+    "tuner": "Airoha AV2012 DVB-S2 at I2C 0x63",
+    "demodModel": {
+      "chip": "s3501",
+      "address": 51
+    },
+    "tunerModel": {
+      "chip": "av2012",
+      "address": 99
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "Demo M3105 (maincode; its chunk is dated 2008-03-17, the logo 2012-7-10, the user data 2014-5-21)",
+    "date": "2014-05-21",
+    "size": 2097152,
+    "sha1": "f807752277d9e67c0e4873cbead9f73efb1de6a3",
+    "layout": "bootloader 0x000000 (DVBS2_0.1.0, 2008-01-12), maincode 0x020000 (Demo M3105, 2008-03-17), Logo Boot 0x138000 (1.0.0, 2012-7-10), logo menu 0x140000 (1.00.00, 2011-05-31), logo Radio 0x148000 (1.00.00, 2011-05-31), biss_key 0x150000 (1.0.0, 2011-10-09), defaultdb 0x160000 (1.1.0, 2007-12-19), userdb 0x17FF80 (1.0.0, 2014-5-21)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/suj4r2q21jd2kk3/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-12-11",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump Galaxy 1000HD_GSR-GN428 V1.2.rar').  Added to this repository on 2026-12-28; the archive's file is named 'GSR-GN427-v2.0.bin'; the archive also has two photographs, of the board and of the box's front"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      " on ",
+      "----",
+      "OO33"
+    ],
+    "note": "Boots as the M3329 family (2026-12-28): channel 33 after about 11 s of the firmware's time, then \"No Signal!\".  Its program is the Echostar ES-9090's, byte for byte; the settings and channels differ.  The front panel's keys and the remote's lead to the same screens; POWER switches the box off and on again."
+  },
+  "desc": [
+    "Galaxy 1000HD: the 2 MB flash of an ALi M3105-class box.",
+    "Draws, takes the remote's keys and its front panel's."
+  ]
+}

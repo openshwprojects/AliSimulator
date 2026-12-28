@@ -35,6 +35,7 @@ class Platform:
     native_gpio = True              # the C++ core may run the panel decoders and the GPIO I2C bus itself
     reset_pc = 0xAFC00000           # where a family's start() puts the PC by default (sim.base_addr)
     ali_spi = False                 # ALi's memory-mapped SPI command protocol on the flash windows
+    guest_breaks = False            # a `break` goes to the firmware's exception handler (False: it ends run() with an error)
 
     @property
     def dev_view(self):
@@ -349,6 +350,7 @@ class MStarPlatform(Platform):
 
 class MontagePlatform(Platform):
     name = "Montage"
+    guest_breaks = True             # an assertion: the handler prints a report and stays there, the picture kept
     dev_phys = 0x1F000000           # on-chip RAM at 0x1FC00000, the registers from 0x1FD00000 (montage/__init__.py)
     dev_size = 0x01000000
     reset_pc = 0x90000000           # the flash; the boot block's copy starts at 0x80008080 (chips/sonata.py), but the

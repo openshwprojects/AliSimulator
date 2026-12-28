@@ -35,7 +35,7 @@
     "author": "Kazmi Elecom",
     "date": "2019-02-10",
     "login": false,
-    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'M3510A F1 F2 Ali3510 Green goto flash.BIN' there"
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-27; the file is named 'M3510A F1 F2 Ali3510 Green goto flash.BIN' there.  The same image, byte for byte, is there as 'Dump ALI3510A-S15030.rar' (2019-02-10): https://www.mediafire.com/file/nprrbh8eho15t4b/file"
   },
   "simulator": {
     "boots": true,

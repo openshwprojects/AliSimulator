@@ -1,0 +1,55 @@
+{
+  "file": "Startrack 5500 HD ALI3510.abs",
+  "device": {
+    "brand": "Startrack",
+    "model": "5500 HD",
+    "type": "DVB-S2 HD satellite receiver",
+    "soc": "ALi M3510 by the archive's name; to its program a C3503C (chip word 0x3503C000)",
+    "family": "C3503 (chips/c3503.py)",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "CH455 (TM1650-compatible, PAN_CH455_0)",
+      "scl": 192,
+      "sda": 202
+    },
+    "irCoding": "necfirst",
+    "board": "not named",
+    "demod": "internal DVB-S2 (the S3501 core at 0xB804C000)",
+    "tuner": "ALi M3031 at I2C 0x20",
+    "tunerModel": {
+      "chip": "m3031",
+      "address": 32
+    }
+  },
+  "image": {
+    "kind": "dump",
+    "version": "M3503 (maincode, 2016-7-1; bootloader M3503c--0.1.0; application 1.0.0@SDK4.0ja.17.3b_20160407, Libcore 17.3.e)",
+    "date": "2016-07-02",
+    "size": 4194304,
+    "sha1": "ca5d74a160e02d811342e0459af7ebee3dadc4c3",
+    "layout": "bootloader 0x000000 (M3503c--0.1.0, 2015-09-24), HDCPKey 0x01FE00 (00000001, 2015-09-24), maincode 0x020000 (M3503, 2016-7-1), osd_string 0x2D0000 (1.1.0, 2016-5-25), bootup logo 0x2F0000 (1.0.0, 2016-7-2), Radioback 0x300000 (1.0.0, 2015-09-24), Sys Data 0x310000 (03010103, 2016-7-2), keydata 0x31FF80 (TDX-1.0.0, 2015-09-24), defaultdb 0x330000 (1.1.0, 2016-7-2), userdb 0x35FF80 (1.0.0, 2016-7-1)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/7zufh937fwkhk1l/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire; the archive is 'Dump STARTRACK 5500 HD ALI3510.rar').  Added to this repository on 2026-12-28; the archive's file is named 'Flash200911272100.abs'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " on ",
+      "OOO1",
+      "boot"
+    ],
+    "note": "Boots as the C3503 family (2026-12-28): the banner of channel 1, MUSIC BOX on AsiaSat 7, after 77 s of the firmware's time, then \"No Signal!\".  Without its M3031 tuner it does not draw.  The front panel hangs on two of the chip's port pins, 0xB805C055 bit 0 and 0xB805C05D bit 2; 192 and 202 are the simulator's numbers for them (ali/gpio_c3503.py).  Not working, by its maker's protection, which is left as it is: the application encrypts the chip's ID (OTP 0x000) and compares the result with the 16 bytes at OTP 0x1C0 (0x8010CD0C to 0x8010CDE8); on any chip but the original one they differ, the front panel then says \"boot\" and the key function (0x800A65DC) drops every key, the remote's and the panel's."
+  },
+  "desc": [
+    "Startrack 5500 HD: a 4 MB flash image of an ALi M3510 / C3503-class box.",
+    "Draws its channel banner in the simulator, but answers no key, for the firmware blocks them outside its own box."
+  ]
+}
