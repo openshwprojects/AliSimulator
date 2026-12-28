@@ -41,7 +41,7 @@ hc164_decoder.py, shift_panel.py) follow the firmware's GPIO writes and answer i
   * The panel controller of the Montage chips (montage/panel.py): it scans the
     display and eight keys itself (Icone i1515HD, OK Sony) or has an FD650 on its
     serial side (Tiger O5 HD, Galaxy HS1071, Samtel 7100 HD), 100 key reads a second
-    (50 on the Samtel HS1024-3001).
+    (50 on the Samtel HS1024-3001 and the Startrack 7700 HD).
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -532,6 +532,7 @@ PANELS = [
     ("HS1071-H66", _sonata_fd650()),
     ("SAMTEL 7100 HD", _sonata_fd650()),
     ("SAMTEL HS1024", _warriors_fd650()),
+    ("STARTRACK 7700 HD", _warriors_fd650()),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 

@@ -1,0 +1,49 @@
+{
+  "file": "StarTrack_7700_HD_HS1024_30001.bin",
+  "device": {
+    "brand": "Startrack",
+    "model": "7700 HD",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "HS1024-3001 (by the archive's name, which writes 30001)",
+    "soc": "Montage \"Warriors\" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores)",
+    "family": "Warriors (chips/warriors.py)",
+    "demod": "Montage DS3103 or DS3000 at I2C 0x68 (the program takes both; a DS3103 that never locks is modelled)",
+    "tuner": "at I2C 0x60 (nothing answers there), not modelled",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "FD650 (TM1650-compatible)",
+      "bus": "the SoC's panel controller (0xBFED8000), no GPIO pins"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "V5.58 (the program's \"Software version\")",
+    "date": "2014-05-13",
+    "size": 4194304,
+    "sha1": "18fb42ed2907327629feca2d051cef9405392a87",
+    "layout": "boot block and U-Boot 0x000000, the update program 0x0B0400 (LZMA, 734048 bytes), application 0x0E63E0 (LZMA, 4652544 bytes), the logo's program 0x25E2B8 (LZMA, 554032 bytes), pictures and fonts 0x28A2BC (LZMA, 1612568 bytes), preset data 0x30ECBF (LZMA, 4004 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/ob1468kp1mham2p/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump StarTrack_7700_HD_HS1024_30001.rar'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "OOO3"
+    ],
+    "note": "Its channel 0003 comes up after about 23 s of the firmware's time, with \"No Signal\"; the remote's keys and the front panel's open the channel list and move through the menus, and POWER on either switches it off and on (tests/run_dump_montage_boxes.py).  Without a tuner model nothing is received."
+  },
+  "desc": [
+    "Startrack 7700 HD: a 4 MB flash image of a satellite receiver with a Montage \"Warriors\" chip, by the archives' names the same board as the Samtel HS1024-3001's, with an application three months younger.",
+    "Draws its channel banner, channel list and menus, and takes the keys of its own remote (user code 0xFD01) and its front panel's.  The flash holds the owner's channels; the one watched last is kept when the box is switched off and on."
+  ]
+}

@@ -729,6 +729,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `STARSAT SR-X4000D/ali_dvbs_v4_rock_3329c_v1.1.7_starsat_20080222.bin` | StarSat SR-X4000D / SR-X4200D | ALi M3329C (M3327 / M3329 platform, 216 MHz fixed clock; bootloader "SMT03---3.0.4") | unknown (on bit-banged GPIO I2C SCL 10 / SDA 9) | SMTM51 (PAN_SMTM51_0: an 8051 microcontroller on the first serial port, 0xB8001300, 9600 baud; it also receives the remote and has the power switch) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/), StarSat |
 | `STARTRACK 140 HD/StarTrack 140 HD M3618 V2018.abs` | Startrack 140 HD | ALi M3618 (by the file's name and the maincode chunk's, "M3618 DVB-S"; the single-CPU M3801 / S3811 family, chip ID 0x3811, as the M3612 of the Amiko HD8140) | Airoha AV2012 DVB-S2 on SCB0 at I2C 0x63 | CH455 (TM1650-compatible, uPAN_CH455_0) (SCL 31, SDA 9) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/4j7g13jcklwdstf/Dump_StarTrack_140_HD_M3618_V2018.rar/file), Kazmi Elecom |
 | `STARTRACK 5900HD/Startrack 5900HD ALI3510A-S14064.abs` | Startrack 5900HD | ALi M3510A by the file's name (one CPU; the M3503 family, chip word 0x35030001) | RDA Microelectronics RDA5815 at I2C 0x0C on SCB0 (by the... | FD650K (TM1650-compatible, PAN_FD650K) (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/8uv13pu4c1c7jp2/Dump_Startrack_5900HD_ALI_3510A-_S14064.rar), Kazmi Elecom |
+| `STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin` | Startrack 7700 HD | Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) | at I2C 0x60 (nothing answers there), not modelled | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/ob1468kp1mham2p/file), Kazmi Elecom |
 | `STARTRACK M3328F/startrackm3328f A1-5812.bin` | Startrack M3328F A1-5812 | ALi M3328F (by the dump's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | "5812" by the dump's name, which would be an RDA5812 (the... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 4) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/j4qvyrwkjmathyo/Dump_Startrack_M3328F_A1-5812.rar), Kazmi Elecom |
 | `STARTRACK SR-140 PLUS/SR-140 plus 3328B1 AV2020.BIN` | Startrack SR-140 plus | ALi M3328 (by the board's name; an M3327-platform chip: the SDK's NIM_M3327, DMX_M3327, DECV_M3327, DECA_M3327, VPO_M3327, SND_M3327 and OSD_M3327C drivers) | AV2020 by the dump's name (the firmware loads its "tuner... | 74HC164 shift register + 4-digit multiplexed LED (PAN_COMMON_0), eight keys between the digit strobes and two scan pins (CLK 15) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/s7181m098r56q9i/Dump_STARTRACK_SR-140_plus_3328B1_AV2020.rar), Kazmi Elecom |
 | `STARTRACK SR-150/EL 999 MPEG4 ALi m3105D.bin` | Startrack SR-150 | ALi M3105D (by the file's name; "Demo M3105", "M3105 Demo_S" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here) | - | FD650K (TM1650-compatible, PAN_FD650K) (SCL 9, SDA 10) | yes / yes / no | [kazmielecom.tech](https://www.mediafire.com/file/9cgup2f3legqp46/Dump_Startrack_sr_150_MPEG4_ALi_M3105D.rar/file), Kazmi Elecom |
@@ -15620,6 +15621,27 @@ The satellite list has 17 entries, of which one is switched on: Thaicom 5 in the
 Startrack 5900HD: the 4 MB flash of an ALi M3510A box, read by Kazmi Elecom.
 
 It opens on channel 17, Zee ANMOL; the main menu has the pages Installation, TV, Media, Tools and Games.
+
+
+## `STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin`
+
+* **Box:** Startrack 7700 HD
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HS1024-3001 (by the archive's name, which writes 30001)
+* **SoC:** Montage "Warriors" (its drivers' name for the generation before the Sonata; probably an M88CS3001, going by the board's name; two MIPS cores) (Warriors (chips/warriors.py))
+* **Demodulator:** Montage DS3103 or DS3000 at I2C 0x68 (the program takes both; a DS3103 that never locks is modelled)
+* **Tuner:** at I2C 0x60 (nothing answers there), not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, V5.58 (the program's "Software version"), 2014-05-13, 4194304 bytes, SHA-1 18fb42ed2907327629feca2d051cef9405392a87
+* **Layout:** boot block and U-Boot 0x000000, the update program 0x0B0400 (LZMA, 734048 bytes), application 0x0E63E0 (LZMA, 4652544 bytes), the logo's program 0x25E2B8 (LZMA, 554032 bytes), pictures and fonts 0x28A2BC (LZMA, 1612568 bytes), preset data 0x30ECBF (LZMA, 4004 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/ob1468kp1mham2p/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive is named 'Dump StarTrack_7700_HD_HS1024_30001.rar'
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'OOO3'. Its channel 0003 comes up after about 23 s of the firmware's time, with "No Signal"; the remote's keys and the front panel's open the channel list and move through the menus, and POWER on either switches it off and on (tests/run_dump_montage_boxes.py).  Without a tuner model nothing is received.
+
+Startrack 7700 HD: a 4 MB flash image of a satellite receiver with a Montage "Warriors" chip, by the archives' names the same board as the Samtel HS1024-3001's, with an application three months younger.
+
+Draws its channel banner, channel list and menus, and takes the keys of its own remote (user code 0xFD01) and its front panel's.  The flash holds the owner's channels; the one watched last is kept when the box is switched off and on.
 
 
 ## `STARTRACK M3328F/startrackm3328f A1-5812.bin`

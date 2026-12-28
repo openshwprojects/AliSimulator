@@ -464,6 +464,9 @@ M3503).
     the standby CPU is told the two remotes' POWER but no user code, so any remote's will do.
   * The front panel's FD650 is asked by the standby CPU while the box is off. A press is used up
     there: the first version left the rest of it to the next start, which switched off again.
+  * The Startrack 7700 HD, a second box with the board's name HS1024-3001, needed nothing but its
+    sidecar and its panel's entry: another remote (user code 0xFD01), the same front-panel table. It
+    has channels, so it starts on one, and keeps the one watched last over POWER.
   Missing as well: the DS3103 demodulator (0x68) only answers with its ID, and the tuner at 0x60
   and something at 0x39 on the second I2C master do not answer at all.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the

@@ -142,6 +142,7 @@ EXPECTED = [
     ("GALAXY HS1071/GALAXY AC DC 3G WIFI HS1071-H66-01(B).bin", "Sonata"),  # Galaxy HS1071: the same
     ("SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin", "Sonata"),  # Samtel 7100 HD: the same, an older boot block
     ("SAMTEL HS1024-3001/SAMTEL HS1024-3001.bin", "Warriors"),  # Samtel HS1024-3001: 4 MB SPI, the Montage chip before the Sonata
+    ("STARTRACK 7700 HD HS1024-3001/StarTrack_7700_HD_HS1024_30001.bin", "Warriors"),  # Startrack 7700 HD: the same board
     ("NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin", "MSD7818"),  # Newmax NM-771: 4 MB SPI MStar Kronus, "MSVC0000S3"
     ("STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin", "MSD7T01"),  # Stargold SG-3050T2: 4 MB SPI MStar Kriti, its U-Boot in LZMA
     ("NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs", "C3503"),  # Neosat SX8888 HD: 4 MB SPI M3510C
