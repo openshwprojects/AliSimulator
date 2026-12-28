@@ -410,6 +410,33 @@ M3503).
   older boxes turned out to have their panel there too: the Neosat SX8888 HD, the Amiko Mira
   WiFi (its bootloader only) and the Ferguson Ariva 53 (`run_dump_a53_front_panel.py`), whose
   digits then said "LnbP": GPIO 30, the fault line of the LNB's supply, had read low.
+  Montage's "Sonata" (M88CS6001 to 6006; `chips/sonata.py`, `src/montage/`, platform
+  `MONTAGE`) came on 2026-12-28 with five receivers: the Icone i1515HD, OK Sony
+  make.believe, Tiger O5 HD, Galaxy HS1071 and Samtel 7100 HD (`run_dump_montage_boxes.py`,
+  `test_montage_platform.py`). DDR is at physical 0, the flash at 0x10000000, 64 KB of RAM at
+  0x1FC00000, the registers from 0x1FD00000. The boot block at 0x80008000 unpacks U-Boot, which
+  starts a program for the logo and then the application; that starts the second MIPS core
+  (`montage/avcpu.py`, EBase's CPU number 0) for sound and picture. Each module's docstring has
+  its registers, all of them read out of the programs' drivers. What had to be found:
+  * The start-up clears the TLB with a loop of `tlbwi`. On the Unicorn engine that wiped the
+    simulator's own 1:1 entry for kuseg and the next access there ended the run: TLBWI and TLBWR
+    are stepped over now (`simulator._TLB_WORDS`; the C++ core has no TLB to clear).
+  * The part number at 0xBFF70030 decides whether a program starts: the older ones know 0x6001 to
+    0x6005, two later ones stop at an assertion on anything but 0x6006.
+  * Unicorn is told to stop at the platform's `reset_pc` + the flash's size. With the boot block's
+    start there that was 0x80408080, inside the applications: the Tiger froze at it, on that engine
+    only. `reset_pc` is the flash window's start now.
+  * loadFile() has to clear the registers. A second start with the first one's left in place
+    ended at a jump to 0 once the AV CPU was told to run.
+  * Two loops took most of the host's time (`montage/waits.py`): the drivers' delay, which reads
+    timer 0 over and over, and the idle task, which calls the scheduler for ever. Hooks on both
+    move the time on to the end of the wait or of the slice. The I2C masters (`montage/iic.py`)
+    took the rest: without them each byte sent to the tuner cost the driver its 20 ms of polls.
+    The first 16 s of the OK Sony take 7 s of the host's time since then instead of 32 (C++ core).
+  * Three of the five draw "Error 001": they compare a word of the chip's OTP memory
+    (0xBFF60000) with their maker's value. That is the maker's protection, and it is left alone.
+  Missing: the tuner (0x60 on the first I2C master, a TS2020 or TS2022) and a lock of the
+  demodulator, so nothing is received; the clock the standby CPU shows; the video planes.
 * `dumps/` -- the firmware images, each with a `<name>.json` sidecar: the
   box (SoC, demodulator, tuner, flash part, front-panel chip and pins, IR
   coding), the image (dump or update, version, size, SHA-1, chunk layout),

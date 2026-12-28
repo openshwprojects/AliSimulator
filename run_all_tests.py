@@ -243,6 +243,11 @@ DUMPS = [("dump_maciej.bin", "dump_maciej.bin"), ("dump.bin", "dump.bin"),
          ("ECHOLINK EL-999", "Echolink EL-999 Ultra Plus"),
          ("SR 2013 HD", "SR 2013 HD"),
          ("NEWMAX NM-771", "Newmax NM-771"),
+         ("ICONE I1515HD", "Icone i1515HD"),
+         ("OK SONY", "OK Sony HMS050S2-C"),
+         ("TIGER O5", "Tiger O5 HD"),
+         ("GALAXY HS1071", "Galaxy HS1071"),
+         ("SAMTEL 7100", "Samtel 7100 HD"),
          ("STARGOLD SG-3050T2", "Stargold SG-3050T2"),
          ("sg3050t2", "Stargold SG-3050T2"),
          ("STARSAT SR-2070HD", "StarSat SR-2070HD"),
@@ -553,7 +558,8 @@ def discover_test_files(include_slow=False):
     regressions += list(CONSOLE_TESTS)
     if include_slow:
         regressions += list(SLOW_TESTS)       # minutes each
-        for p in sorted(TESTS_DIR.glob("run_dump_*_capture_screen.py")):
+        # (run_dump_*boxes*.py: several boxes each, box_regression.check_boxes)
+        for p in sorted([*TESTS_DIR.glob("run_dump_*_capture_screen.py"), *TESTS_DIR.glob("run_dump_*boxes*.py")]):
             if p.name not in regressions:
                 regressions.append(p.name)
     for name in regressions:

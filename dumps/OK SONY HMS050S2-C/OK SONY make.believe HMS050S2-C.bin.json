@@ -1,0 +1,48 @@
+{
+  "file": "OK SONY make.believe HMS050S2-C.bin",
+  "device": {
+    "brand": "OK Sony",
+    "model": "make.believe (HMS050S2-C)",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "HMS050S2-C (by the archive's name and the program's)",
+    "soc": "Montage \"Sonata\" (M88CS6001 to 6006; two MIPS cores)",
+    "family": "Sonata (chips/sonata.py)",
+    "demod": "internal DVB-S2 (0xBFEB0000; it never locks here)",
+    "tuner": "Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "the SoC's own controller (0xBFED8000), four digits and up to eight keys"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.0 (the program's \"Software version\")",
+    "date": "2018-02-05",
+    "size": 4194304,
+    "sha1": "96d1ff81dc715441c40c0e6edd85a8149045a4a0",
+    "layout": "boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7463000 bytes), the logo's program 0x27D124 (LZMA, 665344 bytes), the AV CPU's program 0x2AEF70 (LZMA, 690944 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/mkxkuxskjhudpsd/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2018-10-19",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive's file is named 'Oksonyrecever.HMS05S2-C.bin'"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "OO74"
+    ],
+    "note": "Boots as the Sonata family (2026-12-28), on both engines: channel 74, HD Phx HK Channel on AsiaSat 3S, after about 7 s of the firmware's time, \"No Signal\", for nothing is received; the main menu's six tiles, the channel lists, System, the EPG and the messages were seen.  The front panel's keys and the remote's lead to the same screens; POWER shows \" OFF\" on the panel and the box starts again with POWER."
+  },
+  "desc": [
+    "OK Sony make.believe (HMS050S2-C): a 4 MB flash image of a satellite receiver with a Montage \"Sonata\" chip, not an ALi one.",
+    "Draws its channel banner, lists and menus and takes the remote's keys and its front panel's.  The name on the box is the uploader's; it has nothing to do with the known maker."
+  ]
+}

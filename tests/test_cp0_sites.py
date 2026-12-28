@@ -3,7 +3,7 @@ Test: fast mode's CP0 sites -- the scan that finds them, the rescans that keep
 them current, the hook's reads of their code -- and the direct register access
 the hooks use.
 
-  scan       - planted MFC0 / MTC0 / ERET words among random data: the numpy
+  scan       - planted MFC0 / MTC0 / ERET / TLBWI / TLBWR words among random data: the numpy
                scan (the words' top bytes) and the regex scan find exactly the
                aligned ones -- not misaligned copies, not other CP0 registers --,
                with MFC0 Status a site only under the forced ERL
@@ -52,7 +52,7 @@ for i in range(0, len(data), 4):                   # no accidental CP0 words in 
     if data[i + 3] in (0x40, 0x42):
         data[i + 3] = 0x41
 planted = [mfc0(T0, COUNT), mtc0(T1, 11), mfc0(T2, STATUS), mtc0(T2, STATUS), mfc0(T3, 13), mtc0(T4, 13),
-           mfc0(T0, EPC), mtc0(T1, EPC), mfc0(T2, 15, 1), mtc0(T3, 15, 1), ERET]
+           mfc0(T0, EPC), mtc0(T1, EPC), mfc0(T2, 15, 1), mtc0(T3, 15, 1), ERET, 0x42000002, 0x42000006]     # (TLBWI, TLBWR)
 others = [mfc0(T0, 16), mtc0(T0, 16), mfc0(T0, STATUS, 2), mtc0(T0, 15, 0), 0x42000020]    # Config, SRSCtl, EBase sel 0, WAIT
 aligned = {}
 for w in planted + others:

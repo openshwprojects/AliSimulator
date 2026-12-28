@@ -38,6 +38,9 @@ hc164_decoder.py, shift_panel.py) follow the firmware's GPIO writes and answer i
     pins.
   * Two shift registers and one key line (shift_panel.py): the Newmax NM-771,
     an MStar box -- its GPIO numbers are the chip's pad numbers (mstar/gpio.py).
+  * The panel controller of the Montage chips (montage/panel.py): it scans the
+    display and eight keys itself (Icone i1515HD, OK Sony) or has an FD650 on its
+    serial side (Tiger O5 HD, Galaxy HS1071, Samtel 7100 HD), 100 key reads a second.
   * Buttons straight on GPIO inputs, no chip and no display (gpio_keys.py):
     the Strong Prima VIII -- GPIO 31 (channel up) and 9 (channel down),
     pulled up, low while pressed.
@@ -50,6 +53,7 @@ import os
 from gpio_keys import GpioKeys
 from hc164_decoder import HC164Decoder
 from lemontree_decoder import LemontreeDecoder
+from montage.panel import SonataPanel
 from panel_serial import SerialPanel
 from shift_panel import ShiftPanel
 from tm1628_decoder import TM1628Decoder
@@ -107,6 +111,18 @@ def _m3105(scl, sda):
 def _fd650k(scl, sda, hold_reads=1):
     return dict(chip="tm1650", scl=scl, sda=sda, digit_order=(2, 3, 1, 0),
                 seg_map=(1, 5, 6, 0, 7, 2, 4, 3), labels=_FERGUSON_KEYS, hold_reads=hold_reads)
+
+
+def _sonata():
+    """The panel that a Montage Sonata scans itself: a bit per key."""
+    return dict(chip="sonata", labels={0x01: "PWR", 0x04: "MENU", 0x08: "OK", 0x10: "▼", 0x20: "▲", 0x40: "◀", 0x80: "▶"})
+
+
+def _sonata_fd650():
+    """An FD650 behind that controller (no GPIO pins).  The seven keys are its KI2 to KI8 by the firmware's key
+    table; only OK could be pressed for something to happen: these boxes stop at a dialog (chips/sonata.py)."""
+    return dict(chip="tm1650", bus="the chip's panel controller", hold_reads=15, rows=8,
+                labels={(2, 4): "▲", (3, 4): "▶", (4, 4): "PWR", (5, 4): "▼", (6, 4): "◀", (7, 4): "OK", (8, 4): "MENU"})
 
 
 def _v9_super():
@@ -501,6 +517,12 @@ PANELS = [
     ("AMIKO_Mira_", dict(chip="tm1650", scl=192, sda=202, labels={})),
     ("SR 2013 HD", dict(chip="tm1628", clk=64, dio=63, stb=62, digit_addrs=(0, 2, 4, 6),
                         labels={(1, 1): "MENU", (2, 1): "◀", (3, 1): "▲", (4, 1): "▼", (5, 1): "▶", (6, 1): "OK", (7, 1): "PWR"})),
+    # Montage Sonata boxes: " ON ", then "----" or the channel number; POWER shows " OFF"
+    ("ICONE_i1515HD", _sonata()),
+    ("OK SONY", _sonata()),
+    ("TIGER O5 HD", _sonata_fd650()),
+    ("HS1071-H66", _sonata_fd650()),
+    ("SAMTEL 7100 HD", _sonata_fd650()),
 ]
 DEFAULT = dict(chip="tm1650", scl=31, sda=9, labels={})
 
@@ -572,6 +594,10 @@ def make_panel(dump, log_handler=None):
                          hold_reads=spec.get("hold_reads", 2), log_handler=log_handler)
         keys = [(labels.get(output, f"output {output}"), ShiftPanel.key_code(output)) for output in range(8)]
         desc = f"two shift registers on CLK {spec['clk']} / DATA {spec['data']}, keys on line {spec['key']}"
+    elif spec["chip"] == "sonata":
+        dec = SonataPanel(log_handler=log_handler)
+        keys = [(labels.get(1 << bit, f"key {bit}"), 1 << bit) for bit in range(8)]
+        desc = "display and keys on the Montage chip's own panel controller"
     elif spec["chip"] == "smtm51":
         dec = SerialPanel(log_handler=log_handler)
         keys = [(label, i) for i, label in enumerate(SerialPanel.BUTTONS)]
@@ -587,11 +613,12 @@ def make_panel(dump, log_handler=None):
         desc = (f"TM1628 on CLK {spec['clk']} / DIO {spec['dio']} / STB {spec['stb']}, "
                 f"keys KS1-10 × K1-{max(k for _ks, k in matrix)}")
     else:
-        dec = TM1650Decoder(scl_gpio=spec["scl"], sda_gpio=spec["sda"], log_handler=log_handler,
+        dec = TM1650Decoder(scl_gpio=spec.get("scl", 0), sda_gpio=spec.get("sda", 0), log_handler=log_handler,
                             digit_order=spec.get("digit_order", (0, 1, 2, 3)),
                             seg_map=spec.get("seg_map", TM1650Decoder.STANDARD_SEG_MAP),
                             hold_reads=spec.get("hold_reads", 1))
         keys = [(labels.get((ki, dig), f"{ki}-{dig}"), TM1650Decoder.key_code(ki, dig, pressed=False))
-                for ki in range(1, 8) for dig in range(1, 5)]
-        desc = f"TM1650 on SCL {spec['scl']} / SDA {spec['sda']}, keys KI1-7 × DIG1-4"
+                for ki in range(1, spec.get("rows", 7) + 1) for dig in range(1, 5)]
+        desc = ("TM1650 on " + (spec.get("bus") or f"SCL {spec['scl']} / SDA {spec['sda']}")
+                + f", keys KI1-{spec.get('rows', 7)} × DIG1-4")
     return dec, keys, desc

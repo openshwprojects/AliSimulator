@@ -136,6 +136,11 @@ EXPECTED = [
     ("STARMAX 3000 SPARK/STARMAX 3000 SPARK ALI3510A-S14064.bin", "M3503"),  # Starmax 3000 Spark: the same application
     ("NEOSAT NS-8100/NEOSAT NS-8100 S-HN4805-V1.2.bin", "M3503"),  # Neosat NS-8100: 4 MB SPI M3510A
     ("VIZIO 999HD/VIZIO 999HD ALI3510-S13136.bin", "M3503"),    # Vizio 999HD: 4 MB SPI M3510
+    ("ICONE I1515HD/ICONE_i1515HD CHIP HMS050S2-C.bin", "Sonata"),  # Icone i1515HD: 4 MB SPI Montage Sonata, U-Boot and LZMA parts
+    ("OK SONY HMS050S2-C/OK SONY make.believe HMS050S2-C.bin", "Sonata"),  # OK Sony: the same
+    ("TIGER O5 HD/TIGER O5 HD HS1032-6001-01(B).bin", "Sonata"),  # Tiger O5 HD: the same
+    ("GALAXY HS1071/GALAXY AC DC 3G WIFI HS1071-H66-01(B).bin", "Sonata"),  # Galaxy HS1071: the same
+    ("SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin", "Sonata"),  # Samtel 7100 HD: the same, an older boot block
     ("NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin", "MSD7818"),  # Newmax NM-771: 4 MB SPI MStar Kronus, "MSVC0000S3"
     ("STARGOLD SG-3050T2/STARGOLD SG-3050T2 MS8373-V2.0 20141218.bin", "MSD7T01"),  # Stargold SG-3050T2: 4 MB SPI MStar Kriti, its U-Boot in LZMA
     ("NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs", "C3503"),  # Neosat SX8888 HD: 4 MB SPI M3510C

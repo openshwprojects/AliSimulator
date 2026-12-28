@@ -545,7 +545,7 @@ class AliMipsSimulator:
         # kuseg 1:1 through a wired TLB entry and the guest's own native Status,
         # or (without it) the forced ERL (see native_status)
         self.force_erl = not (self.native_status and self._setup_kuseg_tlb())
-        self._site_words = self._CP0_WORDS - ({0x40006000} if not self.force_erl else set())
+        self._site_words = self._CP0_WORDS - ({0x40006000} if not self.force_erl else set()) | self._TLB_WORDS
         self._site_word_array = None
 
         # Map MMIO: one shared register buffer.  The guest reaches it at the
@@ -704,7 +704,8 @@ class AliMipsSimulator:
     # enable alone, half of all the hooked CP0 instructions.  With native_status
     # a wired TLB entry -- two 256 MB pages, physical 0x00000000 and
     # 0x10000000, uncached, global -- maps kuseg's lower 512 MB 1:1 instead
-    # (none of the firmwares writes the TLB) and the native Status is the
+    # (no ALi or MStar firmware writes the TLB, and Montage's start-up, which
+    # clears it, is stepped over: _TLB_WORDS) and the native Status is the
     # guest's own: MFC0 Status runs natively (it is not a CP0 site), the hook
     # of MTC0 Status only follows the write unless the slice must end there
     # (_emulate_cop0), and the run loop takes the native Status over at each
@@ -4083,6 +4084,9 @@ class AliMipsSimulator:
             self._write_pc(target)   # bit 0 selects the ISA mode
             self._reschedule_slice()
             return True
+        if w in self._TLB_WORDS and not in_delay_slot:
+            self._write_pc(address + 4)
+            return True
         return False
 
     def _follow_status_write(self, uc, address, rt):
@@ -4551,11 +4555,11 @@ class AliMipsSimulator:
     # Fast mode: hook management
     # ------------------------------------------------------------------
     # MIPS32 encodings of MFC0/MTC0 rt, {Count, Compare, Status, Cause, EPC}
-    # (sel 0), EBase (reg 15 sel 1) and ERET, little-endian, matched at any
+    # (sel 0), EBase (reg 15 sel 1), ERET, TLBWI and TLBWR, little-endian, matched at any
     # byte offset and then filtered to 4-byte alignment.  Data or MIPS16 code
     # matching by accident is harmless: the site hook re-checks the ISA mode
     # and the encoding.
-    _CP0_SITE_RE = re.compile(rb'(?:\x00[\x48\x58\x60\x68\x70]|\x01\x78)[\x00-\x1f\x80-\x9f]\x40|\x18\x00\x00\x42')
+    _CP0_SITE_RE = re.compile(rb'(?:\x00[\x48\x58\x60\x68\x70]|\x01\x78)[\x00-\x1f\x80-\x9f]\x40|[\x18\x02\x06]\x00\x00\x42')
     _RAM_CODE_LIMIT = 0x02000000        # scan/track the first 32MB of RAM for code
     _VIRGIN_CHUNK = 0x00100000          # 1MB first-execution chunks
 
@@ -4630,6 +4634,8 @@ class AliMipsSimulator:
                             for rd, sel in ((9, 0), (11, 0), (12, 0), (13, 0), (14, 0), (15, 1))])
     _CP0_WORD_ARRAY = None
     _ERET_WORD = 0x42000018
+    # TLBWI, TLBWR: stepped over.  Kuseg stays mapped 1:1 whatever the guest writes there, as on the C++ core
+    _TLB_WORDS = frozenset((0x42000002, 0x42000006))
 
     def _find_cp0_sites(self, data, base):
         """Offsets (plus base) of 4-byte-aligned CP0 instruction encodings in data."""
@@ -5641,6 +5647,13 @@ class AliMipsSimulator:
         "50ffbd27a800b7afa400b6af9800b3af9000b1af8c00b0afac00bfafa000b5af"
         "9c00b4af9400b2af0000f28c0000b48c2188e0000500422e0000a0ac2198a000"
         "21b88000")
+    # Montage's U-Boot 2012.04 (the Sonata boxes): LZMA_Decompress(dest, &destLen, src, srcLen), which
+    # takes a whole .lzma stream with its 13-byte header; from its fourth instruction (the first three
+    # set the position-independent code's $gp), up to its first $gp-relative load.
+    _LZMA_FILE_SIG = bytes.fromhex(
+        "88ffbd277400bfaf7000beaf6c00b7af6800b6af6400b5af6000b4af5c00b3af"
+        "5800b2af5400b1af5000b0af2800bcaf21b8a0007800a4af2180c0000500a014"
+        "21f0e000")
     # MIPS16e build of the same LZMA SDK 4.0x LzmaDecode() in M3329 bootloaders
     # (54 halfwords / 108 bytes up to its first JAL: identical C ABI a0..a3 + sp+16..36).
     _LZMA_DECODE_M16_SIG = bytes.fromhex(
@@ -5674,7 +5687,7 @@ class AliMipsSimulator:
         data = data if isinstance(data, (bytes, bytearray)) else bytes(data)
         for sig, align, head_len in ((self._LZMA_DECODE_SIG, 4, 4), (self._LZMA_DECODE_O2_SIG, 4, 4),
                                      (self._LZMA_DECODE_9_SIG, 4, 4), (self._LZMA_DECODE_9B_SIG, 4, 4),
-                                     (self._LZMA_DECODE_9C_SIG, 4, 4),
+                                     (self._LZMA_DECODE_9C_SIG, 4, 4), (self._LZMA_FILE_SIG, 4, 8),
                                      (self._LZMA_DECODE_M16_SIG, 2, 12), (self._LZMA_DECODE_9_M16_SIG, 2, 12),
                                      (self._LZMA_DECODE_9B_M16_SIG, 2, 12), (self._LZO1X_DECODE_M16_SIG, 2, 12),
                                      (self._LZMA_DEC_TOBUF_M16_SIG, 2, 12)):
@@ -5823,6 +5836,7 @@ class AliMipsSimulator:
         sdk9 = False
         lzo1x = False
         tobuf = False
+        lzma_file = False
         if size in (2, 4):
             head12 = self._guest_bytes(address, 12)
             if head12[:4] == self._LZMA_DECODE_O2_SIG[:4]:
@@ -5840,6 +5854,10 @@ class AliMipsSimulator:
                 sig = self._LZMA_DECODE_9C_SIG
                 rate_scale = 0.0
                 sdk9 = True
+            elif head12 == self._LZMA_FILE_SIG[:12]:
+                sig = self._LZMA_FILE_SIG
+                rate_scale = 0.0
+                lzma_file = True
             elif head12 == self._LZMA_DECODE_9_M16_SIG[:12]:
                 sig = self._LZMA_DECODE_9_M16_SIG
                 rate_scale = 0.3
@@ -6025,6 +6043,18 @@ class AliMipsSimulator:
                 lc, d = d % 9, d // 9
                 lp, pb = d % 5, d // 5
                 dict_size = max(1 << 12, min(raw_dict, out_size))
+            elif lzma_file:
+                out_addr, done_ptr, in_addr, in_size = (self._reg_read(self.gpr_map[n]) for n in (4, 5, 6, 7))
+                room = struct.unpack("<I", uc.mem_read(done_ptr, 4))[0]
+                d, raw_dict, out_size, out_high = struct.unpack("<BIII", self._guest_bytes(in_addr, 13))
+                out_phys = out_addr & 0x1FFFFFFF
+                if d >= 9 * 5 * 5 or raw_dict > (1 << 27) or out_high or out_size >= room or in_size <= 13 \
+                        or (out_addr >> 29) not in (0, 4, 5) or out_phys + out_size > self._mapped_ram_size:
+                    return
+                lc, d = d % 9, d // 9
+                lp, pb = d % 5, d // 5
+                dict_size = max(1 << 12, min(raw_dict, out_size))
+                in_addr, in_size = in_addr + 13, in_size - 13
             else:
                 buf_size, lc, lp = (self._reg_read(self.gpr_map[n]) for n in (5, 6, 7))
                 pb, in_addr, in_size, out_addr, out_size, done_ptr = struct.unpack("<6I", uc.mem_read(sp + 16, 24))

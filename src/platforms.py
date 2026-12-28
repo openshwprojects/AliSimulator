@@ -16,6 +16,8 @@ for all of them.
       PM banks, then the non-PM banks at 0x1F200000), the serial flash read
       through at 0x1FC00000 (the MIPS reset vector), flash commands through
       the PM ISP controller instead.
+  Montage (montage/, chips/sonata.py): 32-bit registers from 0x1FD00000 up, the
+      serial flash read through at 0x10000000, two MIPS cores.
 
 A simulator starts on the ALi platform; loadFile() switches to the platform
 of the image's family (simulator._switch_platform) before that family is
@@ -339,9 +341,96 @@ class MStarPlatform(Platform):
         return rgb
 
 
+class MontagePlatform(Platform):
+    name = "Montage"
+    dev_phys = 0x1F000000           # on-chip RAM at 0x1FC00000, the registers from 0x1FD00000 (montage/__init__.py)
+    dev_size = 0x01000000
+    reset_pc = 0x90000000           # the flash; the boot block's copy starts at 0x80008080 (chips/sonata.py), but the
+                                    # flash's size on from here is where Unicorn is told to stop: no address of a program
+    native_gpio = False             # (the C++ core's own panel decoders know ALi's GPIO registers)
+
+    def flash_maps(self, sim):
+        return [(seg + 0x10000000, sim.rom_size, 0) for seg in (0x00000000, 0x80000000, 0xA0000000)]
+
+    def install(self, sim):
+        from montage import audio, avcpu, demod, display, dmx, gpe, ids, iic, intc, ir, mailbox, panel, spi, standby, uart, waits
+        sim.count_eq_match = False
+        sim.i2c_devices = sim._shared.i2c_devices if sim._shared else {}
+        sim.i2c_masters, sim.smc, sim.standby = [], None, None
+        sim._demod_address = sim._demod_device = None       # (attach_demod: the demodulator is the chip's own)
+        sim._board_chips = {}
+        sim.montage_uart = uart.Uart(sim)
+        if sim._shared is not None:                         # the AV CPU: its own interrupt controller and timers,
+            main = sim._shared                              # and the main one's devices that it uses as well
+            sim.montage_intc = intc.Intc(sim, avcpu.reg(avcpu.INTC))
+            sim.montage_intc.reset()
+            sim.montage_timers = intc.Timers(sim, sim.montage_intc, avcpu.reg(avcpu.INTC))
+            for device in (main.montage_timers, main.montage_to_av, main.montage_to_main, main.montage_dmx):
+                device.wire(sim)
+            sim.montage_waits = waits.Waits(sim, main.montage_timers)
+            return
+        sim.montage_intc = intc.Intc(sim)
+        sim.montage_timers = intc.Timers(sim, sim.montage_intc)
+        sim.montage_spi = spi.SpiController(sim)            # the serial flash's command port
+        sim.montage_i2c = iic.I2cMasters(sim)
+        sim.montage_to_av = mailbox.Mailbox(sim, mailbox.TO_AV, mailbox.AV_LINE)
+        sim.montage_to_main = mailbox.Mailbox(sim, mailbox.TO_MAIN, mailbox.MAIN_LINE)
+        sim.montage_to_main.intc = sim.montage_intc
+        for box in (sim.montage_to_av, sim.montage_to_main):
+            box.wire(sim)
+        sim.montage_av = avcpu.AvCpu(sim)                   # the second core
+        sim.montage_gpe = gpe.Gpe(sim)                      # the 2D engine the OSD is drawn with
+        sim.montage_display = display.Display(sim)          # its planes, and the vertical sync
+        sim.montage_dmx = dmx.Demux(sim)
+        sim.montage_ir = ir.IrReceiver(sim, sim.montage_intc)           # the remote control
+        sim.montage_panel = panel.PanelController(sim, sim.montage_intc)
+        sim.standby = standby.StandbyCpu(sim, sim.montage_ir, sim.montage_panel)
+        sim.montage_waits = waits.Waits(sim, sim.montage_timers)        # the programs' waiting, skipped
+        sim.montage_devices = (sim.montage_uart, sim.montage_intc, sim.montage_timers, sim.montage_spi, sim.montage_i2c, ids.ChipId(sim),
+                               sim.montage_to_av, sim.montage_to_main, sim.montage_av, demod.Demod(sim), sim.montage_dmx,
+                               audio.AudioOutput(sim), sim.montage_gpe, sim.montage_display, sim.montage_ir,
+                               sim.montage_panel, sim.standby, sim.montage_waits)
+
+    def reset_devices(self, sim):
+        # The registers of the last run would let the AV CPU's program meet its old state
+        # (a second start then ended at a jump to 0)
+        sim._mmio_view[:] = bytes(len(sim._mmio_view))
+        for device in sim.montage_devices:
+            device.reset()
+
+    def capture_screen(self, sim, screen=None, include_video=False):
+        import numpy as np
+        rgb = sim.montage_display.capture()
+        if rgb is None:                     # no plane is on
+            w, h = screen or (1280, 720)
+            rgb = np.zeros((h, w, 3), np.uint8)
+        return rgb
+
+    def describe_output(self, sim):
+        from montage import display
+        shown = [f"{r['w']}x{r['h']} at {r['x']},{r['y']}" for layer in display.LAYERS
+                 for r in sim.montage_display.regions(layer)]
+        return f"display {'x'.join(map(str, sim.montage_display.size()))}: {'; '.join(shown) or 'no region'}"
+
+    def ir_send_nec(self, sim, address, command, label=None, address_hi=None):
+        sim.montage_ir.send(address, command, address_hi=address_hi, label=label)
+
+    def ir_state(self, sim):
+        if sim.standby.off:
+            return "off, wakes for the remotes' " + " ".join(f"{user:04X}/{command:02X}" for user, command in sim.standby.remotes())
+        return f"IR frames delivered {sim.ir_keys_sent}, queued {len(sim.montage_ir.frames)}, ignored {sim.montage_ir.ignored}"
+
+    def ir_queued(self, sim):
+        return len(sim.montage_ir.frames)
+
+    def in_standby(self, sim):
+        return sim.standby.off
+
+
 ALI = AliPlatform()
 MSTAR = MStarPlatform()
-PLATFORMS = (ALI, MSTAR)
+MONTAGE = MontagePlatform()
+PLATFORMS = (ALI, MSTAR, MONTAGE)
 
 
 def flash_from_file(data, size):

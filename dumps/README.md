@@ -548,6 +548,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `FERGUSON ARIVA T760i/Ferguson_T760i_V1.5B4-14092021.abs` | Ferguson Ariva T760i | ALi C3505 (the maincode's "ALI_C3505:0x%x" chip-id print, "Ali3505", c3505_phy_set) | - | FD650K (TM1650-compatible) (SCL 107, SDA 110) | yes / yes / yes | [ferguson-digital.eu](https://ferguson-digital.eu/download/dvb-t/series_Ariva/Ariva_T760i/firmware/Ferguson_T760i_V1.5B4-14092021.zip), Ferguson |
 | `FORTEC STAR 2200HD/FORTEC STAR 2200HD GSR-GN462-V2.0.abs` | Fortec Star 2200HD | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | Airoha AV2011 or AV2012 at I2C 0x63 on SCB0 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/451c5c1g09pgcgl/file), Kazmi Elecom |
 | `FORTECSTAR 555HD PLUS/FORTECSTAR 555HD Plus ALI3510-S13148.abs` | Fortec Star 555HD Plus | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 / RDA5816 class at I2C 0x0C... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/6rmqx39t8setcd5/file), Kazmi Elecom |
+| `GALAXY HS1071/GALAXY AC DC 3G WIFI HS1071-H66-01(B).bin` | Galaxy AC DC 3G WIFI MPEG4 (HS1071) | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/s3n9v9m8iyv1dkf/file), Kazmi Elecom |
 | `GETMECOM HD-5/GETMECOM HD-5 MSD7816-E2022-S1228.bin` | Getmecom HD-5 | MStar MSD7816 "Kronus" (MIPS, 552 MHz) | not identified | not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/skvbgow9959mfma/file), Kazmi Elecom |
 | `GLOBO HD-XS2/140_M3511-RETAIL_PL.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): Polish retail build | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the archive names the package M3511; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Opticum%20XS65_140_M3511-RETAIL_PL.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
 | `GLOBO HD-XS2/Software_GER_RETA_NETWORK_1.2.8_REV.778_RC1_2014-11-28.abs` | Globo / Opticum HD-XS2 (Globo) / Blue XS65 (Opticum): German retail network build | ALi M3503 (the bootloader chunk's version "M3503---0.1.0"; the main code is the SDK's "M3602 HD STB" / "S3602 HD STB" platform build with the chip's internal NIM_S3503 demodulator driver) | Airoha AV2011 at I2C 0x60 | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/viewer_top.php?file=Software_GER_RETA_NETWORK_1.2.8_REV.778_RC1_2014-11-28.zip&dir=Firmware+for+to+all+receivers/Opticum/INNE) |
@@ -568,6 +569,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `GTMEDIA V9 SUPER/Freesat_V9Super_v373.bin` | GTMedia V9 Super (MP V400, 2020-10-20) | ALi M3505 / C3505 (dual-CPU H.265/HEVC DVB-S2 SoC reading chip ID 0x3505; NIM_C3505_0, DECV_HEVC_0, DECV_AVC_0, DECV_AVS_0, DECV_S3601_0, OSD_DEV_0/1/2, seecode "M3505 SEE" at 0xA6000200; Libcore 17.8.0@SDK4.0ia.17.8_20161212) | Airoha AV2011 DVB-S2 | FD650 (TM1650-compatible, PAN_FD650_0) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia |
 | `GTMEDIA V9 SUPER/GTMedia_V9Super20190704.bin` | GTMedia V9 Super (MP V400, 2020-10-20) | ALi M3505 / C3505 (dual-CPU H.265/HEVC DVB-S2 SoC reading chip ID 0x3505; NIM_C3505_0, DECV_HEVC_0, DECV_AVC_0, DECV_AVS_0, DECV_S3601_0, OSD_DEV_0/1/2, seecode "M3505 SEE" at 0xA6000200; Libcore 17.8.0@SDK4.0ia.17.8_20161212) | Airoha AV2011 DVB-S2 | tm1650 (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia |
 | `GTMEDIA V9 SUPER/GTMedia_V9Super_MP_20201020_v400.bin` | GTMedia V9 Super (MP V400, 2020-10-20) | ALi M3505 / C3505 (dual-CPU H.265/HEVC DVB-S2 SoC reading chip ID 0x3505; NIM_C3505_0, DECV_HEVC_0, DECV_AVC_0, DECV_AVS_0, DECV_S3601_0, OSD_DEV_0/1/2, seecode "M3505 SEE" at 0xA6000200; Libcore 17.8.0@SDK4.0ia.17.8_20161212) | Airoha AV2011 DVB-S2 | FD650 (TM1650-compatible, PAN_FD650_0) (SCL 107, SDA 110) | yes / yes / yes | [satedu.cba.pl (a mirror of the GTMedia / Freesat firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=GTMedia_V9Super_MP_20201020_V400.zip&directory=Firmware%20for%20to%20all%20receivers/Freesat/Freesat%20V9%20Super), GTMedia |
+| `ICONE I1515HD/ICONE_i1515HD CHIP HMS050S2-C.bin` | Icone i1515HD | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | the SoC's own controller (0xBFED8000), four digits and up to eight keys | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/72w724vywpqsbtm/file), Kazmi Elecom |
 | `ILTV HD/iltv_1.5.21_hd_x4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | lemontree (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
 | `ILTV HD/iltv_1.5.27_hd_x4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
 | `ILTV HD/ILTV_SD_1.5.08_X4_newoldremote.abs` | ILTV / Opticum ILTV HD (v1.5.27 build for Opticum HD X402p/X403p) | ALi M3602B (bootloader "M3602B 1.1.6", 128 MB DDR2) | Airoha AV2011 DVB-S2 on SCB0/SCB1 at I2C 0x60 | Lemontree EuP MCU + 4-digit 7-segment LED (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl (a mirror of the Opticum / Globo firmware archive)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=iltv_1.5.27_hd_x4_newoldremote.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), ILTV / Fulansoft (Opticum X4 port) |
@@ -587,6 +589,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `NEOSAT SX8888 HD/NEOSAT SX8888 HD ALI 3510C S15073.abs` | Neosat SX8888 HD | ALi M3510C by the file's name (C3503C, chip word 0x3503C000) | ALi M3031 at I2C 0x20 (by the address the driver asks) | TM1650-compatible (SCL 192, SDA 202) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/2wz1884ivfpd02k/file), Kazmi Elecom |
 | `NEWMAX NM-771/NEWMAX NM-771 HD USB PVR HMS160S7.bin` | Newmax NM-771 HD USB PVR | MStar MSD78xx "Kronus" (MIPS) | not identified | two shift registers, scanned by the application (shift_panel.py) (CLK 20) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/5qyr0jiuwlzkngn/file), Kazmi Elecom |
 | `NOT ONLY TV LV6T BOXHD V2/usb_upgrade_all_flash.bin` | Not Only TV LV6T BOXHD V2 (OSD A) | MStar MSD7818 "Kronus" (K1: MIPS 34Kf at 552 MHz; U-Boot names the board "MSTAR KRNOUS"; not an ALi chip) | - | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/lv6tboxhd_v2/V2_LV6-OSD-A-V3.7.rar), Not Only TV, mirrored by Gutek |
+| `OK SONY HMS050S2-C/OK SONY make.believe HMS050S2-C.bin` | OK Sony make.believe (HMS050S2-C) | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | the SoC's own controller (0xBFED8000), four digits and up to eight keys | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/mkxkuxskjhudpsd/file), Kazmi Elecom |
 | `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS` | Openbox S10 HD PVR (C2HS2-12-06-18:05E3CMT) | ALi M3602 (single-CPU build without seecode chunk; chip ID 0x3602) | Sharp / Airoha DVB-S2 tuner at I2C 0x60 on SCB0 | TM1628 / PT6964 (PAN_PT_0 3-wire LED) (CLK 171, DIO 62, STB 170) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=C2HS2-12-06-18_05E3CMT.ABS.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S10), Openbox / Skybox |
 | `OPENBOX S16/OPENBOX-S16-PATCH_AZ_2.6.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
 | `OPENBOX S16/OPENBOX-S16_Eu1129.abs` | Openbox S16 HD PVR (EU ALi 3606C) | ALi S3606H / M3606C (dual-CPU C3603-family DVB-S2 SoC, chip ID 0x3603; Libcore 7.3.0@SDK4.0ba.7.3_20120215, Application 1.0.0@SDK4.0ba.7.1_SAB_S2_20111227bynbree) | Airoha AV2011 on SCB1 at I2C 0x63 | TM1650-compatible (SCL 62, SDA 63) | yes / yes / yes | [satedu.cba.pl (a mirror of the official download)](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=OPENBOX-S16_Eu1129.zip&directory=Firmware%20for%20to%20all%20receivers/Openbox/Openbox%20S16%20Ali%203606C), Openbox |
@@ -706,6 +709,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `SAB TITAN I HD 3602/globo_x4_amstar_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, Amstar GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_amstar_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv Amstar GUI mod) |
 | `SAB TITAN I HD 3602/globo_x4_xwindow_sab_1.6.17_gisclub.tv.abs` | SAB / Globo Titan I HD 3602 / Opticum HD X4 (System ID 06020200, XWindow GUI 1.6.17) | ALi M3602B (bootloader "M3602B 1.1.6"; NIM_S3501_0, NIM_COFDM_0, DMX_S3601_0, DECV_AVC_0, DECV_S3601_0, OSD_S36_0/1, VPO_S3601) | Airoha AV2011 DVB-S2 on SCB1 / SCB0 at I2C 0x60 | Lemontree EuP MCU (I2C 0x28) (SCL 62, SDA 171) | yes / yes / yes | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=globo_x4_xwindow_sab_1.6.17_gisclub.tv.zip&directory=Firmware%20for%20to%20all%20receivers/Opticum/Opticum%20HD%20X402-X403-X4-X7), SAB / Globo (gisclub.tv XWindow GUI mod) |
 | `SAMTEL 7000 GALAXY/SAMTEL7000mpg4M3105D AV2012.abs` | Samtel 7000 Galaxy | ALi M3105D (by the file's name; "OST M3105", "OST3105D" in the firmware, an M3101 of revision 6 or later to it, so the chip word reads ID 0x3101 here) | Airoha AV2012 DVB-S2 at I2C 0x63 on the same master | FD650K (TM1650-compatible, PAN_FD650K) (SCL 8, SDA 7) | yes / yes / yes | [kazmielecom.tech](http://www.mediafire.com/file/hvnl8d8lp6pfi01/SAMTEL_7000_Galaxy_MPEG4_M3105D_AV2012.rar), Kazmi Elecom |
+| `SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin` | Samtel 7100 HD sensation | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/76w3vto6ans5ync/file), Kazmi Elecom |
 | `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin` | Samtel ST-2900 | ALi M3329 (chip ID 0x3329) | RDA5815S (by the file's name) | TM1650-compatible (SCL 2, SDA 3) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/134oxqflacb26s0/file), Kazmi Elecom |
 | `SAMTEL ST999/MSD7816 M1310 AV2012 S13026 SAMTEL.BIN` | Samtel ST999 | MStar MSD7816 "Kronus" (MIPS, 552 MHz, 16-bit DDR3) | Airoha AV2012 DVB-S2 at I2C 0x62 | 4-digit LED (FD650K by U-Boot's "MDrv_FD650K_Init"), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/zrsx12q0n5oex97/Dump_MSD7816-M1310-AV2012-S13026.rar/file), Kazmi Elecom |
 | `SKYBOX A3/SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.abs` | Skybox A3 / A4 / M5 | ALi M3606 / M3601E (the maincode chunk's version "M3601 Demo" with bootloader "DVBS2---0.1.0") | Sharp BS2S7VZ7306A / M88TS2022 | PT6315 / uPD16315 (PAN_PT_0 24-byte 3-wire VFD, mode 0x04) (CLK 62, DIO 63, STB 64) | yes / yes / no | [satedu.cba.pl](http://www.satedu.cba.pl/index.php?action=downloadfile&filename=SKYBOX_A3_A4_M5_3606HD_CMT_14012005F1.rar&directory=Firmware%20for%20to%20all%20receivers/Openbox/Skybox%20A3-A4-M5) |
@@ -733,6 +737,7 @@ Rendered by `tools/dump_table.py` from the `<image>.json` sidecar next to each i
 | `THOMSON THT501/THT501-V1.1.1_20120428.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v111.rar), Thomson (Strong), mirrored by Gutek |
 | `THOMSON THT501/THT501_V1.1.5a_20120925.abs` | Thomson THT501 | ALi M36xx (the Cabletech URZ0083's generation: the same chunk layout, bootloader "DVBT---0.1.0" of 2011-08-03 and HDCPKey "Demo s3602") | MaxLinear MxL101SF at I2C 0x60 | - | yes / yes / yes | [gutek.com.pl](https://www.gutek.com.pl/pobierz/softy/strong_thomson/thomson_tht501_v115a.rar), Thomson (Strong), mirrored by Gutek |
 | `TIGER 7110 PLUS/TIGER 7110 PLUS PM25LQ032.bin` | Tiger 7110 Plus | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815 class at I2C 0x0C on SCB0 | TM1650-compatible (SCL 88, SDA 114) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/vea6pn3gpbdk9mz/file), Kazmi Elecom |
+| `TIGER O5 HD/TIGER O5 HD HS1032-6001-01(B).bin` | Tiger O5 HD | Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) | Montage TS2020 / TS2022 (the drivers the program has) at... | FD650 (TM1650-compatible) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/1oyfu990894y9hy/file), Kazmi Elecom |
 | `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN` | TSA HM09C | ALi M3329C (chip ID 0x3101) | not identified | the chip's own scan block (PAN_HWSCAN_0), not modelled | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/luhh9nznl5lhhdd/Dump_TSA_M3329C_HM09C_V1.3_100109.rar/file), Kazmi Elecom |
 | `urz0195_full_dump(ESMTF25L3204).bin` | Cabletech URZ0195 | ALi M3801 | MaxLinear MxL5007T (I2C 0x60 on the first hardware I2C ma... | uPD16312-class 3-wire (CLK 31, DIO 9, STB 14) | yes / yes / yes | [elektroda.pl](https://www.elektroda.pl/rtvforum/topic3573829.html#17909725), jmalko |
 | `VIZIO 999HD/VIZIO 999HD ALI3510-S13136.bin` | Vizio 999HD | ALi M3503 class (one CPU; the maincode chunk says "M3503 DVB-S") | RDA Microelectronics RDA5815M (by the archive's name) at... | TM1650-compatible (SCL 135, SDA 134) | yes / yes / yes | [kazmielecom.tech](https://www.mediafire.com/file/5caedpek6zjzjli/file), Kazmi Elecom |
@@ -11892,6 +11897,27 @@ Fortec Star 555HD Plus with the board ALi3510-S13148 (2014-09-18): a 4 MB flash 
 Draws, tunes, takes the remote's keys and its front panel's.
 
 
+## `GALAXY HS1071/GALAXY AC DC 3G WIFI HS1071-H66-01(B).bin`
+
+* **Box:** Galaxy AC DC 3G WIFI MPEG4 (HS1071)
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HS1071-H66-01(B), 2015-11-28 (by the photograph in the archive; the program says HS1032-6001-01(F)), with 64 MB of Elixir DDR2
+* **SoC:** Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) (Sonata (chips/sonata.py))
+* **Demodulator:** internal DVB-S2 (0xBFEB0000; it never locks here)
+* **Tuner:** Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, M2.43 (the program's "Software version"), 2017-01-03, 4194304 bytes, SHA-1 ffbf2330b69ff16cc73a1eed389c9ff4aa11efc7
+* **Layout:** boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7380456 bytes), the logo's program 0x26FEB8 (LZMA, 674240 bytes), the AV CPU's program 0x2A2A34 (LZMA, 773264 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/s3n9v9m8iyv1dkf/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive also has a photograph of the board
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots as the Sonata family (2026-12-28), on both engines, and draws the dialog "Error 001" after about 8 s of the firmware's time.  The program compares a word of the chip's one-time-programmable memory (0xBFF60000) with its maker's value and, on any other, shows "Error 001"; that is the maker's protection, bound to the original chip, and nothing here gets round it.  OK, on the remote or the panel, ends the dialog in the program's own assertion.
+
+Galaxy AC DC 3G WIFI MPEG4 (HS1071): a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
+
+Draws its "Error 001" dialog and stays there: the program is bound to the original chip by its maker.
+
+
 ## `GETMECOM HD-5/GETMECOM HD-5 MSD7816-E2022-S1228.bin`
 
 * **Box:** Getmecom HD-5
@@ -12296,6 +12322,27 @@ Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 11
 GTMedia V9 Super mass-production firmware V400 (V210.400, 2020-10-20) on an 8 MB SPI flash image for the Full HD H.265/HEVC DVB-S2 satellite receiver on the dual-CPU ALi M3505 / C3505 SoC with 128 MB DDR3.
 
 Drives an FD650 4-digit 7-segment display ("PAN_FD650_0") on GPIO 107 (SCL) / 110 (SDA) with custom segment wiring and boots into its 1280x720 "Factory Test Page" OSD when the platform serial number is unprogrammed.
+
+
+## `ICONE I1515HD/ICONE_i1515HD CHIP HMS050S2-C.bin`
+
+* **Box:** Icone i1515HD
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HMS050S2-C (by the file's name and the program's)
+* **SoC:** Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) (Sonata (chips/sonata.py))
+* **Demodulator:** internal DVB-S2 (0xBFEB0000; it never locks here)
+* **Tuner:** Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** the SoC's own controller (0xBFED8000), four digits and up to eight keys
+* **IR coding:** nec
+* **Image:** dump, 1.0 (the program's "Software version"), 2018-09-12, 4194304 bytes, SHA-1 05c9c8fc5fe3507ee869cdf259d0d9df264331e7
+* **Layout:** boot block and U-Boot 0x000000, application 0x020400 (LZMA, 8030336 bytes), the logo's program 0x2B0704 (LZMA, 665344 bytes), the AV CPU's program 0x2E2550 (LZMA, 769968 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/72w724vywpqsbtm/file), Kazmi Elecom (2019-07-02). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the file has the same name there
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> '----'. Boots as the Sonata family (2026-12-28), on both engines: the main menu, a ring of icons, for its channel list is empty, after about 10 s of the firmware's time; Installation, the satellite list, its colour keys and the "No program!" and "USB Device disconnected" messages were seen.  The front panel's keys and the remote's lead to the same screens; POWER shows " OFF" on the panel and the box starts again with POWER.
+
+Icone i1515HD: a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
+
+Draws its menus and takes the remote's keys and its front panel's.  The channel list is empty, so the menu comes up by itself.
 
 
 ## `ILTV HD/iltv_1.5.21_hd_x4_newoldremote.abs`
@@ -12709,6 +12756,27 @@ Draws, takes the remote's keys and its front panel's; the menus are in Arabic.
 Not Only TV LV6T BOXHD V2 (OSD A): a DVB-T receiver on MStar's MSD7818 ("Kronus"), like the Comsat TE 2040; this is the manufacturer's USB upgrade file (cusid 169b 1 1), which U-Boot runs from a USB stick.
 
 Its remote (the application's key table, MSD7818.find_key_table): UP 0x13, DOWN 0x11, LEFT 0x12, RIGHT 0x10, OK 0x19, MENU 0x0D, EXIT 0x14, POWER 0x40.
+
+
+## `OK SONY HMS050S2-C/OK SONY make.believe HMS050S2-C.bin`
+
+* **Box:** OK Sony make.believe (HMS050S2-C)
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HMS050S2-C (by the archive's name and the program's)
+* **SoC:** Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) (Sonata (chips/sonata.py))
+* **Demodulator:** internal DVB-S2 (0xBFEB0000; it never locks here)
+* **Tuner:** Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** the SoC's own controller (0xBFED8000), four digits and up to eight keys
+* **IR coding:** nec
+* **Image:** dump, 1.0 (the program's "Software version"), 2018-02-05, 4194304 bytes, SHA-1 96d1ff81dc715441c40c0e6edd85a8149045a4a0
+* **Layout:** boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7463000 bytes), the logo's program 0x27D124 (LZMA, 665344 bytes), the AV CPU's program 0x2AEF70 (LZMA, 690944 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/mkxkuxskjhudpsd/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive's file is named 'Oksonyrecever.HMS05S2-C.bin'
+* **Simulator:** boots yes, application yes, display yes, panel ' ON ' -> 'OO74'. Boots as the Sonata family (2026-12-28), on both engines: channel 74, HD Phx HK Channel on AsiaSat 3S, after about 7 s of the firmware's time, "No Signal", for nothing is received; the main menu's six tiles, the channel lists, System, the EPG and the messages were seen.  The front panel's keys and the remote's lead to the same screens; POWER shows " OFF" on the panel and the box starts again with POWER.
+
+OK Sony make.believe (HMS050S2-C): a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
+
+Draws its channel banner, lists and menus and takes the remote's keys and its front panel's.  The name on the box is the uploader's; it has nothing to do with the known maker.
 
 
 ## `OPENBOX S10/C2HS2-12-06-18_05E3CMT.ABS`
@@ -15141,6 +15209,27 @@ Samtel 7000 Galaxy: the 2 MB flash of an ALi M3105D box, read by Kazmi Elecom.  
 The channel list holds Arabsat 5A's C-band channels (DTV1, DTV2, SABZBAAT, DHOOM, DHARTI, ..., Ahlebait, Noor TV); the last one watched is 72, Ahlebait.
 
 
+## `SAMTEL 7100 HD/SAMTEL 7100 HD HS1032 6001-01B.bin`
+
+* **Box:** Samtel 7100 HD sensation
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HS1032-6001-01(B) (by the archive's name and the program's)
+* **SoC:** Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) (Sonata (chips/sonata.py))
+* **Demodulator:** internal DVB-S2 (0xBFEB0000; it never locks here)
+* **Tuner:** Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled
+* **Flash:** 4 MB SPI (GD25Q32B, by the archive's name)
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, V0.45 (the program's "Software version"), 2014-10-31, 4194304 bytes, SHA-1 f07a805a2d40d1b789c3f2d4881e838dbbcf58a7
+* **Layout:** boot block and U-Boot 0x000000, application 0x070400 (LZMA, 4987032 bytes), the logo's program 0x203420 (LZMA, 977776 bytes), the AV CPU's program 0x24E928 (LZMA, 847304 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/76w3vto6ans5ync/file), Kazmi Elecom (2018-11-01). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots as the Sonata family (2026-12-28), on both engines, and draws the dialog "Error 001" after about 8 s of the firmware's time.  The program compares a word of the chip's one-time-programmable memory (0xBFF60000) with its maker's value and, on any other, shows "Error 001"; that is the maker's protection, bound to the original chip, and nothing here gets round it.
+
+Samtel 7100 HD sensation: a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
+
+Draws its "Error 001" dialog and stays there: the program is bound to the original chip by its maker.
+
+
 ## `SAMTEL ST-2900/SAMTEL ST-2900 ZB-ALI3329-5815S-V1.1 5wire GD25Q80.bin`
 
 * **Box:** Samtel ST-2900
@@ -15718,6 +15807,27 @@ Devices found in the simulator (2026-10-11, chip ID 0x3602 = enum 0x10046 of the
 Tiger 7110 Plus: a 4 MB flash image of an ALi M3510 / M3503-class box, read on 2017-10-28.
 
 Draws, takes the remote's keys and its front panel's.
+
+
+## `TIGER O5 HD/TIGER O5 HD HS1032-6001-01(B).bin`
+
+* **Box:** Tiger O5 HD
+* **Type:** DVB-S2 HD satellite receiver
+* **Board:** HS1032-6001-01(B) (by the archive's name; the program says HS1071-6001-01(B))
+* **SoC:** Montage "Sonata" (M88CS6001 to 6006; two MIPS cores) (Sonata (chips/sonata.py))
+* **Demodulator:** internal DVB-S2 (0xBFEB0000; it never locks here)
+* **Tuner:** Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled
+* **Flash:** 4 MB SPI
+* **Front panel:** FD650 (TM1650-compatible)
+* **IR coding:** nec
+* **Image:** dump, L2.01 (the program's "Software version"), -, 4194304 bytes, SHA-1 cdd168a85e9d15598d8c387d155f3cb1ef3ffb37
+* **Layout:** boot block and U-Boot 0x000000, application 0x020400 (LZMA, 7866200 bytes), the logo's program 0x28DE54 (LZMA, 674240 bytes), the AV CPU's program 0x2C09D0 (LZMA, 778816 bytes)
+* **Source:** [kazmielecom.tech](https://www.mediafire.com/file/1oyfu990894y9hy/file), Kazmi Elecom (2018-10-19). Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the archive's file is named 'TIGER O5 HD.bin'
+* **Simulator:** boots yes, application yes, display yes, panel ' ON '. Boots as the Sonata family (2026-12-28), on both engines, and draws the dialog "Error 001" after about 8 s of the firmware's time.  The program compares a word of the chip's one-time-programmable memory (0xBFF60000) with its maker's value and, on any other, shows "Error 001"; that is the maker's protection, bound to the original chip, and nothing here gets round it.  OK, on the remote or the panel, ends the dialog in the program's own assertion.
+
+Tiger O5 HD: a 4 MB flash image of a satellite receiver with a Montage "Sonata" chip, not an ALi one.
+
+Draws its "Error 001" dialog and stays there: the program is bound to the original chip by its maker.
 
 
 ## `TSA HM09C/TSA M3329C HM09C V1.3 100109 2MB Flash.BIN`

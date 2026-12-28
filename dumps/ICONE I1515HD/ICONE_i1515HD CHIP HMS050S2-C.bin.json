@@ -1,0 +1,48 @@
+{
+  "file": "ICONE_i1515HD CHIP HMS050S2-C.bin",
+  "device": {
+    "brand": "Icone",
+    "model": "i1515HD",
+    "type": "DVB-S2 HD satellite receiver",
+    "board": "HMS050S2-C (by the file's name and the program's)",
+    "soc": "Montage \"Sonata\" (M88CS6001 to 6006; two MIPS cores)",
+    "family": "Sonata (chips/sonata.py)",
+    "demod": "internal DVB-S2 (0xBFEB0000; it never locks here)",
+    "tuner": "Montage TS2020 / TS2022 (the drivers the program has) at I2C 0x60, not modelled",
+    "flash": "4 MB SPI",
+    "panel": {
+      "chip": "the SoC's own controller (0xBFED8000), four digits and up to eight keys"
+    },
+    "irCoding": "nec"
+  },
+  "image": {
+    "kind": "dump",
+    "version": "1.0 (the program's \"Software version\")",
+    "date": "2018-09-12",
+    "size": 4194304,
+    "sha1": "05c9c8fc5fe3507ee869cdf259d0d9df264331e7",
+    "layout": "boot block and U-Boot 0x000000, application 0x020400 (LZMA, 8030336 bytes), the logo's program 0x2B0704 (LZMA, 665344 bytes), the AV CPU's program 0x2E2550 (LZMA, 769968 bytes)"
+  },
+  "source": {
+    "url": "https://www.mediafire.com/file/72w724vywpqsbtm/file",
+    "site": "kazmielecom.tech",
+    "author": "Kazmi Elecom",
+    "date": "2019-07-02",
+    "login": false,
+    "note": "Linked from https://www.kazmielecom.tech/dump-flash-files-of-china-receivers/ (MediaFire).  Added to this repository on 2026-12-28; the file has the same name there"
+  },
+  "simulator": {
+    "boots": true,
+    "application": true,
+    "display": true,
+    "panelText": [
+      " ON ",
+      "----"
+    ],
+    "note": "Boots as the Sonata family (2026-12-28), on both engines: the main menu, a ring of icons, for its channel list is empty, after about 10 s of the firmware's time; Installation, the satellite list, its colour keys and the \"No program!\" and \"USB Device disconnected\" messages were seen.  The front panel's keys and the remote's lead to the same screens; POWER shows \" OFF\" on the panel and the box starts again with POWER."
+  },
+  "desc": [
+    "Icone i1515HD: a 4 MB flash image of a satellite receiver with a Montage \"Sonata\" chip, not an ALi one.",
+    "Draws its menus and takes the remote's keys and its front panel's.  The channel list is empty, so the menu comes up by itself."
+  ]
+}

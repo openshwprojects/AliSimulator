@@ -675,6 +675,7 @@ ALI_API uint32_t ali_scan_code(const void *buf, uint32_t len, uint32_t *out_offs
     if (mask & 1u) {
       if ((w0 == 0x27BDFF78u && words[i + 1] == 0xAFBF0084u) ||
           (w0 == 0x27BDFF98u && words[i + 1] == 0xAFBF0064u) ||
+          (w0 == 0x27BDFF88u && words[i + 1] == 0xAFBF0074u) ||      // (Montage's U-Boot)
           (w0 == 0x27BDFF50u && (words[i + 1] == 0xAFBF00A8u || words[i + 1] == 0xAFBF00ACu ||
                                   words[i + 1] == 0xAFB700A8u))) {
         if ((i << 2) + 108u <= len) emit(i << 2, 1);
